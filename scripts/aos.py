@@ -37,6 +37,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import measure as vmeasure  # noqa: E402  （同目录模块）
 import critique as vcritique  # noqa: E402  （质量判据：真实视觉执行）
 
+# GBK 等遗留控制台无法编码 ✅/⛔：与 dsh_bridge.py 同一防护，强制 UTF-8 输出
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(encoding="utf-8")
+        except Exception:
+            pass
+
 CST = timezone(timedelta(hours=8))
 STATE_DIR = ".aos"
 STATE_FILE = "state.json"

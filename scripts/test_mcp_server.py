@@ -8,6 +8,14 @@ import sys
 import tempfile
 from pathlib import Path
 
+# GBK 等遗留控制台无法编码 ✓/✗：强制 UTF-8 输出（与 dsh_bridge.py 同一防护）
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(encoding="utf-8")
+        except Exception:
+            pass
+
 from PIL import Image
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
