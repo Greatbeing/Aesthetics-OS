@@ -167,8 +167,10 @@ Aesthetics-OS/
 ├── scripts/measure.py                    # 无参考形式指纹 13 项，--compare 判换皮
 ├── scripts/critique.py                   # 质量判据：鉴赏家协议，真实视觉执行
 ├── scripts/euler_lens.py                 # 欧拉五透镜：palette/hue/spectrum/pc/gabor/spiral
+├── scripts/dsh_bridge.py                 # DSH 插件 JSON 桥：22 工具，复用被测函数
 ├── scripts/test_aos.py                   # 核心回归（35 断言，重点测拒绝路径）
 ├── scripts/test_euler_lens.py            # 欧拉透镜回归（18 断言）
+├── scripts/test_dsh_bridge.py            # DSH 桥回归（25 断言，仅标准库）
 ├── scripts/mcp_server.py                 # MCP 服务器：21 工具 + 4 资源 + 闭环 prompt
 ├── scripts/delivery_gate.py              # 交付门禁：未过不许声称完成（exit 0/1）
 ├── scripts/test_mcp_server.py            # 真实 MCP 客户端端到端（13 断言）
@@ -247,6 +249,7 @@ dsh plugin --profile web add github:Greatbeing/Aesthetics-OS
 - 审判是视觉模型的判断，不是客观真值；判得了构图/材质/克制/文化，判不了「市场会不会喜欢」。
 - 品味锚点是校准参照，不是美的定义，应由用户确认与修订。
 - 它抬高下限、把关上限，不创造美本身。把「欧拉赋能万物」当口号，恰恰是它要拦截的宽泛词套模板。
+- **门禁防忽视，不防欺骗。** 形式指纹按逐指标 3% 容差判「变没变」，改一个角落即可绕过；`judge` 字段是自报的，谎报「vision_analyze」脚本无法证伪。这套硬化对诚实的 agent 是强约束，对恶意欺骗只是弱约束——换皮检测、audit 与交付门禁的正确用法是提醒诚实执行者不要自我欺瞒，不是对抗性安全边界。
 
 ## License
 
