@@ -72,7 +72,13 @@ def load(root: Path) -> dict | None:
     path = state_path(root)
     if not path.is_file():
         return None
-    return json.loads(path.read_text(encoding="utf-8"))
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        die(
+            f"状态文件损坏：{state_path(root)} 无法解析（{error}）。"
+            "修复或删除该文件后重新 init。"
+        )
 
 
 def save(root: Path, state: dict) -> None:
@@ -291,9 +297,18 @@ def cmd_evidence(args: argparse.Namespace, root: Path) -> int:
     if path.stat().st_size == 0:
         die(f"成品是空文件：{args.path}")
     width, height, fmt = parse_media(path)
+    digest = sha256(path)
+    duplicate_index = next(
+        (
+            index
+            for index, item in enumerate(state.get("evidence") or [], 1)
+            if item.get("sha256") == digest
+        ),
+        None,
+    )
     record = {
         "path": str(path.resolve()),
-        "sha256": sha256(path),
+        "sha256": digest,
         "w": width, "h": height, "format": fmt,
         "surface": args.surface or "unspecified",
         "at": now(),
@@ -308,6 +323,11 @@ def cmd_evidence(args: argparse.Namespace, root: Path) -> int:
     save(root, state)
     dims = f"{width}×{height}" if width else "尺寸未知"
     print(f"✅ 已登记成品 #{len(state['evidence'])}：{path.name}（{fmt} {dims}，{record['surface']}）")
+    if duplicate_index:
+        print(
+            f"   ⚠️ 与已有证据 #{duplicate_index} 同哈希：同一画面重复登记，"
+            "检查点与验收需要覆盖不同断点或状态的成品"
+        )
     if record["measured"]:
         m = record["metrics"]
         print(
