@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -97,6 +98,11 @@ def make_critique(conclusion: str = "pass", fail_line: str | None = None,
 
 
 def register_critique(project: Path, image: Path, result: dict) -> tuple[int, str]:
+    _, out = run(project, "critique", "prepare", str(image))
+    match = re.search(r"# 品味挑战：([0-9a-f]{32})", out)
+    if not match:
+        assert False, "prepare 未签发挑战令牌"
+    result["challenge"] = match.group(1)
     file = project / "critique_tmp.json"
     file.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
     return run(project, "critique", "register", str(image), "--file", str(file))
@@ -178,6 +184,12 @@ def main() -> int:
         check(code == 1 and "自相矛盾" in out, "红线 fail 却判 pass 的审判被拒绝登记")
         code, out = register_critique(project, busy, make_critique(anonymous=True))
         check(code == 1 and "匿名" in out, "匿名审判被拒绝登记")
+
+        # 未先 prepare 的审判被拒绝（挑战令牌防编造）
+        forged_file = project / "critique_forged.json"
+        forged_file.write_text(json.dumps(make_critique(), ensure_ascii=False), encoding="utf-8")
+        code, out = run(project, "critique", "register", str(busy), "--file", str(forged_file))
+        check(code == 1 and "挑战" in out, "未先 prepare 的审判被拒绝（挑战令牌防编造）")
 
         # revise 审判挡住通过
         code, out = register_critique(project, busy, make_critique(conclusion="revise"))

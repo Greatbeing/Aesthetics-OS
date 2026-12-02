@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 import struct
 import subprocess
 import sys
@@ -196,13 +197,23 @@ def main() -> int:
         check(r.get("ok") is True and len(r.get("stdout", "")) > 200,
               "critique prepare 生成审判提示")
         bad = project / "bad.json"
-        bad.write_text(json.dumps(make_critique(anonymous=True), ensure_ascii=False),
+        r = call("aos_critique", {"project": P, "action": "prepare", "image": "busy.png"})
+        match = re.search(r"# 品味挑战：([0-9a-f]{32})", r.get("stdout", ""))
+        assert match, "prepare 未签发挑战令牌"
+        bad_result = make_critique(anonymous=True)
+        bad_result["challenge"] = match.group(1)
+        bad.write_text(json.dumps(bad_result, ensure_ascii=False),
                        encoding="utf-8")
         r = call("aos_critique", {"project": P, "action": "register", "image": "busy.png",
                                   "file": "bad.json"})
         check(r.get("ok") is False and "匿名" in said(r), "匿名审判被拒绝登记")
         good = project / "good.json"
-        good.write_text(json.dumps(make_critique("pass"), ensure_ascii=False), encoding="utf-8")
+        r = call("aos_critique", {"project": P, "action": "prepare", "image": "busy.png"})
+        match = re.search(r"# 品味挑战：([0-9a-f]{32})", r.get("stdout", ""))
+        assert match, "prepare 未签发挑战令牌"
+        good_result = make_critique("pass")
+        good_result["challenge"] = match.group(1)
+        good.write_text(json.dumps(good_result, ensure_ascii=False), encoding="utf-8")
         r = call("aos_critique", {"project": P, "action": "register", "image": "busy.png",
                                   "file": "good.json"})
         check(r.get("ok") is True, "pass 审判登记成功")
