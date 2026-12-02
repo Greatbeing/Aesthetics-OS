@@ -81,7 +81,7 @@ python scripts/aos.py evidence 成品.png --surface desktop   # 登记即测量
 python scripts/aos.py measure 新.png --compare 旧.png        # 判是否只换皮
 ```
 
-`measure --compare` 不判美丑，只判结构变化：同图自比输出「疑似只换皮」，真正改动才输出「画面确有变化」。两次被拒后交的成品若指纹几乎相同，`verdict` 拒绝——红线 2 从「自觉」变成「数值抓住」。
+`measure --compare` 不判美丑，只判结构变化：同图自比输出「疑似只换皮」，真正改动才输出「画面确有变化」。两次被拒后交的成品若指纹几乎相同，`verdict` 拒绝——红线 2 从「自觉」变成「数值抓住」。指纹之外另有 64 位 dHash 像素签名：角落微调即使让个别指标越过 3% 容差，汉明距离仍会把它拦回「换皮」。
 
 ### critique 判质量
 
@@ -168,7 +168,7 @@ Aesthetics-OS/
 ├── scripts/critique.py                   # 质量判据：鉴赏家协议，真实视觉执行
 ├── scripts/euler_lens.py                 # 欧拉五透镜：palette/hue/spectrum/pc/gabor/spiral
 ├── scripts/dsh_bridge.py                 # DSH 插件 JSON 桥：22 工具，复用被测函数
-├── scripts/test_aos.py                   # 核心回归（35 断言，重点测拒绝路径）
+├── scripts/test_aos.py                   # 核心回归（38 断言，重点测拒绝路径）
 ├── scripts/test_euler_lens.py            # 欧拉透镜回归（18 断言）
 ├── scripts/test_dsh_bridge.py            # DSH 桥回归（25 断言，仅标准库）
 ├── scripts/mcp_server.py                 # MCP 服务器：21 工具 + 4 资源 + 闭环 prompt

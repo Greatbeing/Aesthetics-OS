@@ -328,6 +328,17 @@ def cmd_measure(args: argparse.Namespace, root: Path) -> int:
     except Exception as error:  # noqa: BLE001
         die(f"测量失败：{error}")
 
+    state = load(root)
+    if state is not None:
+        state.setdefault("measurements", []).append(
+            {"path": str(path.resolve()), "sha256": sha256(path), "metrics": metrics, "at": now()}
+        )
+        save(root, state)
+
+    if args.json and not args.compare:
+        print(json.dumps(metrics, ensure_ascii=False, indent=2))
+        return 0
+
     print(f"{path.name}  {metrics['pixels']}")
     print("─" * 46)
     for key, value in metrics.items():
@@ -335,12 +346,7 @@ def cmd_measure(args: argparse.Namespace, root: Path) -> int:
             continue
         print(f"  {key:18s} {value}")
 
-    state = load(root)
     if state is not None:
-        state.setdefault("measurements", []).append(
-            {"path": str(path.resolve()), "sha256": sha256(path), "metrics": metrics, "at": now()}
-        )
-        save(root, state)
         print(f"   已写入项目测量记录（共 {len(state['measurements'])} 次）")
 
     if not args.compare:
@@ -697,6 +703,7 @@ def build_parser() -> argparse.ArgumentParser:
     measure_cmd = sub.add_parser("measure", help="测量画面形式指纹，可与另一张对比")
     measure_cmd.add_argument("path")
     measure_cmd.add_argument("--compare", help="与之对比的另一张成品")
+    measure_cmd.add_argument("--json", action="store_true", help="输出 JSON（仅单图模式）")
     measure_cmd.set_defaults(func=cmd_measure)
 
     reject = sub.add_parser("reject", help="记录被拒方向与失败机制")

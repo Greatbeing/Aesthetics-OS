@@ -202,6 +202,22 @@ def main() -> int:
         code, out = run(project, "measure", str(busy), "--compare", str(calm))
         check("画面确有变化" in out, "两张不同图被判定为确有变化")
 
+        corner = project / "成品-calm-角落微调.png"
+        _img = Image.open(calm)
+        ImageDraw.Draw(_img).rectangle([10, 10, 44, 44], fill=(28, 26, 24))
+        _img.save(corner)
+        code, out = run(project, "measure", str(calm), "--compare", str(corner))
+        check("疑似只换皮" in out, "角落微调仍判为换皮（dHash 反绕过）")
+
+        calm_far = project / "成品-calm-远移.png"
+        calm_image(calm_far, shift=-0.30)
+        code, out = run(project, "measure", str(calm), "--compare", str(calm_far))
+        check("画面确有变化" in out, "真实位移仍判为确有变化（dHash 不误伤真改动）")
+
+        _, out_a = run(project, "measure", str(calm), "--json")
+        _, out_b = run(project, "measure", str(calm), "--json")
+        check(json.loads(out_a)["dhash"] == json.loads(out_b)["dhash"], "dHash 对同一文件稳定不变")
+
         code, out = run(project, "checkpoint")
         check(code == 0 and "可以进入完整实现" in out, "两份断点证据齐备后检查点通过")
 
