@@ -38,3 +38,30 @@ jobs:
       - name: MCP end-to-end (mcp SDK)
         if: matrix.python-version != '3.9'
         run: python scripts/test_mcp_server.py
+
+  # test-windows 守的是「中文 Windows GBK 代码页下 ✅/⛔ 抛 UnicodeEncodeError」这类回归（0.1.1 曾修过），仅跑 Python 3.12，不复现完整版本矩阵。
+  test-windows:
+    runs-on: windows-latest
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install pillow numpy mcp
+      - name: lint_skill
+        run: python scripts/lint_skill.py .
+      - name: verify_utf8
+        run: python scripts/verify_utf8.py .
+      - name: test_aos
+        run: python scripts/test_aos.py .
+      - name: test_dsh_bridge
+        run: python scripts/test_dsh_bridge.py .
+      - name: test_surface_contract
+        run: python scripts/test_surface_contract.py .
+      - name: test_euler_lens
+        run: python scripts/test_euler_lens.py .
+      - name: test_mcp_server
+        run: python scripts/test_mcp_server.py .

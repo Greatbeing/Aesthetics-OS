@@ -7,6 +7,7 @@
 3. python scripts/test_aos.py（需 Pillow）
 4. python scripts/test_euler_lens.py（需 numpy + Pillow）
 5. python scripts/test_dsh_bridge.py（仅标准库）
+6. python scripts/test_surface_contract.py（纯标准库，三方工具清单一致性）
 
 装有 mcp SDK 时另跑 scripts/test_mcp_server.py。测试失败先对照 test_aos.py 里的门检查 fixture（证据 ≥2、两种宽度、measured ≥1、最新成品有 pass 审判、理由 ≥20 字），失败是正常拒绝，不是 bug。
 
@@ -17,7 +18,7 @@
 
 ## 断言计数同步
 
-README.md 结构树的断言数与 lib/index.js 头注释（形如 38+18+25）必须与各 test_*.py 的实际 check() 数量一致；改动任一测试套件后同步这两处。
+README.md 结构树的断言数与 lib/index.js 头注释（形如 39+18+25）必须与各 test_*.py 的实际 check() 数量一致；改动任一测试套件后同步这两处。新增的 test_surface_contract.py 负责横向校验三面工具清单（桥 dispatch / lib/index.js 声明 / MCP 注册）是否漂移，计数仍靠人工同步——三处数字分散在不同文件里，自动核对需要额外解析脚本，收益小于手工同步的成本，故未做全自动。
 
 ## 设计事实（勿凭直觉改）
 

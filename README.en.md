@@ -157,7 +157,10 @@ python scripts/test_aos.py           # core refusal paths (needs Pillow)
 python scripts/test_euler_lens.py    # Euler lenses (needs numpy + Pillow)
 python scripts/test_mcp_server.py    # MCP end-to-end (needs mcp SDK)
 python scripts/test_dsh_bridge.py    # DSH bridge regression (stdlib only, 25 assertions)
+python scripts/test_surface_contract.py  # tool-surface consistency check (stdlib only, 7 assertions)
 ```
+
+CI also runs a separate Windows job (`test-windows`, windows-latest, Python 3.12 only) in addition to the Ubuntu Python 3.9/3.12/3.14 matrix, guarding against `UnicodeEncodeError` when printing `✅`/`⛔` under a Chinese Windows GBK console code page.
 
 ## Division of labor with other skills
 

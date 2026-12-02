@@ -171,6 +171,7 @@ Aesthetics-OS/
 ├── scripts/test_aos.py                   # 核心回归（39 断言，重点测拒绝路径）
 ├── scripts/test_euler_lens.py            # 欧拉透镜回归（18 断言）
 ├── scripts/test_dsh_bridge.py            # DSH 桥回归（25 断言，仅标准库）
+├── scripts/test_surface_contract.py      # 三方工具清单一致性校验（7 断言，仅标准库）
 ├── scripts/mcp_server.py                 # MCP 服务器：21 工具 + 4 资源 + 闭环 prompt
 ├── scripts/delivery_gate.py              # 交付门禁：未过不许声称完成（exit 0/1）
 ├── scripts/test_mcp_server.py            # 真实 MCP 客户端端到端（13 断言）
@@ -203,6 +204,8 @@ python scripts/test_euler_lens.py    # 欧拉透镜（需 numpy + Pillow）
 python scripts/test_mcp_server.py    # MCP 端到端（需 mcp SDK）
 python scripts/test_dsh_bridge.py    # DSH 桥回归（仅标准库，25 断言）
 ```
+
+CI 除 Ubuntu 的 Python 3.9/3.12/3.14 矩阵外，另有一个独立的 Windows（windows-latest，仅 Python 3.12）`test-windows` job，专门拦截中文 Windows GBK 代码页下 `✅`/`⛔` 抛出 `UnicodeEncodeError` 的回归。
 
 ## 和其他 Skill 的分工
 
