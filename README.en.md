@@ -160,7 +160,36 @@ python scripts/test_dsh_bridge.py    # DSH bridge regression (stdlib only, 25 as
 python scripts/test_surface_contract.py  # tool-surface consistency check (stdlib only, 7 assertions)
 ```
 
-CI also runs a separate Windows job (`test-windows`, windows-latest, Python 3.12 only) in addition to the Ubuntu Python 3.9/3.12/3.14 matrix, guarding against `UnicodeEncodeError` when printing `✅`/`⛔` under a Chinese Windows GBK console code page.
+CI pins the main matrix to `ubuntu-24.04` (after `ubuntu-latest` moved to 26.04, setup-python no longer offers 3.9) and runs Python 3.9/3.12/3.14. It also runs a separate Windows job (`test-windows`, windows-latest, Python 3.12 only), guarding against `UnicodeEncodeError` when printing `✅`/`⛔` under a Chinese Windows GBK console code page.
+
+## Quickstart: your first loop
+
+Prepare 4 files first: `reference.png`, `old-artifact.png`, `artifactA.png`, and `artifactB.png`, and replace the sample text and dimensions. Run the first block from the repository root:
+
+```bash
+mkdir demo-project   # create an isolated project; state goes to its .aos/state.json
+python scripts/aos.py --root demo-project init --project my-demo   # initialize project aesthetic state
+python scripts/aos.py --root demo-project propose "面向财务负责人完成月度对账时呈现可托付的克制，通过精确数字的层级差表达"   # record a template-valid proposition
+python scripts/aos.py --root demo-project decide "留白占比不低于 45%，作为观看呼吸"   # decision 1/3
+python scripts/aos.py --root demo-project decide "强调色只用于待核实状态"   # decision 2/3
+python scripts/aos.py --root demo-project decide "动效只表达状态迁移"   # decision 3/3
+python scripts/aos.py --root demo-project brief --purpose "让财务快速定位差异" --audience "财务负责人" --like "数据密度高但层级清晰" --dislike "装饰渐变与模糊焦点" --signature "唯一一处朱砂红标记待核实" --nongoal "不做科技感暗色" --nongoal "不加网格与扫描线" --evidence reference.png   # build the complete taste brief
+python scripts/aos.py --root demo-project evidence old-artifact.png --surface desktop   # register the old artifact (hash + size + automatic measurement)
+python scripts/aos.py --root demo-project evidence artifactA.png --surface desktop   # register desktop artifact A; replace with real files
+python scripts/aos.py --root demo-project evidence artifactB.png --surface mobile   # register mobile artifact B; two widths are required
+python scripts/aos.py --root demo-project critique prepare artifactB.png   # build the judgment prompt for the latest artifact; the last line gives a 32-hex challenge
+```
+
+Stop here: give the `prepare` output to real vision or a human, fill in `demo-project/judgment.json` (including `challenge`), then run the second block:
+
+```bash
+python scripts/aos.py --root demo-project critique register artifactB.png --file demo-project/judgment.json   # register real-vision judgment JSON; its challenge field must match prepare
+python scripts/aos.py --root demo-project measure artifactB.png --compare old-artifact.png   # compare formal fingerprints and detect reskinning
+python scripts/aos.py --root demo-project verdict --tech pass --aesthetic hold --reason "技术验收通过；审美暂定，需人工复核审判与实际视觉表现后再定"   # technical pass, aesthetic still withheld
+python scripts/delivery_gate.py --root demo-project --json   # delivery gate: latest non-pass verdict sets passed=false and blocks delivery; the expected exit code is 1 here — this is a correct interception, not a command failure
+```
+
+Create `reference.png` / `old-artifact.png` / `artifactA.png` / `artifactB.png` at the skill root first. Do not fabricate `demo-project/judgment.json` in advance: after `critique prepare`, give the prompt to real vision (vision_analyze, Agnes multimodal, or a human), fill the JSON with the 6 red lines / three axes / 5 reflexes / conclusion / judge, and set `challenge` to the value from the last `prepare` line; `register` binds the pixel hash and validates, so forgery is refused.
 
 ## Division of labor with other skills
 
@@ -201,6 +230,7 @@ dsh plugin --profile web add github:Greatbeing/Aesthetics-OS
 - Python not on PATH: set `AOS_PYTHON`, or give the plugin row `config: { python: <path> }` in the profile's `cordis.patch.yml`.
 - Project state goes to `.aos/state.json` in the session working directory by default; tools accept an explicit `project` argument.
 - Verified on DSH 0.2.2-rc.5 (Windows): plugin load, skill-body loading via the `skill` tool, and real `aos_probe` / `aos_status` calls all pass.
+- Honest note: the latest GitHub Release is v0.1.0, so `releases/latest/download` lags main's 0.1.2 behavior (dual-signal dHash repaint detection and the critique challenge token arrived in 0.1.1/0.1.2). Installing from source gets the latest; that is the fact until a new release is published.
 
 ## Honest boundaries
 

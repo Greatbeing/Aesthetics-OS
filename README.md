@@ -145,6 +145,7 @@ python scripts/aos.py critique register 成品.png --file 审判.json   # 校验
 
 ```
 Aesthetics-OS/
+├── AGENTS.md                                # agent 协作约定：提交门槛 / 文本规范 / 断言计数同步
 ├── KERNEL.md                             # 常驻内核：反射 / 红线 / 接口 / 模块路由
 ├── SKILL.md                              # 主入口：分层 / 反射 / 红线 / 短循环 / 路由
 ├── web-aesthetic-protocol.md             # 网页与界面：顺序 + 三道门槛 + 借口纠正
@@ -203,9 +204,39 @@ python scripts/test_aos.py           # 核心拒绝路径（需 Pillow）
 python scripts/test_euler_lens.py    # 欧拉透镜（需 numpy + Pillow）
 python scripts/test_mcp_server.py    # MCP 端到端（需 mcp SDK）
 python scripts/test_dsh_bridge.py    # DSH 桥回归（仅标准库，25 断言）
+python scripts/test_surface_contract.py  # 三方工具清单一致性（仅标准库，7 断言）
 ```
 
-CI 除 Ubuntu 的 Python 3.9/3.12/3.14 矩阵外，另有一个独立的 Windows（windows-latest，仅 Python 3.12）`test-windows` job，专门拦截中文 Windows GBK 代码页下 `✅`/`⛔` 抛出 `UnicodeEncodeError` 的回归。
+CI 主矩阵已钉 `ubuntu-24.04`（`ubuntu-latest` 升 26.04 后 setup-python 不再提供 3.9），运行 Python 3.9/3.12/3.14；另有独立 Windows（windows-latest，仅 Python 3.12）`test-windows` job，专门拦截中文 Windows GBK 代码页下 `✅`/`⛔` 抛出 `UnicodeEncodeError` 的回归。
+
+## 五分钟跑通第一条闭环
+
+先准备 4 个文件：`参考.png`、`旧成品.png`、`成品A.png`、`成品B.png`，并替换示例中的文字与宽高。在仓库根目录执行第一段：
+
+```bash
+mkdir demo-project   # 建独立项目目录，状态会写进其 .aos/state.json
+python scripts/aos.py --root demo-project init --project my-demo   # 初始化项目审美状态
+python scripts/aos.py --root demo-project propose "面向财务负责人完成月度对账时呈现可托付的克制，通过精确数字的层级差表达"   # 写入合模板审美命题
+python scripts/aos.py --root demo-project decide "留白占比不低于 45%，作为观看呼吸"   # 决策 1/3
+python scripts/aos.py --root demo-project decide "强调色只用于待核实状态"   # 决策 2/3
+python scripts/aos.py --root demo-project decide "动效只表达状态迁移"   # 决策 3/3
+python scripts/aos.py --root demo-project brief --purpose "让财务快速定位差异" --audience "财务负责人" --like "数据密度高但层级清晰" --dislike "装饰渐变与模糊焦点" --signature "唯一一处朱砂红标记待核实" --nongoal "不做科技感暗色" --nongoal "不加网格与扫描线" --evidence 参考.png   # 建立完整品味简报
+python scripts/aos.py --root demo-project evidence 旧成品.png --surface desktop   # 登记旧成品（哈希 + 尺寸 + 自动测量）
+python scripts/aos.py --root demo-project evidence 成品A.png --surface desktop   # 登记桌面成品 A，替换成真实文件
+python scripts/aos.py --root demo-project evidence 成品B.png --surface mobile   # 登记移动成品 B，需覆盖两种宽度
+python scripts/aos.py --root demo-project critique prepare 成品B.png   # 为最新成品生成审判提示，最后会给出 32 位品味挑战
+```
+
+停在这里：把 `prepare` 输出交给真实视觉或人，填好 `demo-project/审判.json`（包含 `challenge`），再执行第二段：
+
+```bash
+python scripts/aos.py --root demo-project critique register 成品B.png --file demo-project/审判.json   # 登记真实视觉审判 JSON，challenge 字段须填 prepare 给出的挑战
+python scripts/aos.py --root demo-project measure 成品B.png --compare 旧成品.png   # 形式指纹对比，判是否只换皮
+python scripts/aos.py --root demo-project verdict --tech pass --aesthetic hold --reason "技术验收通过；审美暂定，需人工复核审判与实际视觉表现后再定"   # 技术通过但审美暂不签发
+python scripts/delivery_gate.py --root demo-project --json   # 交付门禁：最新验收非 pass 则 passed=false 并拦截；这里预期 exit 1，是正确拦截，不是命令失败
+```
+
+先在技能目录根下创建 `参考.png` / `旧成品.png` / `成品A.png` / `成品B.png`。`demo-project/审判.json` 不能预先编造：运行 `critique prepare` 后，把提示交给真实视觉执行（vision_analyze、Agnes 多模态或人眼），按 6 红线 / 三轴 / 5 反射 / 结论 / judge 填 JSON，并把 `challenge` 字段写成 `prepare` 最后一行「品味挑战」给出的值；`register` 会绑定像素哈希并校验，伪造会被拒绝。
 
 ## 和其他 Skill 的分工
 
@@ -246,6 +277,7 @@ dsh plugin --profile web add github:Greatbeing/Aesthetics-OS
 - Python 不在 PATH：设环境变量 `AOS_PYTHON`，或在 profile 的 `cordis.patch.yml` 给插件行写 `config: { python: <路径> }`。
 - 项目状态默认写进会话工作目录的 `.aos/state.json`；工具可用 `project` 参数显式指定项目目录。
 - 已在 DSH 0.2.2-rc.5（Windows）实测：插件加载、skill 工具加载技能正文、`aos_probe` / `aos_status` 真实调用均通过。
+- 诚实说明：GitHub Releases 最新是 v0.1.0，`releases/latest/download` 拿到的包落后于 main 分支的 0.1.2 行为（dHash 双信号换皮检测、critique 挑战令牌都在 0.1.1/0.1.2 才有）；从源码安装可拿到最新，发新版 release 前这是事实。
 
 ## 诚实边界
 
