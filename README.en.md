@@ -204,7 +204,7 @@ dsh plugin --profile web add github:Greatbeing/Aesthetics-OS
 - A critique is a vision model’s judgment, not objective truth. It can judge composition / material / restraint / culture, not “whether the market will like it.”
 - The taste anchor is a calibration reference, not a definition of beauty. It should be confirmed and revised by the user.
 - It raises the floor and guards the ceiling; it does not create beauty itself. Treating “Euler empowers everything” as a slogan is exactly the vague-word templating it intercepts.
-- **The gates prevent neglect, not deception.** Repaint detection compares per-metric fingerprints at a 3% tolerance — changing one corner can bypass it. The `judge` field is self-reported; a fabricated “vision_analyze” claim cannot be falsified by the script. This hardening is a strong constraint for honest agents and only a weak one against deliberate deception — use the repaint checks, audit, and the delivery gate to keep an honest executor from fooling itself, not as an adversarial security boundary.
+- **The gates prevent neglect, not deception.** Repaint checks, audit, and the delivery gate guard against oversights, not adversaries: the critique judge is self-reported and the script cannot verify it. Adversarial bypass is out of scope.
 
 ## License
 
