@@ -32,6 +32,8 @@ jobs:
         run: python scripts/test_aos.py
       - name: DSH bridge regression (stdlib only)
         run: python scripts/test_dsh_bridge.py
+      - name: Surface contract (stdlib only)
+        run: python scripts/test_surface_contract.py .
       - name: Euler lenses (numpy + pillow)
         if: matrix.python-version != '3.9'
         run: python scripts/test_euler_lens.py
