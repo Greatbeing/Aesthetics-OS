@@ -1,74 +1,80 @@
 # Aesthetics-OS
 
-> Make aesthetics a judgment **before** the visual choice, not a decoration **after** the fact.
+<h2 align=center>It does not render images, build pages, or run builds.<br><strong>It does exactly one thing — refuse a &ldquo;looks good&rdquo; said before anyone saw the real artifact.</strong></h2>
 
-**An aesthetic operating system that refuses.** It does not generate images, write pages, or run builds. It does two things execution skills cannot: set direction **before** the work, and independently accept **before** delivery. If it has not seen the actual artifact, it will not call it “good.”
+<p align=center>Make aesthetics a judgment made <strong>before</strong> the visual choice, not decoration applied <strong>after</strong> it.</p>
 
-[**Homepage →**](https://greatbeing.github.io/Aesthetics-OS/en/) · [Install](#install) · [Three red lines](#three-red-lines) · [Euler lenses](#euler-lenses-math-as-aesthetic-signal) · [中文](README.md)
+It does two things no execution skill can do: set direction **before** work starts, and sign off **independently** before delivery.
 
-`visual audit` `aesthetic acceptance` `redesign` `visual critique` `templated` `direction rejected` `technically correct but ugly` `pass without evidence`
+[![CI](https://github.com/Greatbeing/Aesthetics-OS/actions/workflows/ci.yml/badge.svg)](https://github.com/Greatbeing/Aesthetics-OS/actions/workflows/ci.yml) [**Site →**](https://greatbeing.github.io/Aesthetics-OS/) · [Install](#install) · [Three red lines](#three-red-lines) · [Euler lenses](#euler-lenses-math-as-aesthetic-signal) · [中文](README.md)
+
+`visual audit` `aesthetic sign-off` `redesign` `visual critique` `templating` `direction rejected` `technically correct but ugly` `declared pass with no evidence`
 
 ---
 
+## It actually refuses
+
+Not a mockup — this is the real output of `aos.py verdict` on a real project. When the evidence is short, the word “pass” simply does not appear:
+
+```
+⛔ Refusing to issue an aesthetic pass:
+   - No aesthetic proposition (write one with propose)
+   - Taste brief missing purpose, audience, rejection mechanism, signature move, 0/3 decisions, <2 non-goals, reference evidence
+   - 0 artifact evidence (need ≥2, covering different breakpoints or states)
+   - Latest artifact has no quality critique: measured structure ≠ judged quality
+   - Aesthetic conclusion reason under 20 words (currently 19)
+No conclusion issued. The only honest statement is "technically passed, aesthetically pending."
+```
+
+Few tools open their README with a log of their own refusals — most race to say “approved” on your behalf before you’ve even asked. `aos.py audit` even interrogates itself: zero rejections in a row, an artifact registered within 60 seconds of the brief, a pass issued on zero evidence, a pass issued with no quality critique — all of it gets flagged. **The red lines aren’t enforced by discipline. They’re enforced by the interface.**
+
 ## Three red lines
 
-These are not suggestions. They are hard gates. Speed, obedience, user pressure, and sunk cost are not exceptions.
+These are not suggestions — they are hard gates. Speed, deference, user pressure, sunk cost: none of it is an exception.
 
 | Red line | What it actually says |
 |---|---|
-| **No inspection, no pass** | “Technical pass, aesthetic pending.” Without seeing the real artifact, it will not claim refined, premium, or final. |
-| **Two rejections, no reskinning** | “Stop. New fonts, colors, or effects are not a new direction.” Build new evidence and a checkpoint with real conceptual distance first. |
-| **Vague tech words, no templates** | “‘AI feel’ does not imply dark background + cyan gradient + glowing grid.” Derive form from the task, trust, and information density. |
+| **Not checked, never passed** | “Technically passed, aesthetically pending.” No real artifact seen, no claim of polish, premium, or finished. |
+| **Twice rejected, never reskinned** | “Stop. Changing fonts, colors, effects is not a new direction.” New evidence and real conceptual distance come first. |
+| **Vague tech words, never templated** | “‘Feels like AI’ does not imply dark background + blue-purple gradient + glowing grid.” Form is derived backward from task, trust, and information density. |
 
-Saying “use Aesthetics-OS” while violating any red line still counts as failure. **The red lines run on interfaces, not on goodwill.**
+Saying “I used Aesthetics-OS” while breaking any red line still counts as a failure.
 
-## It is an operating system, not an advisor
+## A real case: four rejections of a lone boat in a cold river
 
-Prose can be ignored. A state machine cannot. Three layers, each with one job:
+The verified, runnable standard loop — hand it a direction, and it executes autonomously without asking the user round by round:
+
+```
+setup (propose/decide/brief) → design harmony (euler palette) → generate → measure structure
+   → judge quality (critique, real vision) → if revise, fix per priority_fix → verdict only after pass
+```
+
+**Real case, “Lone Fishing on a Cold River”**: the proposition was “solitude pushed distant by heaven and earth,” taste anchor X+2/Y+3/Z+1. A real vision judge looked at the actual pixels and **rejected the rubber-stamp pass three times** — the boat too dark and jarring, vector-sharp edges, a plastic feel — until, on the fourth pass, the boat finally dissolved into mist-ink and was allowed through:
+
+![Four-round critique loop for the lone boat](docs/en/assets/loop.jpg)
+
+| Round | Verdict | Real flaw | Fingerprint |
+|---|---|---|---|
+| R1 | revise | Boat too dark and sharp, reads as foreground | whitespace 79% / edges 3% |
+| R2 | revise | Still the darkest, sharpest element; mist doesn’t wrap the hull | whitespace 71% / edges 1% |
+| R3 | revise | Boat shrunk, but vector-sharp edges and hard black lines remain | whitespace 86% / edges 3% |
+| R4 | **pass** | Boat reads as mist-ink; hard lines and plastic feel are gone | whitespace 89% / edges 1% |
+
+**Critique is checked against the proposition’s intent, not general impression.** “Deliverable-looking overall” ≠ “proposition achieved.” Holding the proposition’s contract is exactly what forces a genuinely better result.
+
+![R1 vs R4: rejected to passed, whitespace 79%→89%, edge density 3%→1%, judged on real pixels](docs/assets/verdict-ledger-en.svg)
+
+## It is not an advisor — it is an operating system
+
+Prose can be skimmed past. A state machine cannot. Three layers, each with one job:
 
 | Layer | Location | Role |
 |---|---|---|
-| Kernel | `KERNEL.md` | ~1100 words, drops into any agent’s standing context |
-| Syscalls | `scripts/aos.py` | Persistent state, refuses to issue verdicts |
-| Modules | 15 references + critique protocol + Euler lenses | Read one on demand, never preload |
+| Kernel | `KERNEL.md` | ~1,100 words, meant to live in any agent’s standing context |
+| Syscall | `scripts/aos.py` | persistent state, refuses to issue a conclusion |
+| Modules | 15 references + critique protocol + Euler lenses | read one on demand, never pre-loaded |
 
-Taste lives in the **project**, not in the model. State is written to the designed project’s `.aos/state.json`. Switch sessions, switch models, come back a week later: judgment resumes where it left off (`aos.py status`).
-
-It refuses. This is real output, not a mock:
-
-```
-⛔ Refusing to issue “aesthetic pass”:
-   - Aesthetic proposition (write one with propose)
-   - Taste brief missing purpose, audience, signature, decisions 0/3, non-goals <2, reference evidence
-   - Artifact evidence 0 (need ≥2, covering different breakpoints or states)
-   - Latest artifact has no quality critique: measured structure ≠ judged quality
-   - Aesthetic reason under 20 chars (now 19)
-No verdict issued. You may only say “technical pass, aesthetic pending.”
-```
-
-`aos.py audit` also audits itself: consecutive passes with zero rejections, artifacts registered within 60 seconds of the brief, a pass signed with zero evidence, a pass signed without a quality critique. All flagged.
-
-## End-to-end loop: give a direction, get a qualified artifact
-
-A verified standard loop. Give a direction and it runs autonomously, without asking you each round:
-
-```
-init(propose/decide/brief) → design harmony(euler palette) → generate → measure structure
-   → judge quality(critique, real vision) → revise via priority_fix → pass before verdict
-```
-
-**Real case, “Lone Fisherman on a Cold River.”** Proposition: “the solitude of being pushed far away by heaven and earth.” Taste anchor X+2/Y+3/Z+1. The judge looks at the real pixels and **refuses to rubber-stamp three times** — the boat too dark and jumping forward, vector-sharp edges, plastic feel — until round four, when the boat truly dissolves into a misty ink shadow:
-
-![Four-round iteration loop](docs/en/assets/loop.jpg)
-
-| Round | Verdict | Real defect | Fingerprint |
-|---|---|---|---|
-| R1 | revise | Boat too dark, reads as foreground | whitespace 79% edge 3% |
-| R2 | revise | Boat still darkest/sharpest, mist does not wrap it | whitespace 71% edge 1% |
-| R3 | revise | Boat smaller but vector edges + hard black lines remain | whitespace 86% edge 3% |
-| R4 | **pass** | Boat becomes a misty ink shadow, hard lines / plastic gone | whitespace 89% edge 1% |
-
-**The judge checks the proposition’s intent, not the overall impression.** “Generally deliverable” ≠ “the proposition is fulfilled.” Holding the proposition contract is what forces a genuinely better result.
+Taste lives in the **project**, not in the model. State is written to the designed project’s own `.aos/state.json` — switch sessions, switch models, come back a week later, and judgment picks up where it left off (`aos.py status` resumes it).
 
 ## Three lenses
 
@@ -81,7 +87,7 @@ python scripts/aos.py evidence artifact.png --surface desktop   # register = mea
 python scripts/aos.py measure new.png --compare old.png          # detect reskinning
 ```
 
-`measure --compare` does not judge beauty, only structural change: same image against itself prints “suspected reskin,” a real composition change prints “the image genuinely changed.” If an artifact submitted after two rejections has a near-identical fingerprint, `verdict` refuses. Red line 2 moves from “self-discipline” to “caught by numbers.”
+`measure --compare` does not judge beauty, only structural change: same image against itself prints “suspected reskin,” a real composition change prints “the image genuinely changed.” If an artifact submitted after two rejections has a near-identical fingerprint, `verdict` refuses. Red line 2 moves from “self-discipline” to “caught by numbers.” Beyond the fingerprint there is also a 64-bit dHash pixel signature: a color or corner tweak alone can’t move the 9×8 luminance layout, so it still gets caught as “reskin.”
 
 ### critique judges quality
 
@@ -141,103 +147,152 @@ Selection order: purpose before style; hierarchy before decoration; composition 
 
 Acceptance output has only six items: proposition, evidence, priority fix, memory point, non-goals, verdict.
 
+## Structure
+
+```
+Aesthetics-OS/
+├── AGENTS.md                                # agent collaboration contract: submit gates / text rules / assertion-count sync
+├── KERNEL.md                             # standing kernel: reflexes / red lines / interface / module routing
+├── SKILL.md                              # main entry: layering / reflexes / red lines / short loop / routing
+├── web-aesthetic-protocol.md             # web & UI: sequence + three gates + excuse correction
+├── product-aesthetic-os.md               # product & multi-format: proposition / decisions / quality gate / type heuristics
+├── perception-and-form.md                # Gestalt / pre-attentive / hierarchy & negative space / fluency
+├── typography-aesthetics.md              # letterform & voice / classification / proportion / weight hierarchy
+├── interaction-design-aesthetics.md      # affordance / mapping / feedback / error-proofing constraints
+├── aesthetic-judgment-theories.md        # formalism / representational symbol / expressed emotion / experiential pragmatism
+├── aesthetic-categories.md               # beautiful / sublime / picturesque / tragicomic — emotion, not a label
+├── chinese-painting-theory.md            # Six Principles / Way of Painting / form-and-spirit theory
+├── chinese-aesthetics-beyond-painting.md # ritual & music / Daoism / Chan / poetic imagery
+├── western-aesthetics.md                 # classical → medieval → Renaissance → modern
+├── contemporary-frontiers.md             # neuroaesthetics / everyday aesthetics / relational aesthetics
+├── global-aesthetic-lenses.md            # Indian rasa / Islamic light / Japanese ma-yūgen / African diaspora
+├── japanese-aesthetics-deep-dive.md      # Shinto / mono no aware / yūgen / Zen
+├── modern-design-history.md              # industrialization → Arts and Crafts → Art Nouveau → Deutscher Werkbund
+├── cross-cultural-design-aesthetics.md   # cultural models / language not a swap string / writing direction
+├── agents/openai.yaml                    # implicit-invocation declaration
+├── scripts/aos.py                        # the syscall: state machine (measure/critique/loop/verdict/audit)
+├── scripts/measure.py                    # 13-metric no-reference formal fingerprint, --compare detects reskin
+├── scripts/critique.py                   # quality criterion: connoisseur protocol, executed by real vision
+├── scripts/euler_lens.py                 # five Euler lenses: palette/hue/spectrum/pc/gabor/spiral
+├── scripts/dsh_bridge.py                 # DSH plugin JSON bridge: 22 tools, reuses the same tested functions
+├── scripts/test_aos.py                   # core regression (39 assertions, focused on the rejection path)
+├── scripts/test_euler_lens.py            # Euler lens regression (18 assertions)
+├── scripts/test_dsh_bridge.py            # DSH bridge regression (25 assertions, stdlib only)
+├── scripts/test_surface_contract.py      # cross-surface tool-roster consistency check (7 assertions, stdlib only)
+├── scripts/mcp_server.py                 # MCP server: 21 tools + 4 resources + closed-loop prompt
+├── scripts/delivery_gate.py              # delivery gate: no "done" claim without a pass (exit 0/1)
+├── scripts/test_mcp_server.py            # real MCP client, end-to-end (13 assertions)
+├── scripts/lint_skill.py                 # structural self-check: four-part sections / routing / dead links / quote-and-linebreak rules
+├── scripts/verify_utf8.py                # strict UTF-8 / no BOM / no mojibake
+├── references/
+│   ├── critique-protocol.md              # critique protocol + end-to-end loop
+│   ├── euler-lens.md                     # Euler → aesthetics migration (with honest boundaries)
+│   ├── mcp-server.md                     # MCP integration: registration / tool roster / delivery gate
+│   └── taste-profile.json                # taste anchor (overridable per project)
+└── docs/                                 # GitHub Pages site
+```
+
+15 references is not the same as memorizing jargon. The principle is fixed in code: **theory only enters action once it is converted into an observational reflex, a priority order, or a red line**. Except for the two protocol files, every reference closes with `boundary of use → intuitive rule → misuse alarm → operational translation`, and that last section must end in an executable judgment sentence, actually checked by `lint_skill.py`, not left to self-discipline.
+
 ## Install
 
 ```bash
-# Universal: drop into your agent skills directory
+# generic: drop it into your agent's skills directory
 git clone https://github.com/Greatbeing/Aesthetics-OS.git <skills-dir>/Aesthetics-OS
 ```
 
-Hermes Agent (Windows) default skills directory is `%LOCALAPPDATA%\hermes\skills\`. After install, run the self-checks:
+Hermes Agent (Windows) default skills directory: `%LOCALAPPDATA%\hermes\skills\`. Self-check after install:
 
 ```bash
 python scripts/lint_skill.py .       # structure
 python scripts/verify_utf8.py .      # encoding
-python scripts/test_aos.py           # core refusal paths (needs Pillow)
+python scripts/test_aos.py           # core rejection path (needs Pillow)
 python scripts/test_euler_lens.py    # Euler lenses (needs numpy + Pillow)
 python scripts/test_mcp_server.py    # MCP end-to-end (needs mcp SDK)
 python scripts/test_dsh_bridge.py    # DSH bridge regression (stdlib only, 25 assertions)
-python scripts/test_surface_contract.py  # tool-surface consistency check (stdlib only, 7 assertions)
+python scripts/test_surface_contract.py  # cross-surface tool-roster consistency (stdlib only, 7 assertions)
 ```
 
-CI pins the main matrix to `ubuntu-24.04` (after `ubuntu-latest` moved to 26.04, setup-python no longer offers 3.9) and runs Python 3.9/3.12/3.14. It also runs a separate Windows job (`test-windows`, windows-latest, Python 3.12 only), guarding against `UnicodeEncodeError` when printing `✅`/`⛔` under a Chinese Windows GBK console code page.
+The CI main matrix is pinned to `ubuntu-24.04` (after `ubuntu-latest` moved to 26.04, `setup-python` no longer offers 3.9), running Python 3.9/3.12/3.14. A separate Windows job (`windows-latest`, Python 3.12 only), `test-windows`, exists specifically to catch the regression where `✅`/`⛔` raise `UnicodeEncodeError` under the GBK code page on Chinese-locale Windows.
 
-## Quickstart: your first loop
+## Five minutes to your first closed loop
 
-Prepare 4 files first: `reference.png`, `old-artifact.png`, `artifactA.png`, and `artifactB.png`, and replace the sample text and dimensions. Run the first block from the repository root:
+Prepare 4 files first: `reference.png`, `old-artifact.png`, `artifact-A.png`, `artifact-B.png`, and substitute the example text and dimensions for your own. From the repo root, run part one:
 
 ```bash
-mkdir demo-project   # create an isolated project; state goes to its .aos/state.json
-python scripts/aos.py --root demo-project init --project my-demo   # initialize project aesthetic state
-python scripts/aos.py --root demo-project propose "面向财务负责人完成月度对账时呈现可托付的克制，通过精确数字的层级差表达"   # record a template-valid proposition
-python scripts/aos.py --root demo-project decide "留白占比不低于 45%，作为观看呼吸"   # decision 1/3
-python scripts/aos.py --root demo-project decide "强调色只用于待核实状态"   # decision 2/3
-python scripts/aos.py --root demo-project decide "动效只表达状态迁移"   # decision 3/3
-python scripts/aos.py --root demo-project brief --purpose "让财务快速定位差异" --audience "财务负责人" --like "数据密度高但层级清晰" --dislike "装饰渐变与模糊焦点" --signature "唯一一处朱砂红标记待核实" --nongoal "不做科技感暗色" --nongoal "不加网格与扫描线" --evidence reference.png   # build the complete taste brief
-python scripts/aos.py --root demo-project evidence old-artifact.png --surface desktop   # register the old artifact (hash + size + automatic measurement)
-python scripts/aos.py --root demo-project evidence artifactA.png --surface desktop   # register desktop artifact A; replace with real files
-python scripts/aos.py --root demo-project evidence artifactB.png --surface mobile   # register mobile artifact B; two widths are required
-python scripts/aos.py --root demo-project critique prepare artifactB.png   # build the judgment prompt for the latest artifact; the last line gives a 32-hex challenge
+mkdir demo-project   # create a separate project directory; state is written to its .aos/state.json
+python scripts/aos.py --root demo-project init --project my-demo   # initialize the project's aesthetic state
+python scripts/aos.py --root demo-project propose "Deliver trustworthy restraint for a finance lead doing a monthly reconciliation, expressed through precise numeric hierarchy"   # write a template-conforming aesthetic proposition
+python scripts/aos.py --root demo-project decide "Whitespace ratio no lower than 45%, as visual breathing room"   # decision 1/3
+python scripts/aos.py --root demo-project decide "Accent color used only for the 'needs verification' state"   # decision 2/3
+python scripts/aos.py --root demo-project decide "Motion expresses state transitions only"   # decision 3/3
+python scripts/aos.py --root demo-project brief --purpose "Let finance quickly locate discrepancies" --audience "finance lead" --like "high data density with clear hierarchy" --dislike "decorative gradients and blurred focal points" --signature "a single vermilion mark reserved for 'needs verification'" --nongoal "no dark 'tech' feel" --nongoal "no grids or scan-lines" --evidence reference.png   # build the full taste brief
+python scripts/aos.py --root demo-project evidence old-artifact.png --surface desktop   # register the old artifact (hash + size + auto-measure)
+python scripts/aos.py --root demo-project evidence artifact-A.png --surface desktop   # register desktop artifact A — replace with a real file
+python scripts/aos.py --root demo-project evidence artifact-B.png --surface mobile   # register mobile artifact B — two breakpoints required
+python scripts/aos.py --root demo-project critique prepare artifact-B.png   # generate the critique prompt for the latest artifact; ends with a 32-char taste challenge
 ```
 
-Stop here: give the `prepare` output to real vision or a human, fill in `demo-project/judgment.json` (including `challenge`), then run the second block:
+Stop here: hand the `prepare` output to real vision or a human, fill in `demo-project/judgment.json` (including `challenge`), then run part two:
 
 ```bash
-python scripts/aos.py --root demo-project critique register artifactB.png --file demo-project/judgment.json   # register real-vision judgment JSON; its challenge field must match prepare
-python scripts/aos.py --root demo-project measure artifactB.png --compare old-artifact.png   # compare formal fingerprints and detect reskinning
-python scripts/aos.py --root demo-project verdict --tech pass --aesthetic hold --reason "技术验收通过；审美暂定，需人工复核审判与实际视觉表现后再定"   # technical pass, aesthetic still withheld
-python scripts/delivery_gate.py --root demo-project --json   # delivery gate: latest non-pass verdict sets passed=false and blocks delivery; the expected exit code is 1 here — this is a correct interception, not a command failure
+python scripts/aos.py --root demo-project critique register artifact-B.png --file demo-project/judgment.json   # register the real vision critique JSON; challenge must match what prepare issued
+python scripts/aos.py --root demo-project measure artifact-B.png --compare old-artifact.png   # formal-fingerprint comparison, detects reskinning
+python scripts/aos.py --root demo-project verdict --tech pass --aesthetic hold --reason "Technically accepted; aesthetics pending — needs human review of the critique and the actual visual result"   # technical pass, aesthetic sign-off withheld
+python scripts/delivery_gate.py --root demo-project --json   # delivery gate: if the latest acceptance isn't pass, passed=false and delivery is blocked — exit 1 here is the correct block, not a command failure
 ```
 
-Create `reference.png` / `old-artifact.png` / `artifactA.png` / `artifactB.png` at the skill root first. Do not fabricate `demo-project/judgment.json` in advance: after `critique prepare`, give the prompt to real vision (vision_analyze, Agnes multimodal, or a human), fill the JSON with the 6 red lines / three axes / 5 reflexes / conclusion / judge, and set `challenge` to the value from the last `prepare` line; `register` binds the pixel hash and validates, so forgery is refused.
+Create `reference.png` / `old-artifact.png` / `artifact-A.png` / `artifact-B.png` at the skill directory root first. `demo-project/judgment.json` cannot be fabricated ahead of time: after running `critique prepare`, hand the prompt to real vision (`vision_analyze`, Agnes multimodal, or a human eye), fill in the JSON per the 6 red lines / three axes / 5 reflexes / conclusion / judge, and set `challenge` to the “taste challenge” value from the last line of `prepare`‘s output. `register` binds the pixel hash and validates — fabrication is rejected.
 
 ## Division of labor with other skills
 
-Execution skills produce and verify technically (generate images, build pages, run tests). Aesthetics-OS owns aesthetic intuition, system consistency, and the independent aesthetic gate. So it hands back sentences like these, not the deliverable itself:
+An execution skill handles production and technical verification (rendering images, building pages, running tests). Aesthetics-OS only handles aesthetic intuition, systemic consistency, and an independent aesthetic gate. So it hands back a sentence, not the deliverable itself:
 
 ```
-Proposition: for a finance lead reconciling monthly accounts, convey trustworthy restraint through the hierarchy of precise numbers.
-Evidence: the font-size gap between amount and delta is only 2px; the eye lands on a decorative gradient before the delta row.
-Priority fix: lift the delta row to the first layer of visual gravity, delete the top gradient band.
-Memory point: a single cinnabar red, marking only “to verify.”
-Non-goals: no “tech feel,” no grid or scanlines.
-Verdict: technical pass, aesthetic pending. Need real screenshots at 1440 and 375 breakpoints first.
+Proposition: deliver trustworthy restraint for a finance lead doing a monthly reconciliation, expressed through precise numeric hierarchy.
+Evidence: the amount and the delta differ by only 2px in size; the eye lands on the decorative gradient before the delta row.
+Priority fix: promote the delta row to the first visual-weight layer, remove the gradient band at the top.
+Memory point: a single vermilion mark, labeled only "needs verification."
+Non-goals: no "tech" feel, no grids or scan-lines.
+Conclusion: technically passed, aesthetically pending — needs real screenshots at the 1440 and 375 breakpoints before deciding.
 ```
 
-## As MCP tools
+## Wired up as MCP tools
 
-`scripts/mcp_server.py` (official mcp SDK 2.x) exposes the state machine and Euler lenses as **21 MCP tools + 4 resources + a loop prompt**, callable by any MCP client (Hermes / Claude Desktop / Cursor). KERNEL is delivered as server instructions on initialize, so the judgment layer is not lost; refusal from verdict tools returns structured `{ok:false}` that the agent’s tool loop must handle.
+`scripts/mcp_server.py` (the official mcp SDK 2.x) exposes the state machine and the Euler lenses as **21 MCP tools + 4 resources + a closed-loop prompt**, callable by any MCP client (Hermes / Claude Desktop / Cursor) through a standard protocol. The KERNEL is delivered as `instructions` at `initialize`, so the judgment layer isn’t lost; verdict-type tools return structured `{ok:false}` rejections, and the agent’s tool loop must handle them.
 
-The delivery gate `aos_delivery_gate` (also `scripts/delivery_gate.py`) hardens red line 1 into an interceptable gate: if the latest verdict is not an issued pass, `passed=false`. Call it before claiming done; a non-zero exit blocks delivery. Registration and the tool catalog are in [references/mcp-server.md](references/mcp-server.md).
+The delivery gate `aos_delivery_gate` (i.e. `scripts/delivery_gate.py`) hardens red line 1 into a gate that can actually block: if the latest acceptance isn’t a signed-off pass, `passed=false`. It must be called before declaring anything done, and a non-zero exit blocks delivery. See [references/mcp-server.md](references/mcp-server.md) for registration and the tool roster.
 
 ```bash
-python scripts/test_mcp_server.py    # real MCP client over stdio, 13 assertions
+python scripts/test_mcp_server.py    # real MCP client, stdio end-to-end, 13 assertions
 ```
 
 ## DeepSeek Harness plugin
 
-This repository is also a native DeepSeek Harness (DSH) plugin, **`dsh-aesthetics-os`**. Installing it registers the `aesthetics-os` skill, one system-prompt routing section (the three red lines + the delivery-gate obligation), and **22 native tools** (15 `aos_*` state-machine / delivery-gate / probe tools + 7 `euler_*` lenses). The tools call `scripts/dsh_bridge.py`, which reuses the same regression-tested functions as the MCP server — no judgment logic is reimplemented; verdict refusals return structured `{ok:false}` that the agent's tool loop must handle.
+This repo is also a native DeepSeek Harness (DSH) plugin, **`dsh-aesthetics-os`**: installing it registers the `aesthetics-os` skill, a system-prompt routing block (the three red lines + the delivery-gate obligation), and **22 native tools** (15 `aos_*` state-machine/delivery-gate/self-check tools + 7 `euler_*` lens tools). The tools go through `scripts/dsh_bridge.py`, reusing the exact same tested functions as the MCP server rather than reimplementing the judgment logic; verdict-type rejections return structured `{ok:false}`, and the agent’s tool loop must handle them.
 
 ```bash
-# One-click install (prebuilt package, no build approval needed)
+# one-line install (prebuilt package, no build authorization needed)
 dsh plugin --profile web add https://github.com/Greatbeing/Aesthetics-OS/releases/latest/download/dsh-aesthetics-os.tgz
 
-# Or from source (no build scripts, also no approval needed)
+# or install from source (no build script, also no authorization needed)
 dsh plugin --profile web add github:Greatbeing/Aesthetics-OS
 ```
 
-- State-machine tools need only Python 3.9+ stdlib. The Euler lenses additionally need `numpy + Pillow`; when missing they return a structured degradation error without affecting the other tools. Without Python, the skill's judgment layer still works.
-- Python not on PATH: set `AOS_PYTHON`, or give the plugin row `config: { python: <path> }` in the profile's `cordis.patch.yml`.
-- Project state goes to `.aos/state.json` in the session working directory by default; tools accept an explicit `project` argument.
-- Verified on DSH 0.2.2-rc.5 (Windows): plugin load, skill-body loading via the `skill` tool, and real `aos_probe` / `aos_status` calls all pass.
-- Honest note: the latest GitHub Release is v0.1.0, so `releases/latest/download` lags main's 0.1.2 behavior (dual-signal dHash repaint detection and the critique challenge token arrived in 0.1.1/0.1.2). Installing from source gets the latest; that is the fact until a new release is published.
+- The state-machine tools need only Python 3.9+ stdlib; the Euler lenses additionally need `numpy + Pillow` and return a structured degraded error when missing, without affecting the other tools; with no Python at all, the skill’s judgment layer still works.
+- If Python isn’t on PATH: set the `AOS_PYTHON` environment variable, or add `config: { python: <path> }` to the plugin line in the profile’s `cordis.patch.yml`.
+- Project state defaults to the session working directory’s `.aos/state.json`; tools accept an explicit `project` argument.
+- Verified on DSH 0.2.2-rc.5 (Windows): plugin loading, the skill tool loading the skill body, and real `aos_probe` / `aos_status` calls all passed.
+- An honest disclosure: the latest GitHub Release is v0.1.0, so `releases/latest/download` ships behind main’s 0.1.2 behavior (the dHash dual-signal reskin detector and the critique challenge token only landed in 0.1.1/0.1.2). Installing from source gets you the current behavior; this will stay true until a new release ships.
 
 ## Honest boundaries
 
-- A critique is a vision model’s judgment, not objective truth. It can judge composition / material / restraint / culture, not “whether the market will like it.”
-- The taste anchor is a calibration reference, not a definition of beauty. It should be confirmed and revised by the user.
-- It raises the floor and guards the ceiling; it does not create beauty itself. Treating “Euler empowers everything” as a slogan is exactly the vague-word templating it intercepts.
-- **The gates prevent neglect, not deception.** Repaint checks, audit, and the delivery gate guard against oversights, not adversaries: the critique judge is self-reported and the script cannot verify it. Adversarial bypass is out of scope.
+- A critique is a vision model’s judgment, not objective truth: it can judge composition, material, restraint, and cultural register — it cannot judge whether the market will like it.
+- The taste anchor is a calibration reference, not a definition of beauty; it should be confirmed and revised by the user.
+- It raises the floor and gatekeeps the ceiling; it does not create beauty itself. Treating “Euler empowers everything” as a slogan is exactly the kind of vague-word templating this system exists to intercept.
+- **The gate guards against oversight, not deception.** Reskin interception, `audit`, and the delivery gate catch negligence, not malice: `judge` is a self-reported field, the scripts cannot disprove a false claim, and defeating it adversarially is out of scope.
+
+It does not decide what is beautiful on your behalf — it only refuses to let “never looked” pass as “looked.”
 
 ## License
 
