@@ -7,7 +7,9 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # 钉 24.04：ubuntu-latest 已升 26.04，actions/setup-python 不再提供 3.9；
+    # AGENTS.md 承诺「状态机兼容 3.9 标准库」由本矩阵守着，不能删 job。
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
