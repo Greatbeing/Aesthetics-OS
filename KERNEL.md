@@ -30,6 +30,7 @@ aos.py propose "面向…完成…呈现…通过…"          # 宽泛词必须
 aos.py decide "一个决策"                        # 3–5 条
 aos.py brief --purpose … --audience … --signature … --nongoal … --evidence 参考.png
 aos.py evidence 成品.png --surface desktop     # 登记真实成品（哈希 + 尺寸 + 自动测量）
+aos.py measure 成品.png --compare 旧.png       # 形式指纹 + 换皮判定（--json 机器可读）
 aos.py critique prepare 成品.png               # 生成质量审判提示，交真实视觉执行
 aos.py critique register 成品.png --file 审判.json   # 登记视觉审判（绑定像素哈希）
 aos.py loop 成品.png --fix "本轮改了什么机制"   # 记录迭代，检测是否真改动

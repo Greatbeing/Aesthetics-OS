@@ -1,5 +1,13 @@
 # 更新日志
 
+## 0.1.2（2026-12-02）
+
+- **feat（critique）**：register 强制匹配 prepare 签发的挑战令牌——审判必须绑定同一成品的新鲜 prepare 记录，编造或复制旧审判 JSON 直接拒绝；旧登记记录不受影响。
+- **feat（aos）**：状态文件损坏时给出明确诊断而非堆栈；evidence 重复登记同哈希成品时打印警示（不阻断）。
+- **docs**：新增 AGENTS.md（agent 协作约定：提交门槛/文本规范/计数同步/设计事实/沙箱运维）；KERNEL 接口补 measure 行。
+- **ci**：GitHub Actions 三版本矩阵（3.9/3.12/3.14）守住「3.9 标准库」承诺；README 加徽章（由并行代理改）。
+- **chore**：版本 0.1.1 → 0.1.2。
+
 ## 0.1.1（2026-12-02）
 
 - **fix（Windows）**：全部 CLI 与测试脚本强制 UTF-8 stdout/stderr——修复中文 Windows 默认 GBK 代码页下 ✅/⛔ 输出抛 UnicodeEncodeError 导致脚本中断（与 dsh_bridge.py 同一防护）。

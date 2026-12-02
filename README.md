@@ -4,7 +4,7 @@
 
 **一个会拒绝的审美操作系统。** 它不出图、不写页面、不跑构建——它做两件执行 Skill 做不了的事：动手**之前**定方向，交付**之前**独立验收。不看实际成品，就不许说「好看」。
 
-[**首页 →**](https://greatbeing.github.io/Aesthetics-OS/) · [安装](#安装) · [三条红线](#三条红线) · [欧拉透镜](#欧拉透镜把数学变成美学信号) · [English](README.en.md)
+[![CI](https://github.com/Greatbeing/Aesthetics-OS/actions/workflows/ci.yml/badge.svg)](https://github.com/Greatbeing/Aesthetics-OS/actions/workflows/ci.yml) [**首页 →**](https://greatbeing.github.io/Aesthetics-OS/) · [安装](#安装) · [三条红线](#三条红线) · [欧拉透镜](#欧拉透镜把数学变成美学信号) · [English](README.en.md)
 
 `视觉审计` `审美验收` `重设计` `视觉批评` `模板化` `方向被否定` `技术正确但不好看` `无证据宣布通过`
 
@@ -168,7 +168,7 @@ Aesthetics-OS/
 ├── scripts/critique.py                   # 质量判据：鉴赏家协议，真实视觉执行
 ├── scripts/euler_lens.py                 # 欧拉五透镜：palette/hue/spectrum/pc/gabor/spiral
 ├── scripts/dsh_bridge.py                 # DSH 插件 JSON 桥：22 工具，复用被测函数
-├── scripts/test_aos.py                   # 核心回归（38 断言，重点测拒绝路径）
+├── scripts/test_aos.py                   # 核心回归（39 断言，重点测拒绝路径）
 ├── scripts/test_euler_lens.py            # 欧拉透镜回归（18 断言）
 ├── scripts/test_dsh_bridge.py            # DSH 桥回归（25 断言，仅标准库）
 ├── scripts/mcp_server.py                 # MCP 服务器：21 工具 + 4 资源 + 闭环 prompt

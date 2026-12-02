@@ -1,6 +1,6 @@
 {
   "name": "dsh-aesthetics-os",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Aesthetics-OS for DeepSeek Harness: the refusal-capable aesthetic judgment skill plus 22 native tools — persistent propose→brief→evidence→measure→critique→verdict state machine, delivery gate, and the Euler five lenses. Python stdlib core; no network, no keys.",
   "type": "module",
   "main": "./lib/index.js",
