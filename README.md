@@ -1,18 +1,19 @@
 <p align=center><sub><strong>Aesthetics-OS</strong> · 会拒绝的审美操作系统</sub></p>
 
-# 让审美成为 AI 的直觉和自觉
+<h1 align=center>让审美成为 AI 的直觉和自觉</h1>
 
 <h3 align=center>一次就对，不用改！</h3>
 
 <p align=center>它不出图、不写页面、不跑构建。<br>它把「什么算好、什么绝不能做、为什么」写进模型的常驻判断里，<br>让好看成为下笔前的本能，而不是交付后的返工。</p>
 
-它只做执行 Skill 做不到的事：动手之前定方向，交付之前独立验收。
+<p align=center>它只做执行 Skill 做不到的事：动手之前定方向，交付之前独立验收。<br>验收不是目的——目的是让拒绝的次数逐轮减少，直到不需要拒绝。</p>
 
-验收不是目的——目的是让拒绝的次数逐轮减少，直到不需要拒绝。
+<p align=center>
+<a href="https://github.com/Greatbeing/Aesthetics-OS/actions/workflows/ci.yml"><img src="https://github.com/Greatbeing/Aesthetics-OS/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://greatbeing.github.io/Aesthetics-OS/"><strong>首页 →</strong></a> · <a href="#安装">安装</a> · <a href="#三条红线">三条红线</a> · <a href="#欧拉透镜把数学变成美学信号">欧拉透镜</a> · <a href="README.en.md">English</a>
+</p>
 
-[![CI](https://github.com/Greatbeing/Aesthetics-OS/actions/workflows/ci.yml/badge.svg)](https://github.com/Greatbeing/Aesthetics-OS/actions/workflows/ci.yml) [**首页 →**](https://greatbeing.github.io/Aesthetics-OS/) · [安装](#安装) · [三条红线](#三条红线) · [欧拉透镜](#欧拉透镜把数学变成美学信号) · [English](README.en.md)
-
-`视觉审计` `审美验收` `重设计` `视觉批评` `模板化` `方向被否定` `技术正确但不好看` `无证据宣布通过`
+<p align=center><code>视觉审计</code> <code>审美验收</code> <code>重设计</code> <code>视觉批评</code> <code>模板化</code> <code>方向被否定</code> <code>技术正确但不好看</code> <code>无证据宣布通过</code></p>
 
 ---
 
@@ -40,23 +41,23 @@
 
 这不是建议，是硬门。速度、服从、用户催促、已有投入，都不是例外。
 
-<h3>壹　未检查，绝不通过</h3>
+<h3 align=center>壹　未检查，绝不通过</h3>
 
-「技术通过，审美暂定。」
+<p align=center><strong>「技术通过，审美暂定。」</strong></p>
 
-没看实际成品，不得声称精致、高级、最终完成。
+<p align=center>没看实际成品，不得声称精致、高级、最终完成。</p>
 
-<h3>贰　两次被拒，绝不换皮</h3>
+<h3 align=center>贰　两次被拒，绝不换皮</h3>
 
-「停。换字体、颜色、特效不算新方向。」
+<p align=center><strong>「停。换字体、颜色、特效不算新方向。」</strong></p>
 
-先建立新证据和概念距离足够大的检查点。
+<p align=center>先建立新证据和概念距离足够大的检查点。</p>
 
-<h3>叁　宽泛科技词，绝不套模板</h3>
+<h3 align=center>叁　宽泛科技词，绝不套模板</h3>
 
-「『人工智能感』推不出深色背景 + 青蓝渐变 + 发光网格。」
+<p align=center><strong>「『人工智能感』推不出深色背景 + 青蓝渐变 + 发光网格。」</strong></p>
 
-从任务、信任、信息密度反推形式。
+<p align=center>从任务、信任、信息密度反推形式。</p>
 
 说出来「使用 Aesthetics-OS」却违反任一红线，仍判定失败。
 

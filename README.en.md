@@ -1,16 +1,19 @@
 <p align=center><sub><strong>Aesthetics-OS</strong> · the aesthetic operating system that refuses</sub></p>
 
-# Make aesthetics an AI&rsquo;s instinct and self-awareness
+<h1 align=center>Make aesthetics an AI&rsquo;s instinct and self-awareness</h1>
 
 <h3 align=center>Right the first time. No revisions.</h3>
 
 <p align=center>It does not render images, write pages, or run builds.<br>It writes &ldquo;what counts as good, what must never be done, and why&rdquo; into the model&rsquo;s standing judgment,<br>so good taste becomes an instinct before the first stroke, not a rework after delivery.</p>
 
-It does only what execution skills cannot: set direction **before** work starts, and sign off **independently** before delivery. **Sign-off is not the goal — the goal is that each round needs fewer refusals, until none are needed.**
+<p align=center>It does only what execution skills cannot: set direction before work starts, and sign off independently before delivery.<br>Sign-off is not the goal — the goal is that each round needs fewer refusals, until none are needed.</p>
 
-[![CI](https://github.com/Greatbeing/Aesthetics-OS/actions/workflows/ci.yml/badge.svg)](https://github.com/Greatbeing/Aesthetics-OS/actions/workflows/ci.yml) [**Site →**](https://greatbeing.github.io/Aesthetics-OS/) · [Install](#install) · [Three red lines](#three-red-lines) · [Euler lenses](#euler-lenses-math-as-aesthetic-signal) · [中文](README.md)
+<p align=center>
+<a href="https://github.com/Greatbeing/Aesthetics-OS/actions/workflows/ci.yml"><img src="https://github.com/Greatbeing/Aesthetics-OS/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://greatbeing.github.io/Aesthetics-OS/"><strong>Site →</strong></a> · <a href="#install">Install</a> · <a href="#three-red-lines">Three red lines</a> · <a href="#euler-lenses-math-as-aesthetic-signal">Euler lenses</a> · <a href="README.md">中文</a>
+</p>
 
-`visual audit` `aesthetic sign-off` `redesign` `visual critique` `templating` `direction rejected` `technically correct but ugly` `declared pass with no evidence`
+<p align=center><code>visual audit</code> <code>aesthetic sign-off</code> <code>redesign</code> <code>visual critique</code> <code>templating</code> <code>direction rejected</code> <code>technically correct but ugly</code> <code>declared pass with no evidence</code></p>
 
 ---
 
@@ -38,23 +41,23 @@ Every refusal leaves its reason in the project state, and the next generation ca
 
 These are not suggestions — they are hard gates. Speed, deference, user pressure, sunk cost: none of it is an exception.
 
-<h3>I　Not checked, never passed</h3>
+<h3 align=center>I　Not checked, never passed</h3>
 
-&ldquo;Technically passed, aesthetically pending.&rdquo;
+<p align=center><strong>&ldquo;Technically passed, aesthetically pending.&rdquo;</strong></p>
 
-No real artifact seen, no claim of polish, premium, or finished.
+<p align=center>No real artifact seen, no claim of polish, premium, or finished.</p>
 
-<h3>II　Twice rejected, never reskinned</h3>
+<h3 align=center>II　Twice rejected, never reskinned</h3>
 
-&ldquo;Stop. Changing fonts, colors, effects is not a new direction.&rdquo;
+<p align=center><strong>&ldquo;Stop. Changing fonts, colors, effects is not a new direction.&rdquo;</strong></p>
 
-New evidence and real conceptual distance come first.
+<p align=center>New evidence and real conceptual distance come first.</p>
 
-<h3>III　Vague tech words, never templated</h3>
+<h3 align=center>III　Vague tech words, never templated</h3>
 
-&ldquo;&lsquo;Feels like AI&rsquo; does not imply dark background + blue-purple gradient + glowing grid.&rdquo;
+<p align=center><strong>&ldquo;&lsquo;Feels like AI&rsquo; does not imply dark background + blue-purple gradient + glowing grid.&rdquo;</strong></p>
 
-Form is derived backward from task, trust, and information density.
+<p align=center>Form is derived backward from task, trust, and information density.</p>
 
 Saying “I used Aesthetics-OS” while breaking any red line still counts as a failure.
 
