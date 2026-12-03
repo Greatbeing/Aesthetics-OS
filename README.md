@@ -200,12 +200,14 @@ Aesthetics-OS/
 ├── scripts/measure.py                    # 无参考形式指纹 13 项，--compare 判换皮
 ├── scripts/critique.py                   # 质量判据：鉴赏家协议，真实视觉执行
 ├── scripts/euler_lens.py                 # 欧拉五透镜：palette/hue/spectrum/pc/gabor/spiral
-├── scripts/dsh_bridge.py                 # DSH 插件 JSON 桥：22 工具，复用被测函数
+├── scripts/appreciate.py                 # 审美解读：说出「为什么好」，防编造
+├── scripts/dsh_bridge.py                 # DSH 插件 JSON 桥：23 工具，复用被测函数
 ├── scripts/test_aos.py                   # 核心回归（39 断言，重点测拒绝路径）
 ├── scripts/test_euler_lens.py            # 欧拉透镜回归（18 断言）
 ├── scripts/test_dsh_bridge.py            # DSH 桥回归（25 断言，仅标准库）
 ├── scripts/test_surface_contract.py      # 三方工具清单一致性校验（7 断言，仅标准库）
-├── scripts/mcp_server.py                 # MCP 服务器：21 工具 + 4 资源 + 闭环 prompt
+├── scripts/test_appreciate.py            # 审美解读与防编造回归（19 断言，需 Pillow）
+├── scripts/mcp_server.py                 # MCP 服务器：22 工具 + 4 资源 + 闭环 prompt
 ├── scripts/delivery_gate.py              # 交付门禁：未过不许声称完成（exit 0/1）
 ├── scripts/test_mcp_server.py            # 真实 MCP 客户端端到端（13 断言）
 ├── scripts/lint_skill.py                 # 结构自检：四段式 / 路由 / 坏链 / 引号换行
@@ -285,7 +287,7 @@ python scripts/delivery_gate.py --root demo-project --json   # 交付门禁：�
 
 ## 接成 MCP 工具
 
-`scripts/mcp_server.py`（官方 mcp SDK 2.x）把状态机与欧拉透镜暴露为 **21 个 MCP 工具 + 4 资源 + 闭环 prompt**，任何 MCP 客户端（Hermes / Claude Desktop / Cursor）都能规范调用。KERNEL 作 instructions 在 initialize 下发，判断层不丢；裁决类工具的拒绝以结构化 `{ok:false}` 返回，agent 的工具循环必须处理。
+`scripts/mcp_server.py`（官方 mcp SDK 2.x）把状态机与欧拉透镜暴露为 **22 个 MCP 工具 + 4 资源 + 闭环 prompt**，任何 MCP 客户端（Hermes / Claude Desktop / Cursor）都能规范调用。KERNEL 作 instructions 在 initialize 下发，判断层不丢；裁决类工具的拒绝以结构化 `{ok:false}` 返回，agent 的工具循环必须处理。
 
 交付门禁 `aos_delivery_gate`（亦即 `scripts/delivery_gate.py`）把红线1硬化成可拦截的闸：最新验收非已签发 pass 就 `passed=false`，宣布完成前必调，非零退出即拦截交付。注册配置与工具目录见 [references/mcp-server.md](references/mcp-server.md)。
 
@@ -295,7 +297,7 @@ python scripts/test_mcp_server.py    # 真实 MCP 客户端 stdio 端到端，13
 
 ## DeepSeek Harness 插件
 
-本仓库同时是 DeepSeek Harness（DSH）原生插件 **`dsh-aesthetics-os`**：安装即注册 `aesthetics-os` 技能、一段系统提示路由（三条红线 + 交付门禁义务）与 **22 个原生工具**（15 个 `aos_*` 状态机/交付门禁/自检 + 7 个 `euler_*` 透镜）。工具经 `scripts/dsh_bridge.py` 复用与 MCP 服务器同一批被测函数，不重写判断逻辑；裁决类拒绝以结构化 `{ok:false}` 返回，agent 的工具循环必须处理。
+本仓库同时是 DeepSeek Harness（DSH）原生插件 **`dsh-aesthetics-os`**：安装即注册 `aesthetics-os` 技能、一段系统提示路由（三条红线 + 交付门禁义务）与 **23 个原生工具**（16 个 `aos_*` 状态机/交付门禁/自检 + 7 个 `euler_*` 透镜）。工具经 `scripts/dsh_bridge.py` 复用与 MCP 服务器同一批被测函数，不重写判断逻辑；裁决类拒绝以结构化 `{ok:false}` 返回，agent 的工具循环必须处理。
 
 ```bash
 # 一键安装（预构建包，免构建授权）

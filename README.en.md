@@ -183,12 +183,12 @@ Aesthetics-OS/
 ├── scripts/measure.py                    # 13-metric no-reference formal fingerprint, --compare detects reskin
 ├── scripts/critique.py                   # quality criterion: connoisseur protocol, executed by real vision
 ├── scripts/euler_lens.py                 # five Euler lenses: palette/hue/spectrum/pc/gabor/spiral
-├── scripts/dsh_bridge.py                 # DSH plugin JSON bridge: 22 tools, reuses the same tested functions
+├── scripts/dsh_bridge.py                 # DSH plugin JSON bridge: 23 tools, reuses the same tested functions
 ├── scripts/test_aos.py                   # core regression (39 assertions, focused on the rejection path)
 ├── scripts/test_euler_lens.py            # Euler lens regression (18 assertions)
 ├── scripts/test_dsh_bridge.py            # DSH bridge regression (25 assertions, stdlib only)
 ├── scripts/test_surface_contract.py      # cross-surface tool-roster consistency check (7 assertions, stdlib only)
-├── scripts/mcp_server.py                 # MCP server: 21 tools + 4 resources + closed-loop prompt
+├── scripts/mcp_server.py                 # MCP server: 22 tools + 4 resources + closed-loop prompt
 ├── scripts/delivery_gate.py              # delivery gate: no "done" claim without a pass (exit 0/1)
 ├── scripts/test_mcp_server.py            # real MCP client, end-to-end (13 assertions)
 ├── scripts/lint_skill.py                 # structural self-check: four-part sections / routing / dead links / quote-and-linebreak rules
@@ -268,7 +268,7 @@ Conclusion: technically passed, aesthetically pending — needs real screenshots
 
 ## Wired up as MCP tools
 
-`scripts/mcp_server.py` (the official mcp SDK 2.x) exposes the state machine and the Euler lenses as **21 MCP tools + 4 resources + a closed-loop prompt**, callable by any MCP client (Hermes / Claude Desktop / Cursor) through a standard protocol. The KERNEL is delivered as `instructions` at `initialize`, so the judgment layer isn’t lost; verdict-type tools return structured `{ok:false}` rejections, and the agent’s tool loop must handle them.
+`scripts/mcp_server.py` (the official mcp SDK 2.x) exposes the state machine and the Euler lenses as **22 MCP tools + 4 resources + a closed-loop prompt**, callable by any MCP client (Hermes / Claude Desktop / Cursor) through a standard protocol. The KERNEL is delivered as `instructions` at `initialize`, so the judgment layer isn’t lost; verdict-type tools return structured `{ok:false}` rejections, and the agent’s tool loop must handle them.
 
 The delivery gate `aos_delivery_gate` (i.e. `scripts/delivery_gate.py`) hardens red line 1 into a gate that can actually block: if the latest acceptance isn’t a signed-off pass, `passed=false`. It must be called before declaring anything done, and a non-zero exit blocks delivery. See [references/mcp-server.md](references/mcp-server.md) for registration and the tool roster.
 
@@ -278,7 +278,7 @@ python scripts/test_mcp_server.py    # real MCP client, stdio end-to-end, 13 ass
 
 ## DeepSeek Harness plugin
 
-This repo is also a native DeepSeek Harness (DSH) plugin, **`dsh-aesthetics-os`**: installing it registers the `aesthetics-os` skill, a system-prompt routing block (the three red lines + the delivery-gate obligation), and **22 native tools** (15 `aos_*` state-machine/delivery-gate/self-check tools + 7 `euler_*` lens tools). The tools go through `scripts/dsh_bridge.py`, reusing the exact same tested functions as the MCP server rather than reimplementing the judgment logic; verdict-type rejections return structured `{ok:false}`, and the agent’s tool loop must handle them.
+This repo is also a native DeepSeek Harness (DSH) plugin, **`dsh-aesthetics-os`**: installing it registers the `aesthetics-os` skill, a system-prompt routing block (the three red lines + the delivery-gate obligation), and **23 native tools** (16 `aos_*` state-machine/delivery-gate/self-check tools + 7 `euler_*` lens tools). The tools go through `scripts/dsh_bridge.py`, reusing the exact same tested functions as the MCP server rather than reimplementing the judgment logic; verdict-type rejections return structured `{ok:false}`, and the agent’s tool loop must handle them.
 
 ```bash
 # one-line install (prebuilt package, no build authorization needed)

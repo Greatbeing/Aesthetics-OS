@@ -76,7 +76,7 @@ async def main():
 
             tools = await session.list_tools()
             names = [t.name for t in tools.tools]
-            check("工具数=21", len(names) == 21, f"got {len(names)}: {names}")
+            check("工具数=22", len(names) == 22, f"got {len(names)}: {names}")
             check("含 aos_verdict/euler_hue/aos_delivery_gate",
                   "aos_verdict" in names and "euler_hue" in names and "aos_delivery_gate" in names)
 

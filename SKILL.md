@@ -87,7 +87,7 @@ init → propose → brief(decide) → checkpoint → evidence → measure → c
 - 复杂产品、多格式系统或最终品味验收：[product-aesthetic-os.md](product-aesthetic-os.md)。
 - 成品质量审判与生成→审判→迭代闭环：[references/critique-protocol.md](references/critique-protocol.md)，由 `scripts/critique.py` 执行；品味锚点在 [references/taste-profile.json](references/taste-profile.json)。
 - 色彩和谐与纹理自然度的数学透镜（欧拉公式 e^(iθ) 迁移）：[references/euler-lens.md](references/euler-lens.md)，由 `scripts/euler_lens.py` 执行；色相=单位圆相位，调色板相位旋转指导生成 prompt；幅度谱 α 测纹理（留白会混淆须合看），傅里叶相位 pc 测结构、gabor 方向熵测材质自然度（塑料感硬证据）、spiral 黄金螺线测构图几何（参照非裁决，含跨文化 caveat）。
-- 把审美 OS 接成任何 MCP 客户端（Hermes/Claude Desktop/Cursor）可调用的工具：[references/mcp-server.md](references/mcp-server.md)，由 `scripts/mcp_server.py` 暴露 21 工具 + 4 资源 + 闭环 prompt，KERNEL 作 instructions 下发；交付门禁 `scripts/delivery_gate.py`（亦即工具 `aos_delivery_gate`）把「未检查绝不通过」硬化成可拦截的闸。
+- 把审美 OS 接成任何 MCP 客户端（Hermes/Claude Desktop/Cursor）可调用的工具：[references/mcp-server.md](references/mcp-server.md)，由 `scripts/mcp_server.py` 暴露 22 工具 + 4 资源 + 闭环 prompt，KERNEL 作 instructions 下发；交付门禁 `scripts/delivery_gate.py`（亦即工具 `aos_delivery_gate`）把「未检查绝不通过」硬化成可拦截的闸。
 - 演示文稿、仪表盘、数据密集界面、图像或视频生成：[product-aesthetic-os.md](product-aesthetic-os.md) 的产品类型启发，再按信息密度配 [typography-aesthetics.md](typography-aesthetics.md) 或 [perception-and-form.md](perception-and-form.md)。
 - 移动端、小程序与长流程：层级与点击区域看 [perception-and-form.md](perception-and-form.md)，状态、反馈与恢复看 [interaction-design-aesthetics.md](interaction-design-aesthetics.md)。
 - 审美判断、感知形式与审美范畴：[aesthetic-judgment-theories.md](aesthetic-judgment-theories.md)、[perception-and-form.md](perception-and-form.md)、[aesthetic-categories.md](aesthetic-categories.md)。

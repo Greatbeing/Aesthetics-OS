@@ -35,6 +35,12 @@ SKILL = SCRIPTS.parent
 BRIDGE = SCRIPTS / "dsh_bridge.py"
 MCP_SERVER = SCRIPTS / "mcp_server.py"
 INDEX_JS = SKILL / "lib" / "index.js"
+# 文档面：工具数在 8 处写死，改工具时必须同步，否则 CI 红
+TEST_MCP_SERVER = SCRIPTS / "test_mcp_server.py"
+README = SKILL / "README.md"
+README_EN = SKILL / "README.en.md"
+SKILL_MD = SKILL / "SKILL.md"
+MCP_DOC = SKILL / "references" / "mcp-server.md"
 
 # GBK 等遗留控制台无法编码 ✅/⛔：强制 UTF-8 输出（与 dsh_bridge.py 同一防护）
 for _stream in (sys.stdout, sys.stderr):
@@ -130,6 +136,28 @@ def main() -> int:
         "三份集合均不含意外名字，全部以 aos_/euler_ 开头"
         f"（异常：桥{bad_bridge} lib{bad_lib} mcp{bad_mcp}）",
     )
+
+    # e. 文档与测试里写死的工具数必须与实测一致
+    #    背景：0.1.2 加 aos_appreciate 时，只改了本文件的 22/21，
+    #    漏了 test_mcp_server.py 的 21 与 8 处文档数字，CI 红了一次。
+    #    这里把「散落在文档里的数字」也纳入校验，避免第三次。
+    n_bridge, n_mcp = len(bridge_keys), len(mcp_keys)
+    doc_expectations = [
+        (TEST_MCP_SERVER, rf"工具数={n_mcp}\b", f"test_mcp_server.py 工具数={n_mcp}"),
+        (README, rf"JSON 桥：{n_bridge} 工具", f"README 结构树 桥 {n_bridge} 工具"),
+        (README, rf"MCP 服务器：{n_mcp} 工具", f"README 结构树 MCP {n_mcp} 工具"),
+        (README, rf"\*\*{n_mcp} 个 MCP 工具", f"README 正文 {n_mcp} 个 MCP 工具"),
+        (README, rf"\*\*{n_bridge} 个原生工具", f"README 正文 {n_bridge} 个原生工具"),
+        (README_EN, rf"JSON bridge: {n_bridge} tools", f"README.en 结构树 桥 {n_bridge} tools"),
+        (README_EN, rf"MCP server: {n_mcp} tools", f"README.en 结构树 MCP {n_mcp} tools"),
+        (README_EN, rf"\*\*{n_mcp} MCP tools", f"README.en 正文 {n_mcp} MCP tools"),
+        (README_EN, rf"\*\*{n_bridge} native tools", f"README.en 正文 {n_bridge} native tools"),
+        (SKILL_MD, rf"暴露 {n_mcp} 工具", f"SKILL.md 暴露 {n_mcp} 工具"),
+        (MCP_DOC, rf"## 工具目录（{n_mcp}）", f"mcp-server.md 工具目录（{n_mcp}）"),
+    ]
+    for path, pattern, label in doc_expectations:
+        text = path.read_text(encoding="utf-8")
+        check(re.search(pattern, text) is not None, f"文档数字一致：{label}")
 
     failed = [m for ok, m in results if not ok]
     print("\n" + "─" * 52)

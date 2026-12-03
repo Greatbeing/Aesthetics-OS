@@ -12,7 +12,7 @@ DeepSeek Harness 插件（lib/index.js）通过本桥调用已验证的审美状
 euler_* 工具惰性导入 euler_lens（numpy + Pillow），缺失时返回结构化错误，
 不影响状态机工具。
 
-工具目录（22）：与 MCP 的 21 工具一一对应，另加 aos_probe 环境自检。
+工具目录（23）：与 MCP 的 22 工具一一对应，另加 aos_probe 环境自检。
 """
 from __future__ import annotations
 
