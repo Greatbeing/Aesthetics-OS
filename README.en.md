@@ -1,13 +1,10 @@
-# Aesthetics-OS
+<p align=center><sub><strong>Aesthetics-OS</strong> · the aesthetic operating system that refuses</sub></p>
 
-<h2 align=center>Make aesthetics an AI&rsquo;s instinct and self-awareness.</h2>
+# Make aesthetics an AI&rsquo;s instinct and self-awareness
 
 <h3 align=center>Right the first time. No revisions.</h3>
 
-<p align=center>It does not render images, write pages, or run builds.
-It writes &ldquo;what counts as good, what must never be done, and why&rdquo;
-into the model&rsquo;s standing judgment — so good taste becomes an instinct
-before the first stroke, not a rework after delivery.</p>
+<p align=center>It does not render images, write pages, or run builds.<br>It writes &ldquo;what counts as good, what must never be done, and why&rdquo; into the model&rsquo;s standing judgment,<br>so good taste becomes an instinct before the first stroke, not a rework after delivery.</p>
 
 It does only what execution skills cannot: set direction **before** work starts, and sign off **independently** before delivery. **Sign-off is not the goal — the goal is that each round needs fewer refusals, until none are needed.**
 
@@ -158,6 +155,11 @@ Acceptance output has only six items: proposition, evidence, priority fix, memor
 
 ## Structure
 
+15 references is not the same as memorizing jargon. The principle is fixed in code: **theory only enters action once it is converted into an observational reflex, a priority order, or a red line**. Except for the two protocol files, every reference closes with `boundary of use → intuitive rule → misuse alarm → operational translation`, and that last section must end in an executable judgment sentence, actually checked by `lint_skill.py`, not left to self-discipline.
+
+<details>
+<summary>Expand the full directory tree (44 lines, with each file's responsibility)</summary>
+
 ```
 Aesthetics-OS/
 ├── AGENTS.md                                # agent collaboration contract: submit gates / text rules / assertion-count sync
@@ -202,7 +204,7 @@ Aesthetics-OS/
 └── docs/                                 # GitHub Pages site
 ```
 
-15 references is not the same as memorizing jargon. The principle is fixed in code: **theory only enters action once it is converted into an observational reflex, a priority order, or a red line**. Except for the two protocol files, every reference closes with `boundary of use → intuitive rule → misuse alarm → operational translation`, and that last section must end in an executable judgment sentence, actually checked by `lint_skill.py`, not left to self-discipline.
+</details>
 
 ## Install
 
