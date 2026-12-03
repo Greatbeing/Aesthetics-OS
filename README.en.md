@@ -31,18 +31,30 @@ No conclusion issued. The only honest statement is "technically passed, aestheti
 ```
 
 Every refusal leaves its reason in the project state, and the next generation carries those reasons in — **a refusal is a training signal, not a sign-off ritual.**
-`aos.py audit` interrogates the system itself: zero rejections in a row, an artifact registered within 60 seconds of the brief, a pass issued on zero evidence, a pass issued with no quality critique — all flagged.
-**It guards against one specific lie: claiming &ldquo;right the first time&rdquo; before it is true.**
+
+`aos.py audit` interrogates the system itself: zero rejections in a row, an artifact registered within 60 seconds of the brief, a pass issued on zero evidence, a pass issued with no quality critique — all flagged. It guards against one specific lie: claiming &ldquo;right the first time&rdquo; before it is true.
 
 ## Three red lines
 
 These are not suggestions — they are hard gates. Speed, deference, user pressure, sunk cost: none of it is an exception.
 
-| Red line | What it actually says |
-|---|---|
-| **Not checked, never passed** | “Technically passed, aesthetically pending.” No real artifact seen, no claim of polish, premium, or finished. |
-| **Twice rejected, never reskinned** | “Stop. Changing fonts, colors, effects is not a new direction.” New evidence and real conceptual distance come first. |
-| **Vague tech words, never templated** | “‘Feels like AI’ does not imply dark background + blue-purple gradient + glowing grid.” Form is derived backward from task, trust, and information density. |
+<h3>I　Not checked, never passed</h3>
+
+&ldquo;Technically passed, aesthetically pending.&rdquo;
+
+No real artifact seen, no claim of polish, premium, or finished.
+
+<h3>II　Twice rejected, never reskinned</h3>
+
+&ldquo;Stop. Changing fonts, colors, effects is not a new direction.&rdquo;
+
+New evidence and real conceptual distance come first.
+
+<h3>III　Vague tech words, never templated</h3>
+
+&ldquo;&lsquo;Feels like AI&rsquo; does not imply dark background + blue-purple gradient + glowing grid.&rdquo;
+
+Form is derived backward from task, trust, and information density.
 
 Saying “I used Aesthetics-OS” while breaking any red line still counts as a failure.
 
