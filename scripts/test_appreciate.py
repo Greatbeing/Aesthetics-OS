@@ -217,6 +217,41 @@ def main() -> int:
         c, o = run(project, "register", image, "--file", f)
         check(c == 0, "画内机制（同样引 dark_share/centroid）→ 正常登记，不被误伤")
 
+        # ── 观察与机制自相矛盾必须被拒 ─────────────────────────────
+        # 实测证实过：范宽《溪山行旅图》edge_density=0.0047（维米尔 0.048，差 10 倍），
+        # 但 edge_mean 只差 1.2 倍——皴法笔触细密却低对比，不计入「强边缘」。
+        # 「山体布满细密皴擦」+「几乎没有笔触」→「山体平滑空洞」三个字段各自合法、
+        # 互相矛盾，数值校验查不出来。曲解比编造更隐蔽。
+        ch2, _ = prepare(project, image)
+        contradict = {"challenge": ch2, "judge": "test-fixture", "conclusion": "好",
+                      "points": [
+                          {"location": "画面上半部主峰的山体表面，从峰顶到山腰的整片区域",
+                           "type": "material", "evidence_basis": "measured",
+                           "metric_ref": "edge_density", "metric_value": metrics["edge_density"],
+                           "observed": "山体表面布满细密的纵向皴擦笔触，纹理极其繁密",
+                           "mechanism": "边缘密度极低，说明画面几乎没有笔触，没有细节",
+                           "effect": "山体显得平滑空洞，像一块没有细节的色块"},
+                          {"location": "画面底部右下角，驮队所在的山道与溪流之间",
+                           "type": "purpose", "evidence_basis": "measured",
+                           "metric_ref": "centroid_y", "metric_value": metrics["centroid_y"],
+                           "observed": "一队驮驴和行人沿山道行走，人物极小",
+                           "mechanism": "重心纵向落在中线偏下，把巨峰和行旅压在同一条视觉线上",
+                           "effect": "行人越小越显出山有多重"},
+                      ]}
+        f = tmp / "contradict.json"
+        f.write_text(json.dumps(contradict, ensure_ascii=False), encoding="utf-8")
+        c, o = run(project, "register", image, "--file", f)
+        check(c != 0, "观察与机制自相矛盾（说繁密却推论几乎没有）→ 拒绝登记")
+        check("自相矛盾" in o, "自相矛盾 → 拒绝理由点明矛盾")
+        check("edge_mean" in o, "拒绝理由指出该用 edge_mean 而非 edge_density")
+
+        # prepare 提示里必须带指标语义警示，否则解读者无从知道 edge_density 的真实含义
+        _, prep_out = run(project, "prepare", image)
+        check("语义警示" in prep_out, "prepare 提示含指标语义警示")
+        check("edge_mean" in prep_out and "强边缘" in prep_out,
+              "语义警示说明 edge_density 只统计强边缘、细节密度看 edge_mean")
+        check("自检" in prep_out, "prepare 提示含写完自检三问")
+
         # ── 挑战令牌绑定像素 ────────────────────────────────────
         other = tmp / "other.png"
         from PIL import Image

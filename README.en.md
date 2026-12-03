@@ -188,7 +188,7 @@ Aesthetics-OS/
 ├── scripts/test_euler_lens.py            # Euler lens regression (18 assertions)
 ├── scripts/test_dsh_bridge.py            # DSH bridge regression (25 assertions, stdlib only)
 ├── scripts/test_surface_contract.py      # cross-surface tool-roster and doc-number consistency check (18 assertions, stdlib only)
-├── scripts/test_appreciate.py            # aesthetic appreciation and anti-fabrication regression (25 assertions, needs Pillow)
+├── scripts/test_appreciate.py            # aesthetic appreciation and anti-fabrication regression (31 assertions, needs Pillow)
 ├── scripts/mcp_server.py                 # MCP server: 22 tools + 4 resources + closed-loop prompt
 ├── scripts/delivery_gate.py              # delivery gate: no "done" claim without a pass (exit 0/1)
 ├── scripts/test_mcp_server.py            # real MCP client, end-to-end (13 assertions)

@@ -69,6 +69,28 @@ OFFCANVAS_PATTERNS = (
     (r"想表达|作者想|刻意想|故意要", "归因到作者意图"),
 )
 
+# 指标语义警示（metric semantic caveats）。
+# 实测证实过：范宽《溪山行旅图》edge_density=0.0047（维米尔 0.048，差 10 倍），
+# 但 edge_mean 0.0182 vs 0.0217 只差 1.2 倍——皴法笔触细密却低对比，
+# 单像素梯度不到 EDGE_TOL=0.08，不计入「强边缘」。
+# 一份解读写「山体布满细密皴擦」却推论「边缘密度低 = 几乎没有笔触 → 山体平滑空洞」
+# 三个字段各自合法、互相矛盾，校验查不出来。数值防得住编造，防不住曲解。
+METRIC_CAVEATS = (
+    "  edge_density   只统计梯度 > 0.08 的「强边缘」像素占比。**低不等于没有笔触**——",
+    "                 细密低对比的纹理（水墨皴擦、细排线）单像素梯度不到阈值，",
+    "                 会被算成「无边缘」。判断「细节多不多」请看 edge_mean。",
+    "  edge_mean      全体像素平均梯度，才是「细节密度」。",
+    "  flat_area      平坦像素占比。高不等于「留白」：一张空洞米色图和精妙极简构图",
+    "                 flat_area 都≈0.99（critique 协议里就记着这个混淆）。",
+    "                 「留白」是你看见的构图事实，不是这个数字。",
+    "  dark_share     暗部占比。暗部多不等于「压抑」；暗部可以是背景被撤空。",
+    "  hue_families   色相族数。少不等于「单调」：单色水墨的层次在明度不在色相。",
+    "  centroid_*     重心坐标，重心落在哪不等于「主体在哪」——",
+    "                 重心是大面积深色块的加权位置，可能与主体位置无关。",
+    "  euler_orient_entropy  方向熵。低=方向集中（塑料渐变），高=方向多样（自然笔意）；",
+    "                 但纯噪声方向熵也高，须与 anisotropy 合看。",
+)
+
 # 「好的类型」词表：复用五反射 + 三轴的两个极性（饱满↔空灵、刚↔柔），
 # 对应用户要的「克制/呼吸/重量/具体巧思」这类描述，而不是自由形容词。
 TYPES = ("purpose", "system", "material", "specificity", "restraint", "breath", "weight")
@@ -177,6 +199,9 @@ def build_prompt(image_path: Path, metrics: dict, taste: dict | None = None,
         "【这张图的真实形式指纹（由 measure.py / euler_lens.py 实测，不是你估的）】",
         json.dumps(metrics, ensure_ascii=False, indent=2),
         "",
+        "【指标语义警示——用错含义比用错数值更危险，读完再引】",
+        *METRIC_CAVEATS,
+        "",
         "【任务】给出至少 2 个「好在哪」的点，覆盖至少 2 种类型，每点须包含：",
         "  location        画面具体位置",
         "  type            purpose(目的信号) / system(系统一致) / material(材质真实) /",
@@ -190,6 +215,12 @@ def build_prompt(image_path: Path, metrics: dict, taste: dict | None = None,
         "  mechanism       形式机制（不是形容词）",
         "  effect          对观众的感知效果",
         "必须声明 judge（谁/什么视觉做的解读）——不接受匿名解读。",
+        "",
+        "【自检：写完每个点，回头核对三件事】",
+        "  1. observed 与 mechanism 说的是同一件事吗？（眼睛说「笔触繁密」，",
+        "     机制却说「几乎没有笔触」——这种自相矛盾必须改掉）",
+        "  2. mechanism 引用的指标，其语义和你的结论对得上吗？（见上面的语义警示）",
+        "  3. effect 是从 mechanism 推出来的吗？还是只是又一句好话？",
     ]
     coords = (taste or {}).get("user_taste_coordinates") if taste else None
     if coords:
@@ -275,6 +306,22 @@ def validate_interpretation(result: dict, metrics: dict) -> list[str]:
                         f"而不是猜测画面之外的创作过程或展示条件"
                     )
                     break
+
+        # 观察与机制自相矛盾：眼睛说「笔触繁密」，机制却说「几乎没有笔触」。
+        # 三个字段各自合法、互相打架，校验必须显式查。
+        # 判据：observed 里出现「密/繁/细腻/层层/布满」这类「多」的词，
+        # 而 mechanism 断言「几乎没有/没有/极少/无」——方向相反。
+        observed_text = str(point.get("observed", ""))
+        mechanism_text = str(point.get("mechanism", ""))
+        dense_words = ("繁密", "细密", "密集", "布满", "层层", "细腻", "繁琐", "大量")
+        absent_words = ("几乎没有", "没有笔触", "没有纹理", "没有细节", "极少", "毫无")
+        if any(w in observed_text for w in dense_words) and any(w in mechanism_text for w in absent_words):
+            problems.append(
+                f"第 {i} 点 observed 说画面「{next(w for w in dense_words if w in observed_text)}」，"
+                f"mechanism 却断言「几乎没有」——观察与机制自相矛盾。"
+                f"注意 edge_density 只统计强边缘（梯度>0.08），"
+                f"细密低对比的纹理会被算成无边缘，判断细节请用 edge_mean"
+            )
 
     if len(seen_types) < MIN_TYPES:
         problems.append(f"{len(points)} 个点只覆盖 {len(seen_types)} 种类型，至少要 {MIN_TYPES} 种不同类型的好")

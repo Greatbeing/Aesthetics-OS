@@ -206,7 +206,7 @@ Aesthetics-OS/
 ├── scripts/test_euler_lens.py            # 欧拉透镜回归（18 断言）
 ├── scripts/test_dsh_bridge.py            # DSH 桥回归（25 断言，仅标准库）
 ├── scripts/test_surface_contract.py      # 三方工具清单与文档数字一致性校验（18 断言，仅标准库）
-├── scripts/test_appreciate.py            # 审美解读与防编造回归（25 断言，需 Pillow）
+├── scripts/test_appreciate.py            # 审美解读与防编造回归（31 断言，需 Pillow）
 ├── scripts/mcp_server.py                 # MCP 服务器：22 工具 + 4 资源 + 闭环 prompt
 ├── scripts/delivery_gate.py              # 交付门禁：未过不许声称完成（exit 0/1）
 ├── scripts/test_mcp_server.py            # 真实 MCP 客户端端到端（13 断言）
