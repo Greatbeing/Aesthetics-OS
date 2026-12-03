@@ -292,7 +292,7 @@ dsh plugin --profile web add github:Greatbeing/Aesthetics-OS
 - If Python isn’t on PATH: set the `AOS_PYTHON` environment variable, or add `config: { python: <path> }` to the plugin line in the profile’s `cordis.patch.yml`.
 - Project state defaults to the session working directory’s `.aos/state.json`; tools accept an explicit `project` argument.
 - Verified on DSH 0.2.2-rc.5 (Windows): plugin loading, the skill tool loading the skill body, and real `aos_probe` / `aos_status` calls all passed.
-- An honest disclosure: the latest GitHub Release is v0.1.0, so `releases/latest/download` ships behind main’s 0.1.2 behavior (the dHash dual-signal reskin detector and the critique challenge token only landed in 0.1.1/0.1.2). Installing from source gets you the current behavior; this will stay true until a new release ships.
+- An honest note: `releases/latest/download` points at the latest published release; see [CHANGELOG.md](CHANGELOG.md) for how it differs from main. Since v0.2.0 every tag is packed and published automatically by [release.yml](.github/workflows/release.yml) after all gates pass — no more manual packing, which is how v0.1.0 once fell two versions behind main.
 
 ## Honest boundaries
 

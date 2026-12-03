@@ -311,7 +311,7 @@ dsh plugin --profile web add github:Greatbeing/Aesthetics-OS
 - Python 不在 PATH：设环境变量 `AOS_PYTHON`，或在 profile 的 `cordis.patch.yml` 给插件行写 `config: { python: <路径> }`。
 - 项目状态默认写进会话工作目录的 `.aos/state.json`；工具可用 `project` 参数显式指定项目目录。
 - 已在 DSH 0.2.2-rc.5（Windows）实测：插件加载、skill 工具加载技能正文、`aos_probe` / `aos_status` 真实调用均通过。
-- 诚实说明：GitHub Releases 最新是 v0.1.0，`releases/latest/download` 拿到的包落后于 main 分支的 0.1.2 行为（dHash 双信号换皮检测、critique 挑战令牌都在 0.1.1/0.1.2 才有）；从源码安装可拿到最新，发新版 release 前这是事实。
+- 诚实说明：`releases/latest/download` 指向最新的已发布版本，与 main 的差异见 [CHANGELOG.md](CHANGELOG.md)。v0.2.0 起每次打 tag 由 [release.yml](.github/workflows/release.yml) 自动跑全部门禁后打包发布，不再依赖手工打包——0.1.0 时代曾因此落后 main 两个版本。
 
 ## 诚实边界
 
