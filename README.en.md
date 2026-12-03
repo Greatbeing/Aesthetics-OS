@@ -1,10 +1,15 @@
 # Aesthetics-OS
 
-<h2 align=center>It does not render images, build pages, or run builds.<br><strong>It does exactly one thing — refuse a &ldquo;looks good&rdquo; said before anyone saw the real artifact.</strong></h2>
+<h2 align=center>Make aesthetics an AI&rsquo;s instinct and self-awareness.</h2>
 
-<p align=center>Make aesthetics a judgment made <strong>before</strong> the visual choice, not decoration applied <strong>after</strong> it.</p>
+<h3 align=center>Right the first time. No revisions.</h3>
 
-It does two things no execution skill can do: set direction **before** work starts, and sign off **independently** before delivery.
+<p align=center>It does not render images, write pages, or run builds.
+It writes &ldquo;what counts as good, what must never be done, and why&rdquo;
+into the model&rsquo;s standing judgment — so good taste becomes an instinct
+before the first stroke, not a rework after delivery.</p>
+
+It does only what execution skills cannot: set direction **before** work starts, and sign off **independently** before delivery. **Sign-off is not the goal — the goal is that each round needs fewer refusals, until none are needed.**
 
 [![CI](https://github.com/Greatbeing/Aesthetics-OS/actions/workflows/ci.yml/badge.svg)](https://github.com/Greatbeing/Aesthetics-OS/actions/workflows/ci.yml) [**Site →**](https://greatbeing.github.io/Aesthetics-OS/) · [Install](#install) · [Three red lines](#three-red-lines) · [Euler lenses](#euler-lenses-math-as-aesthetic-signal) · [中文](README.md)
 
@@ -12,9 +17,11 @@ It does two things no execution skill can do: set direction **before** work star
 
 ---
 
-## It actually refuses
+## Current state: it still refuses
 
-Not a mockup — this is the real output of `aos.py verdict` on a real project. When the evidence is short, the word “pass” simply does not appear:
+**Not a selling point — a progress report.** The refusal below is real, and it means &ldquo;right the first time&rdquo; is not achieved yet.
+
+This is the real output of `aos.py verdict` on a real project. When the evidence is short, the word &ldquo;pass&rdquo; simply does not appear:
 
 ```
 ⛔ Refusing to issue an aesthetic pass:
@@ -26,7 +33,9 @@ Not a mockup — this is the real output of `aos.py verdict` on a real project. 
 No conclusion issued. The only honest statement is "technically passed, aesthetically pending."
 ```
 
-Few tools open their README with a log of their own refusals — most race to say “approved” on your behalf before you’ve even asked. `aos.py audit` even interrogates itself: zero rejections in a row, an artifact registered within 60 seconds of the brief, a pass issued on zero evidence, a pass issued with no quality critique — all of it gets flagged. **The red lines aren’t enforced by discipline. They’re enforced by the interface.**
+Every refusal leaves its reason in the project state, and the next generation carries those reasons in — **a refusal is a training signal, not a sign-off ritual.**
+`aos.py audit` interrogates the system itself: zero rejections in a row, an artifact registered within 60 seconds of the brief, a pass issued on zero evidence, a pass issued with no quality critique — all flagged.
+**It guards against one specific lie: claiming &ldquo;right the first time&rdquo; before it is true.**
 
 ## Three red lines
 
@@ -287,10 +296,12 @@ dsh plugin --profile web add github:Greatbeing/Aesthetics-OS
 
 ## Honest boundaries
 
+- **&ldquo;Right the first time&rdquo; is the direction, not the present state.** It still refuses three to five times today. Refusals are falling, but not yet to zero. Anyone claiming no revisions are needed should show ten rounds of judge records first.
 - A critique is a vision model’s judgment, not objective truth: it can judge composition, material, restraint, and cultural register — it cannot judge whether the market will like it.
 - The taste anchor is a calibration reference, not a definition of beauty; it should be confirmed and revised by the user.
-- It raises the floor and gatekeeps the ceiling; it does not create beauty itself. Treating “Euler empowers everything” as a slogan is exactly the kind of vague-word templating this system exists to intercept.
+- It raises the floor and gatekeeps the ceiling; it does not create beauty itself. Treating &ldquo;Euler empowers everything&rdquo; as a slogan is exactly the kind of vague-word templating this system exists to intercept.
 - **The gate guards against oversight, not deception.** Reskin interception, `audit`, and the delivery gate catch negligence, not malice: `judge` is a self-reported field, the scripts cannot disprove a false claim, and defeating it adversarially is out of scope.
+- **It writes judgment into the model, not taste itself.** The model can hold the red lines reliably, explain the why, and defend the boundary — that is not the same as creating beauty. Instinct here means knowing what is wrong, not producing something stunning on the first try.
 
 It does not decide what is beautiful on your behalf — it only refuses to let “never looked” pass as “looked.”
 
