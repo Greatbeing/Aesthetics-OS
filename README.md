@@ -205,8 +205,8 @@ Aesthetics-OS/
 ├── scripts/test_aos.py                   # 核心回归（39 断言，重点测拒绝路径）
 ├── scripts/test_euler_lens.py            # 欧拉透镜回归（18 断言）
 ├── scripts/test_dsh_bridge.py            # DSH 桥回归（25 断言，仅标准库）
-├── scripts/test_surface_contract.py      # 三方工具清单一致性校验（7 断言，仅标准库）
-├── scripts/test_appreciate.py            # 审美解读与防编造回归（19 断言，需 Pillow）
+├── scripts/test_surface_contract.py      # 三方工具清单与文档数字一致性校验（18 断言，仅标准库）
+├── scripts/test_appreciate.py            # 审美解读与防编造回归（25 断言，需 Pillow）
 ├── scripts/mcp_server.py                 # MCP 服务器：22 工具 + 4 资源 + 闭环 prompt
 ├── scripts/delivery_gate.py              # 交付门禁：未过不许声称完成（exit 0/1）
 ├── scripts/test_mcp_server.py            # 真实 MCP 客户端端到端（13 断言）
@@ -238,7 +238,8 @@ python scripts/test_aos.py           # 核心拒绝路径（需 Pillow）
 python scripts/test_euler_lens.py    # 欧拉透镜（需 numpy + Pillow）
 python scripts/test_mcp_server.py    # MCP 端到端（需 mcp SDK）
 python scripts/test_dsh_bridge.py    # DSH 桥回归（仅标准库，25 断言）
-python scripts/test_surface_contract.py  # 三方工具清单一致性（仅标准库，7 断言）
+python scripts/test_surface_contract.py  # 三方工具清单与文档数字一致性（仅标准库，18 断言）
+python scripts/test_appreciate.py    # 审美解读与防编造（需 Pillow）
 ```
 
 CI 主矩阵已钉 `ubuntu-24.04`（`ubuntu-latest` 升 26.04 后 setup-python 不再提供 3.9），运行 Python 3.9/3.12/3.14；另有独立 Windows（windows-latest，仅 Python 3.12）`test-windows` job，专门拦截中文 Windows GBK 代码页下 `✅`/`⛔` 抛出 `UnicodeEncodeError` 的回归。

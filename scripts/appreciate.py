@@ -54,6 +54,21 @@ VAGUE_WORDS = (
     "人工智能感", "未来感", "氛围感", "国际范", "有质感", "精致",
 )
 
+# 画外归因（off-canvas attribution）：把画面特征归因于创作过程、作者意图或物理展示，
+# 而不是画面本身的形式机制。数字可以全对，因果却完全说错——实测证实过：
+#   dark_share=0.6361（真值）→「画家用最便宜的颜料」（荒谬）仍能通过校验，
+#   而讲稿会标「不是我瞎说」，让这份胡说比没有数字的更可信。
+# 这类说法的语言特征稳定：主语落在画外（画家/作者/颜料/成本/装裱/挂/价签）。
+# 只拦「归因」，不拦对画面本身的描述——「笔触/光/构图/留白」这些是画内机制。
+OFFCANVAS_PATTERNS = (
+    (r"画家|作者|艺术家|创作者|大师", "归因到作者"),
+    (r"颜料|油彩|画布|画框|装裱|裱", "归因到材料来源"),
+    (r"省钱|便宜|成本|廉价|昂贵|预算", "归因到成本"),
+    (r"挂歪|挂错|没挂正|摆放|悬挂|倾斜的画", "归因到物理展示"),
+    (r"画展|展厅|博物馆|收藏|拍卖|赝品", "归因到流转语境"),
+    (r"想表达|作者想|刻意想|故意要", "归因到作者意图"),
+)
+
 # 「好的类型」词表：复用五反射 + 三轴的两个极性（饱满↔空灵、刚↔柔），
 # 对应用户要的「克制/呼吸/重量/具体巧思」这类描述，而不是自由形容词。
 TYPES = ("purpose", "system", "material", "specificity", "restraint", "breath", "weight")
@@ -249,6 +264,18 @@ def validate_interpretation(result: dict, metrics: dict) -> list[str]:
                         problems.append(f"第 {i} 点「{field}」用了宽泛词「{word}」未映射到具体机制")
                         break
 
+        # 画外归因：数字对但因果说反，是本功能最危险的失效模式——
+        # 讲稿会标「不是我瞎说」，让读者把实测数字的信任错给整段推理。
+        for field in ("mechanism", "effect"):
+            text = str(point.get(field, ""))
+            for pattern, label in OFFCANVAS_PATTERNS:
+                if re.search(pattern, text):
+                    problems.append(
+                        f"第 {i} 点「{field}」{label}——解读须说明画面内的形式机制，"
+                        f"而不是猜测画面之外的创作过程或展示条件"
+                    )
+                    break
+
     if len(seen_types) < MIN_TYPES:
         problems.append(f"{len(points)} 个点只覆盖 {len(seen_types)} 种类型，至少要 {MIN_TYPES} 种不同类型的好")
 
@@ -289,15 +316,20 @@ def render_narrative(result: dict) -> str:
     lines = ["讲稿（可读给人听）：", ""]
     for i, p in enumerate(result.get("points", []), 1):
         if p.get("evidence_basis") == "measured":
-            basis = f"（实测 {p.get('metric_ref')}={p.get('metric_value')}，不是我瞎说）"
+            # 措辞刻意只承诺「数值是真的」，不承诺「推理是对的」——
+            # 实测证实过数字全对而因果说反的情况，所以不能写「不是我瞎说」这类
+            # 会被读者误读成「整段可信」的标注。
+            basis = f"（数值实测：{p.get('metric_ref')}={p.get('metric_value')}）"
         else:
-            basis = "（这点指纹测不到，是真看画面看出来的）"
+            basis = "（指纹测不到，此点凭视觉判断）"
         lines.append(
             f"{i}. 好在{p.get('location', '（未定位）')}：{p.get('observed', '')}。"
             f"机制是{p.get('mechanism', '')}{basis}，"
             f"给人的感觉是{p.get('effect', '')}。"
             f"——这是「{TYPE_LABELS.get(p.get('type'), p.get('type'))}」类型的好。"
         )
+    lines.append("")
+    lines.append("说明：实测数值保证「是什么」，不保证「为什么」。因果推理仍可能出错，请自行判断。")
     return "\n".join(lines)
 
 

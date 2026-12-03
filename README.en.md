@@ -187,7 +187,8 @@ Aesthetics-OS/
 ├── scripts/test_aos.py                   # core regression (39 assertions, focused on the rejection path)
 ├── scripts/test_euler_lens.py            # Euler lens regression (18 assertions)
 ├── scripts/test_dsh_bridge.py            # DSH bridge regression (25 assertions, stdlib only)
-├── scripts/test_surface_contract.py      # cross-surface tool-roster consistency check (7 assertions, stdlib only)
+├── scripts/test_surface_contract.py      # cross-surface tool-roster and doc-number consistency check (18 assertions, stdlib only)
+├── scripts/test_appreciate.py            # aesthetic appreciation and anti-fabrication regression (25 assertions, needs Pillow)
 ├── scripts/mcp_server.py                 # MCP server: 22 tools + 4 resources + closed-loop prompt
 ├── scripts/delivery_gate.py              # delivery gate: no "done" claim without a pass (exit 0/1)
 ├── scripts/test_mcp_server.py            # real MCP client, end-to-end (13 assertions)
@@ -219,7 +220,8 @@ python scripts/test_aos.py           # core rejection path (needs Pillow)
 python scripts/test_euler_lens.py    # Euler lenses (needs numpy + Pillow)
 python scripts/test_mcp_server.py    # MCP end-to-end (needs mcp SDK)
 python scripts/test_dsh_bridge.py    # DSH bridge regression (stdlib only, 25 assertions)
-python scripts/test_surface_contract.py  # cross-surface tool-roster consistency (stdlib only, 7 assertions)
+python scripts/test_surface_contract.py  # cross-surface tool-roster and doc-number consistency (stdlib only, 18 assertions)
+python scripts/test_appreciate.py    # aesthetic appreciation and anti-fabrication (needs Pillow)
 ```
 
 The CI main matrix is pinned to `ubuntu-24.04` (after `ubuntu-latest` moved to 26.04, `setup-python` no longer offers 3.9), running Python 3.9/3.12/3.14. A separate Windows job (`windows-latest`, Python 3.12 only), `test-windows`, exists specifically to catch the regression where `✅`/`⛔` raise `UnicodeEncodeError` under the GBK code page on Chinese-locale Windows.

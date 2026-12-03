@@ -162,8 +162,60 @@ def main() -> int:
         c, o = run(project, "register", image, "--file", f)
         check(c == 0, "合法解读 → 登记成功")
         check("已登记解读" in o, "登记后给出确认")
-        check("不是我瞎说" in o, "讲稿为每个实测点标注了实测依据")
+        check("数值实测" in o, "讲稿为每个实测点标注了实测依据")
+        check("不是我瞎说" not in o,
+              "讲稿不出现「不是我瞎说」——数字对不等于推理对，这种措辞会制造虚假可信度")
+        check("不保证「为什么」" in o or "不保证" in o, "讲稿声明数值只保证是什么、不保证为什么")
         check("讲稿" in o, "输出可读给人听的讲稿")
+
+        # ── 画外归因必须被拒（数字全对、因果说反）──────────────────────
+        # 实测证实过：dark_share=0.6361 是真值，配上「画家用最便宜的颜料」
+        # 这种荒谬因果仍能通过校验。数字防得住瞎编，防不住胡说。
+        offcanvas = {"challenge": challenge, "judge": "test-fixture", "conclusion": "好",
+                     "points": [
+                         {"location": "画面左侧大面积深褐色背景区域", "type": "restraint",
+                          "evidence_basis": "measured", "metric_ref": "dark_share",
+                          "metric_value": metrics["dark_share"],
+                          "observed": "背景是大面积深褐色，没有任何细节",
+                          "mechanism": "因为暗部占比高，所以画家用的是最便宜的颜料，舍不得用亮色",
+                          "effect": "整幅画显得很省钱"},
+                         {"location": "少女左耳垂的珍珠位置", "type": "purpose",
+                          "evidence_basis": "measured", "metric_ref": "centroid_x",
+                          "metric_value": metrics["centroid_x"],
+                          "observed": "珍珠在画面偏右的位置",
+                          "mechanism": "重心偏右说明画家把画挂歪了，观众看到的是倾斜的画",
+                          "effect": "让人产生不平衡感"},
+                     ]}
+        f = tmp / "offcanvas.json"
+        f.write_text(json.dumps(offcanvas, ensure_ascii=False), encoding="utf-8")
+        c, o = run(project, "register", image, "--file", f)
+        check(c != 0, "画外归因（数字对、因果错）→ 拒绝登记")
+        check("归因到" in o, "画外归因 → 拒绝理由点明归因类型")
+        check("dark_share" in o or "数值" not in o,
+              "拒绝理由不是数值问题（数值本身是对的）")
+
+        # 画内机制不受影响。注意：令牌在成功登记后即被消费，
+        # 所以这条必须重新 prepare 取新令牌，否则会因「未先 prepare」被拒——那是测试写错，不是误伤。
+        ch_on, _ = prepare(project, image)
+        onboard = {"challenge": ch_on, "judge": "test-fixture", "conclusion": "好",
+                   "points": [
+                       {"location": "画面左侧大面积深褐背景，少女左肩外侧到画布边缘",
+                        "type": "restraint", "evidence_basis": "measured",
+                        "metric_ref": "dark_share", "metric_value": metrics["dark_share"],
+                        "observed": "近三分之二画面是近乎无细节的深褐色",
+                        "mechanism": "暗部占比高，把可读的细节从背景里撤掉，背景只提供深度",
+                        "effect": "人物像从黑暗里浮出来，注意力只能落在脸上"},
+                       {"location": "少女右眼下方与鼻梁左侧的脸颊高光区",
+                        "type": "material", "evidence_basis": "visual",
+                        "metric_ref": None, "metric_value": None,
+                        "observed": "额头到脸颊有一片连续的亮面，边缘逐渐化进暗部",
+                        "mechanism": "单一光源从左上方打下，亮部到暗部之间留了过渡带",
+                        "effect": "皮肤有了厚度，不是平涂也不是磨皮塑料感"},
+                   ]}
+        f = tmp / "onboard.json"
+        f.write_text(json.dumps(onboard, ensure_ascii=False), encoding="utf-8")
+        c, o = run(project, "register", image, "--file", f)
+        check(c == 0, "画内机制（同样引 dark_share/centroid）→ 正常登记，不被误伤")
 
         # ── 挑战令牌绑定像素 ────────────────────────────────────
         other = tmp / "other.png"
