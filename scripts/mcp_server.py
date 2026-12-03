@@ -55,6 +55,25 @@ def _run_aos(project: str, argv: list[str]) -> dict:
             "stdout": out.getvalue(), "stderr": err.getvalue()}
 
 
+def _run_script(project: str, script: str, argv: list[str]) -> dict:
+    """调用同目录独立脚本的 main(argv)（如 appreciate.py），与 _run_aos 同一契约。"""
+    import importlib
+    root = Path(project).expanduser().resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    mod_name = script[:-3] if script.endswith(".py") else script
+    out, err = io.StringIO(), io.StringIO()
+    code = 0
+    try:
+        mod = importlib.import_module(mod_name)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = mod.main(["--root", str(root)] + argv)
+    except Exception as exc:  # noqa: BLE001 - 结构化返回，不让服务崩掉
+        return {"ok": False, "exit_code": 1, "stdout": out.getvalue(),
+                "stderr": f"{err.getvalue()}\n{type(exc).__name__}: {exc}"}
+    return {"ok": code == 0, "exit_code": code,
+            "stdout": out.getvalue(), "stderr": err.getvalue()}
+
+
 @mcp.tool(description="初始化项目审美状态（在 project 目录建 .aos/state.json）。闭环第一步。")
 def aos_init(project: str, name: str | None = None) -> dict:
     argv = ["init"] + (["--project", name] if name else [])
@@ -135,6 +154,17 @@ def aos_critique(project: str, action: str, image: str, file: str | None = None,
     if json_only:
         argv += ["--json-only"]
     return _run_aos(project, argv)
+
+
+@mcp.tool(description="审美解读（说出「为什么好」）。任何作品都可以，含他人作品；不查 6 红线、不判 pass/fail。action=prepare 先实测真实形式指纹(measure+euler)再生成解读提示并签发挑战令牌；register 登记视觉解读JSON——声称 measured 的点其 metric_ref/metric_value 必须命中且落在容差内(绝对0.03或相对8%)，编字段名或编数值直接拒绝。image 为作品路径，register 需 file=解读JSON。")
+def aos_appreciate(project: str, action: str, image: str, file: str | None = None,
+                   taste: str | None = None) -> dict:
+    argv = [action, image]
+    if file:
+        argv += ["--file", file]
+    if taste:
+        argv += ["--taste", taste]
+    return _run_script(project, "appreciate.py", argv)
 
 
 @mcp.tool(description="记录一轮『生成→测量→审判』迭代，并检测相对上一轮是否真改动（指纹几乎相同=疑似换皮）。fix 说明本轮改了什么机制。")

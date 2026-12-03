@@ -72,6 +72,26 @@ def _run_aos(root: Path, argv: list[str]) -> dict:
             "stdout": out.getvalue(), "stderr": err.getvalue()}
 
 
+def _run_script(root: Path, script: str, argv: list[str]) -> dict:
+    """调用同目录下独立脚本的 main(argv)（如 appreciate.py），捕获输出与退出码。
+
+    与 _run_aos 同一契约：拒绝以 {ok:false, stdout:"⛔…"} 返回。
+    """
+    import importlib
+    mod_name = script[:-3] if script.endswith(".py") else script
+    out, err = io.StringIO(), io.StringIO()
+    code = 0
+    try:
+        mod = importlib.import_module(mod_name)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = mod.main(["--root", str(root)] + argv)
+    except Exception as exc:  # noqa: BLE001 - 结构化返回，不让桥崩掉
+        return {"ok": False, "exit_code": 1, "stdout": out.getvalue(),
+                "stderr": f"{err.getvalue()}\n{type(exc).__name__}: {exc}"}
+    return {"ok": code == 0, "exit_code": code,
+            "stdout": out.getvalue(), "stderr": err.getvalue()}
+
+
 def _euler():
     """惰性导入欧拉透镜；缺 numpy/Pillow 时返回结构化错误而不是崩溃。"""
     try:
@@ -164,6 +184,17 @@ def aos_critique(args: dict) -> dict:
     if args.get("json_only"):
         argv += ["--json-only"]
     return _run_aos(root, argv)
+
+
+def aos_appreciate(args: dict) -> dict:
+    """审美解读（说出「为什么好」）：任何作品含他人作品，不查 6 红线，不判 pass/fail。"""
+    root = _root(args)
+    argv = [args["action"], _path(root, args["image"])]
+    if args.get("file"):
+        argv += ["--file", _path(root, args["file"])]
+    if args.get("taste"):
+        argv += ["--taste", _path(root, args["taste"])]
+    return _run_script(root, "appreciate.py", argv)
 
 
 def aos_loop(args: dict) -> dict:
@@ -269,6 +300,7 @@ TOOLS = {
     "aos_brief": aos_brief, "aos_evidence": aos_evidence, "aos_measure": aos_measure,
     "aos_reject": aos_reject, "aos_checkpoint": aos_checkpoint, "aos_verdict": aos_verdict,
     "aos_status": aos_status, "aos_audit": aos_audit, "aos_critique": aos_critique,
+    "aos_appreciate": aos_appreciate,
     "aos_loop": aos_loop, "aos_delivery_gate": aos_delivery_gate, "aos_probe": aos_probe,
     "euler_hue": euler_hue, "euler_palette": euler_palette, "euler_spectrum": euler_spectrum,
     "euler_pc": euler_pc, "euler_gabor": euler_gabor, "euler_spiral": euler_spiral,

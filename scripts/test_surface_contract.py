@@ -90,9 +90,9 @@ def main() -> int:
     mcp_keys = parse_mcp_tools(mcp_text)
     lib_keys = parse_lib_tools(lib_text)
 
-    check(len(bridge_keys) == 22, f"桥 dispatch 声明 22 个工具（实际 {len(bridge_keys)}）")
-    check(len(lib_keys) == 22, f"lib/index.js 声明 22 个工具（实际 {len(lib_keys)}）")
-    check(len(mcp_keys) == 21, f"MCP 注册 21 个工具（实际 {len(mcp_keys)}）")
+    check(len(bridge_keys) == 23, f"桥 dispatch 声明 23 个工具（实际 {len(bridge_keys)}）")
+    check(len(lib_keys) == 23, f"lib/index.js 声明 23 个工具（实际 {len(lib_keys)}）")
+    check(len(mcp_keys) == 22, f"MCP 注册 22 个工具（实际 {len(mcp_keys)}）")
 
     # a. 桥 dispatch 键集合 == lib 声明集合
     check(

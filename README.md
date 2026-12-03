@@ -137,6 +137,24 @@ python scripts/aos.py critique register 成品.png --file 审判.json   # 校验
 
 > 诚实边界：幅度谱与 PC 被构图混淆（大留白主导），是结构描述器不是自然度裁决；黄金螺线是西方启发式，水墨计白当黑未必遵循，低对齐≠差。这些信号抬高下限的可测性，不创造美，裁决仍归 critique。详见 [references/euler-lens.md](references/euler-lens.md)。
 
+### appreciate 说「为什么好」
+
+前两道透镜管的是自己的成品够不够格。还有一件更常见的事：**看到一个好东西，觉得好看，却说不出为什么。**
+
+`appreciate` 做这件事——任何作品都行，包括别人的，不查 6 红线，也不判 pass/fail：
+
+```bash
+python scripts/appreciate.py prepare 作品.png    # 先实测真实指纹，再生成解读提示
+# → 交给真实视觉看画面，按提示填 JSON
+python scripts/appreciate.py register 作品.png --file 解读.json
+```
+
+它不说「有高级感」这种换个作品照样能用的话。每个点必须给：**画面具体位置 + 看见的事实 + 形式机制 + 感知效果**，四段缺一即拒绝登记。
+
+**怎么防止瞎说**：`prepare` 先把这张图真实的 25 项指纹（13 项形式 + 欧拉频域）实测出来写进提示。解读里每个点要声明 `evidence_basis`——声称 `measured` 的，其 `metric_ref` 与 `metric_value` 必须命中真实指纹且落在容差内（绝对 0.03 或相对 8%）。**编一个不存在的字段名、或编一个假数值，直接拒绝登记。文字可以编，实测数字编不过。** 另有空话词表拦「高级」「有质感」，挑战令牌绑定像素哈希防一套说辞套所有作品。
+
+登记成功后输出可读给人听的讲稿，每个实测点自动标注「（实测 flat_area=0.98，不是我瞎说）」。协议全文见 [references/appreciate-protocol.md](references/appreciate-protocol.md)。
+
 ## 反默认检测
 
 技能内置对三种典型请求的对抗反射：

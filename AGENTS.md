@@ -8,6 +8,7 @@
 4. python scripts/test_euler_lens.py（需 numpy + Pillow）
 5. python scripts/test_dsh_bridge.py（仅标准库）
 6. python scripts/test_surface_contract.py（纯标准库，三方工具清单一致性）
+7. python scripts/test_appreciate.py（需 Pillow，审美解读与防编造）
 
 装有 mcp SDK 时另跑 scripts/test_mcp_server.py。测试失败先对照 test_aos.py 里的门检查 fixture（证据 ≥2、两种宽度、measured ≥1、最新成品有 pass 审判、理由 ≥20 字），失败是正常拒绝，不是 bug。
 
