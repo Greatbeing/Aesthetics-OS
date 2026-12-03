@@ -52,6 +52,7 @@
   .hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(2.3rem,5.2vw,3.9rem);line-height:1.16;letter-spacing:-.01em}
   .hero h1 .red{color:var(--accent)}
   .hero .sub{margin-top:22px;font-size:clamp(1rem,1.6vw,1.15rem);color:var(--muted);max-width:34ch}
+  .hero .tagline{margin-top:18px;font-family:var(--serif);font-size:clamp(1.25rem,2.2vw,1.7rem);color:var(--ink);max-width:none;letter-spacing:.02em}
   .cta-row{margin-top:34px;display:flex;gap:14px;flex-wrap:wrap}
   .btn{display:inline-flex;align-items:center;padding:13px 26px;border-radius:2px;font-size:15px;font-weight:600;transition:transform .18s cubic-bezier(.16,1,.3,1),background .18s}
   .btn:active{transform:translateY(1px)}
@@ -145,6 +146,7 @@
       <a href="#redlines">Red lines</a>
       <a href="#loop">Loop</a>
       <a href="#lenses">Lenses</a>
+      <a href="#appreciate">Appreciate</a>
       <a href="#install">Install</a>
       <a class="gh" href="https://github.com/Greatbeing/Aesthetics-OS">GitHub</a>
       <a class="lang" href="../">中文</a>
@@ -155,8 +157,9 @@
 <header class="hero wrap" id="top">
   <div class="hero-grid">
     <div>
-      <h1>It doesn’t generate images.<br>It won’t fake <span class="red">good taste</span>.</h1>
-      <p class="sub">An aesthetic operating system that refuses. Direction before the work, independent acceptance before delivery. It won’t praise what it hasn’t seen.</p>
+      <h1>Make aesthetics an<br>AI&rsquo;s <span class="red">instinct and self-awareness</span>.</h1>
+      <p class="sub tagline">Right the first time. No revisions.</p>
+      <p class="sub">It does not render images, write pages, or run builds. It writes &ldquo;what counts as good, what must never be done, and why&rdquo; into the model&rsquo;s standing judgment — so good taste becomes an instinct before the first stroke, not a rework after delivery.</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="#install">Install skill</a>
         <a class="btn btn-ghost" href="https://github.com/Greatbeing/Aesthetics-OS/blob/main/README.en.md">Read the docs</a>
@@ -170,8 +173,8 @@
 </header>
 
 <section class="wrap rv">
-  <h2 class="sec-head">It actually refuses.</h2>
-  <p class="sec-lead">Not a mock. Real output from <code>aos.py verdict</code>. Missing any piece of evidence, the interface never emits the word “pass.”</p>
+  <h2 class="sec-head">Current state: it still refuses.</h2>
+  <p class="sec-lead">Not a selling point — progress. The refusal below is real, and it says we have not reached &ldquo;right the first time&rdquo; yet. Missing any piece of evidence, <code>aos.py verdict</code> never emits the word &ldquo;pass.&rdquo;</p>
   <div class="refusal">
 <span class="no">⛔ Refusing to issue “aesthetic pass”:</span>
    <span class="dim">- Aesthetic proposition (write one with propose)</span>
@@ -252,6 +255,20 @@
       <img src="assets/spiral.jpg" alt="Golden spiral over the Bada ink bird, centroid aligned to a golden-section point" width="512" height="512">
     </div>
   </div>
+</section>
+
+<section class="wrap rule rv" id="appreciate">
+  <h2 class="sec-head">Can&rsquo;t say why it&rsquo;s good? It will.</h2>
+  <p class="sec-lead">The first two lenses judge your own work. But there is a more common case: you see something good, feel it is good, and cannot say why. <code>appreciate</code> does that — any work, including other people&rsquo;s, no red lines, no pass/fail.</p>
+  <div class="refusal">
+<span class="no">How it stops itself from making things up:</span>
+   <span class="dim">- prepare first measures this image&rsquo;s real 25 fingerprints (13 formal + Euler frequency); the numbers are measured, not estimated</span>
+   <span class="dim">- Every point declares its basis: a point claiming measured must name a real field and a value within tolerance</span>
+   <span class="dim">- Invent a field that does not exist, or a fake number → registration refused</span>
+   <span class="dim">- A vague-word list blocks &ldquo;premium&rdquo; / &ldquo;refined&rdquo;; the challenge token binds to the pixel hash, so one script cannot fit every work</span>
+<span class="ok">Words can be invented. Measured numbers cannot.</span>
+  </div>
+  <p class="sec-lead" style="margin-top:26px">Every point must give a specific location in the frame, what was seen, the formal mechanism, and the perceptual effect — miss one and registration is refused. On success it prints a script you can read aloud, marking measured points with &ldquo;(measured: flat_area=0.98)&rdquo; and closing with: measured values guarantee <em>what</em>, not <em>why</em>.</p>
 </section>
 
 <section class="manifesto rv">

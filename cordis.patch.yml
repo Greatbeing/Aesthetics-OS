@@ -2,7 +2,7 @@
 #
 # Single host row: registers the bundled `aesthetics-os` skill into the global
 # skill registry, adds one system-prompt routing section (three red lines +
-# delivery-gate obligation), and mounts 22 native tools backed by the bundled,
+# delivery-gate obligation), and mounts 23 native tools backed by the bundled,
 # regression-tested Python state machine (scripts/dsh_bridge.py).
 #
 # Everything the skill needs (SKILL.md, KERNEL.md, 15 reference modules,
