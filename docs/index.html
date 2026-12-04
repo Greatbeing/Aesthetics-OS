@@ -188,23 +188,36 @@
   /* 卡片等高由 .bento 的 stretch 保证；内容保持顶对齐，剩余空间留在卡底，
      不用 margin-top:auto 推末元素到底——那会把「方向熵」标签和它描述的柱子拆开。 */
 
-  /* ink intro veil：留白起势 → 红点落笔 → 水墨漫涌 → 判词显影 → 墨痕乍收 */
+  /* ink intro veil：留白起势 → 墨点连落 → 双层墨晕叠涌 + 飞白笔触 → 判词显影 → 墨痕乍收 */
   #ink-veil{position:fixed;inset:0;z-index:999;display:none;pointer-events:none;background:var(--bg);cursor:pointer}
   #ink-veil.show{display:block;pointer-events:auto}
   #ink-veil svg{position:absolute;inset:0;width:100%;height:100%;display:block}
   html.ink-lock,html.ink-lock body{overflow:hidden;height:100%}
 
-  .ink-dot{position:absolute;left:34%;top:40%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--accent);opacity:0;transform:scale(.3);box-shadow:0 0 18px 2px color-mix(in srgb,var(--accent) 55%,transparent)}
+  .ink-dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--accent);opacity:0;transform:scale(.3);box-shadow:0 0 18px 2px color-mix(in srgb,var(--accent) 55%,transparent)}
+  .ink-dot::after{content:'';position:absolute;inset:-7px;border:1px solid var(--accent);border-radius:50%;opacity:0;transform:scale(.4)}
   .ink-dot.pop{animation:ink-dot-pop .4s cubic-bezier(.22,1.6,.36,1) forwards}
+  .ink-dot.pop::after{animation:ink-ripple .65s cubic-bezier(.16,1,.3,1) forwards}
   @keyframes ink-dot-pop{0%{opacity:0;transform:scale(.2)}55%{opacity:1;transform:scale(1.3)}100%{opacity:1;transform:scale(1)}}
+  @keyframes ink-ripple{0%{opacity:.55;transform:scale(.4)}100%{opacity:0;transform:scale(2.8)}}
   .ink-dot.sink{animation:ink-dot-sink .5s ease forwards}
   @keyframes ink-dot-sink{to{opacity:0;transform:scale(.6)}}
+  .ink-dot.d-main{left:34%;top:40%}
+  .ink-dot.sat{width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--ink);box-shadow:0 0 10px 1px color-mix(in srgb,var(--ink) 45%,transparent)}
+  .ink-dot.sat::after{border-color:var(--ink);inset:-5px}
+  .ink-dot.d-sat1{left:61.8%;top:52%}
+  .ink-dot.d-sat2{left:45%;top:66%;width:4px;height:4px;margin:-2px 0 0 -2px}
 
-  .ink-word{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font-family:var(--serif);font-weight:700;font-size:clamp(1.5rem,4vw,2.9rem);letter-spacing:.07em;color:var(--ink);white-space:nowrap;text-align:center;transition:opacity .5s ease,transform .5s ease}
+  .ink-word-wrap{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);text-align:center;transition:opacity .5s ease,transform .5s ease}
+  .ink-word-wrap.fade-out{opacity:0;transform:translate(-50%,-50%) translateY(-10px)}
+  .ink-word{font-family:var(--serif);font-weight:700;font-size:clamp(1.3rem,3.4vw,2.6rem);letter-spacing:.05em;color:var(--ink);white-space:nowrap}
   .ink-word .iw-ch{display:inline-block;opacity:0;filter:blur(10px);transform:scale(1.5)}
   .ink-word.show .iw-ch{animation:ink-word-settle .55s cubic-bezier(.16,1,.3,1) forwards;animation-delay:var(--iw-delay,0s)}
   @keyframes ink-word-settle{0%{opacity:0;filter:blur(10px);transform:scale(1.5);color:var(--accent)}60%{opacity:1;filter:blur(1px);color:var(--accent)}100%{opacity:1;filter:blur(0);transform:scale(1);color:var(--ink)}}
-  .ink-word.fade-out{opacity:0;transform:translate(-50%,-50%) translateY(-10px)}
+  .ink-underline{display:block;height:2px;width:0;margin:14px auto 0;background:var(--accent);box-shadow:0 0 10px 1px color-mix(in srgb,var(--accent) 55%,transparent)}
+  .ink-underline.draw{animation:ink-underline-draw .5s cubic-bezier(.3,0,.2,1) forwards}
+  @keyframes ink-underline-draw{to{width:64%}}
+  @media(max-width:480px){.ink-word{white-space:normal;max-width:86vw}}
 
   /* reveal */
   .rv{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
@@ -241,6 +254,14 @@
         <feTurbulence type="fractalNoise" baseFrequency="0.022 0.035" numOctaves="4" seed="19" result="n2"/>
         <feDisplacementMap in="SourceGraphic" in2="n2" scale="13" xChannelSelector="R" yChannelSelector="G"/>
       </filter>
+      <filter id="inkTurb3" x="-60%" y="-60%" width="220%" height="220%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.03 0.05" numOctaves="3" seed="31" result="n3"/>
+        <feDisplacementMap in="SourceGraphic" in2="n3" scale="10" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="inkStroke" x="-80%" y="-80%" width="260%" height="260%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.09 0.012" numOctaves="2" seed="4" result="ns"/>
+        <feDisplacementMap in="SourceGraphic" in2="ns" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
       <mask id="inkMask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
         <rect x="0" y="0" width="100" height="100" fill="#fff"/>
         <circle id="inkHole" cx="50" cy="52" r="0" fill="#000" filter="url(#inkTurb)">
@@ -248,21 +269,35 @@
         </circle>
       </mask>
     </defs>
-    <!-- 水墨漫涌：以红点为心的不规则墨晕，纯装饰，不开孔 -->
+    <!-- 双层墨晕叠涌：深墨底晕 + 朱红浮晕，纯装饰，不开孔 -->
     <circle id="inkBloom" cx="34" cy="40" r="0" fill="var(--ink)" opacity="0" filter="url(#inkTurb)">
-      <animate id="bloomRAnim" attributeName="r" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".16 1 .3 1" values="0;58" dur="1.6s"/>
-      <animate id="bloomOAnim" attributeName="opacity" begin="indefinite" fill="freeze" keyTimes="0;.3;1" values="0;.14;.1" dur="1.6s"/>
-      <animate attributeName="cx" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".16 1 .3 1" values="34;50" dur="1.6s"/>
-      <animate attributeName="cy" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".16 1 .3 1" values="40;52" dur="1.6s"/>
+      <animate id="bloomRAnim" attributeName="r" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".16 1 .3 1" values="0;62" dur="1.7s"/>
+      <animate id="bloomOAnim" attributeName="opacity" begin="indefinite" fill="freeze" keyTimes="0;.3;1" values="0;.16;.11" dur="1.7s"/>
+      <animate attributeName="cx" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".16 1 .3 1" values="34;49" dur="1.7s"/>
+      <animate attributeName="cy" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".16 1 .3 1" values="40;53" dur="1.7s"/>
     </circle>
+    <circle id="inkBloomRed" cx="61.8" cy="52" r="0" fill="var(--accent)" opacity="0" filter="url(#inkTurb3)">
+      <animate id="bloomRedRAnim" attributeName="r" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".16 1 .3 1" values="0;34" dur="1.3s"/>
+      <animate id="bloomRedOAnim" attributeName="opacity" begin="indefinite" fill="freeze" keyTimes="0;.35;1" values="0;.22;.14" dur="1.3s"/>
+    </circle>
+    <!-- 飞白笔触：一道干笔扫过，制造笔锋枯润对比 -->
+    <rect id="inkStrokeRect" x="8" y="60" width="0" height="4.2" rx="2" fill="var(--ink)" opacity="0" filter="url(#inkStroke)" transform="rotate(-7 8 62)">
+      <animate id="strokeWAnim" attributeName="width" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".25 .1 .25 1" values="0;84" dur=".85s"/>
+      <animate id="strokeOAnim" attributeName="opacity" begin="indefinite" fill="freeze" keyTimes="0;.1;.75;1" values="0;.16;.1;0" dur="1.3s"/>
+    </rect>
     <rect x="0" y="0" width="100" height="100" style="fill:var(--bg)" mask="url(#inkMask)"/>
     <circle id="inkRim" cx="50" cy="52" r="0" fill="none" style="stroke:var(--ink)" stroke-width="1.6" opacity="0" filter="url(#inkTurb2)">
       <animate id="rimRAnim" attributeName="r" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".3 0 .2 1" values="0;180" dur=".9s"/>
       <animate id="rimOAnim" attributeName="opacity" begin="indefinite" fill="freeze" keyTimes="0;.3;.6;1" values="0;.5;.4;0" dur=".9s"/>
     </circle>
   </svg>
-  <div class="ink-dot" id="ink-dot"></div>
-  <p class="ink-word" id="ink-word" lang="zh">让审美成为判断，不是装饰。</p>
+  <div class="ink-dot d-main" id="ink-dot"></div>
+  <div class="ink-dot sat d-sat1" id="ink-dot-sat1"></div>
+  <div class="ink-dot sat d-sat2" id="ink-dot-sat2"></div>
+  <div class="ink-word-wrap" id="ink-word-wrap">
+    <p class="ink-word" id="ink-word" lang="zh">让审美成为AI的直觉和自觉。</p>
+    <span class="ink-underline" id="ink-underline"></span>
+  </div>
 </div>
 <div class="scroll-progress" id="progress"></div>
 
@@ -499,7 +534,7 @@ python scripts/aos.py propose <span class="p">"面向…完成…呈现…通过
     requestAnimationFrame(()=>requestAnimationFrame(()=>h1.classList.add('judging')));
   }
 
-  // 水墨晕染：留白起势 → 红点落笔 → 水墨漫涌 → 判词显影 → 墨痕乍收
+  // 水墨晕染：留白起势 → 墨点连落 → 双层墨晕叠涌 + 飞白笔触 → 判词显影、朱线点题 → 墨痕乍收
   // 仅首次访问播放（sessionStorage 记忆），可点击跳过，尊重 prefers-reduced-motion
   (function(){
     const veil=document.getElementById('ink-veil');
@@ -510,7 +545,11 @@ python scripts/aos.py propose <span class="p">"面向…完成…呈现…通过
     if(prefersReduced||seen){ runHeroScan(); return; }
 
     const dot=document.getElementById('ink-dot');
+    const dotSat1=document.getElementById('ink-dot-sat1');
+    const dotSat2=document.getElementById('ink-dot-sat2');
+    const wordWrap=document.getElementById('ink-word-wrap');
     const word=document.getElementById('ink-word');
+    const underline=document.getElementById('ink-underline');
     const wText=word.textContent;
     word.textContent='';
     Array.from(wText).forEach((ch,i)=>{
@@ -520,6 +559,8 @@ python scripts/aos.py propose <span class="p">"面向…完成…呈现…通过
       s.style.setProperty('--iw-delay',(i*72)+'ms');
       word.appendChild(s);
     });
+    const charCount=Array.from(wText).length;
+    const wordSettleMs=(charCount-1)*72+550;
 
     document.documentElement.classList.add('ink-lock');
     veil.classList.add('show');
@@ -541,21 +582,39 @@ python scripts/aos.py propose <span class="p">"面向…完成…呈现…通过
     timers.push(setTimeout(teardown,5200));
 
     // 1. 留白起势：0–550ms，纯色全屏，什么都不出现
-    // 2. 红点落笔：550ms，笔尖落纸的第一触
+    // 2. 墨点连落：550ms 起，主点先落，两枚卫星点错开跟落，三足不对称构图
     timers.push(setTimeout(()=>{ dot.classList.add('pop'); },550));
-    // 3. 水墨漫涌：750ms 起，持续 1.6s，不规则墨晕缓慢渗开（纯装饰，不开孔）
+    timers.push(setTimeout(()=>{ dotSat1.classList.add('pop'); },640));
+    timers.push(setTimeout(()=>{ dotSat2.classList.add('pop'); },730));
+    // 3. 双层墨晕叠涌：750ms 起，深墨底晕先涌，朱红浮晕跟进叠加（纯装饰，不开孔）
     timers.push(setTimeout(()=>{
       try{
         document.getElementById('bloomRAnim').beginElement();
         document.getElementById('bloomOAnim').beginElement();
       }catch(e){}
     },750));
-    // 4. 判词显影：1150ms 起，逐字从模糊显出，显完停顿让人读完
-    timers.push(setTimeout(()=>{ word.classList.add('show'); },1150));
-    // 5. 墨痕乍收：3250ms 起，判词与墨晕快速淡出，同时蒙版真正开孔，露出首屏——徐起疾收
     timers.push(setTimeout(()=>{
-      word.classList.add('fade-out');
+      try{
+        document.getElementById('bloomRedRAnim').beginElement();
+        document.getElementById('bloomRedOAnim').beginElement();
+      }catch(e){}
+    },900));
+    // 飞白笔触：950ms 起，一道干笔扫过墨晕，枯润对比
+    timers.push(setTimeout(()=>{
+      try{
+        document.getElementById('strokeWAnim').beginElement();
+        document.getElementById('strokeOAnim').beginElement();
+      }catch(e){}
+    },950));
+    // 4. 判词显影：1150ms 起，逐字从模糊显出；显完后朱线点题
+    timers.push(setTimeout(()=>{ word.classList.add('show'); },1150));
+    timers.push(setTimeout(()=>{ underline.classList.add('draw'); },1150+wordSettleMs));
+    // 5. 墨痕乍收：3250ms 起，判词、墨点与墨晕一起快速淡出，同时蒙版真正开孔，露出首屏——徐起疾收
+    timers.push(setTimeout(()=>{
+      wordWrap.classList.add('fade-out');
       dot.classList.add('sink');
+      dotSat1.classList.add('sink');
+      dotSat2.classList.add('sink');
       try{
         document.getElementById('rimRAnim').beginElement();
         document.getElementById('rimOAnim').beginElement();
