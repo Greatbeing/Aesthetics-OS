@@ -188,12 +188,24 @@
   /* 卡片等高由 .bento 的 stretch 保证；内容保持顶对齐，剩余空间留在卡底，
      不用 margin-top:auto 推末元素到底——那会把「方向熵」标签和它描述的柱子拆开。 */
 
+  /* ink intro veil */
+  #ink-veil{position:fixed;inset:0;z-index:999;display:none;pointer-events:none}
+  #ink-veil.show{display:block}
+  #ink-veil svg{width:100%;height:100%;display:block}
+  html.ink-lock,html.ink-lock body{overflow:hidden;height:100%}
+  .ink-drop{position:absolute;left:34%;top:40%;border-radius:50%;filter:blur(2px);opacity:0;transform:scale(.2);pointer-events:none}
+  .ink-drop.d1{width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--accent);animation:ink-drop-pop .5s cubic-bezier(.22,1,.36,1) forwards}
+  .ink-drop.d2{width:22px;height:22px;margin:-11px 0 0 -11px;background:var(--ink);animation:ink-drop-pop .55s cubic-bezier(.22,1,.36,1) .12s forwards}
+  .ink-drop.d3{width:34px;height:34px;margin:-17px 0 0 -17px;background:var(--ink);animation:ink-drop-pop .6s cubic-bezier(.22,1,.36,1) .25s forwards}
+  @keyframes ink-drop-pop{0%{opacity:0;transform:scale(.2)}35%{opacity:.85;transform:scale(1.15)}70%{opacity:.5;transform:scale(1.4)}100%{opacity:0;transform:scale(2.2)}}
+
   /* reveal */
   .rv{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
   .rv.in{opacity:1;transform:none}
   .rv-img{opacity:0;transform:translateY(20px) scale(.96);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
   .rv-img.in{opacity:1;transform:none}
   @media(prefers-reduced-motion:reduce){
+    #ink-veil{display:none!important}
     .rv,.rv-img{opacity:1;transform:none;transition:none}
     html{scroll-behavior:auto}
     .refusal span,.line-item,.cell{opacity:1;transform:none;transition:none}
@@ -211,6 +223,34 @@
 </style>
 </head>
 <body>
+<div class="ink-veil" id="ink-veil" aria-hidden="true">
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+    <defs>
+      <filter id="inkTurb" x="-40%" y="-40%" width="180%" height="180%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.045 0.07" numOctaves="3" seed="7" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="inkTurb2" x="-40%" y="-40%" width="180%" height="180%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.05 0.08" numOctaves="3" seed="19" result="n2"/>
+        <feDisplacementMap in="SourceGraphic" in2="n2" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <mask id="inkMask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+        <rect x="0" y="0" width="100" height="100" fill="#fff"/>
+        <circle id="inkHole" cx="34" cy="40" r="0" fill="#000" filter="url(#inkTurb)">
+          <animate id="holeAnim" attributeName="r" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".16 1 .3 1" values="0;170" dur="1.3s"/>
+        </circle>
+      </mask>
+    </defs>
+    <rect x="0" y="0" width="100" height="100" style="fill:var(--bg)" mask="url(#inkMask)"/>
+    <circle id="inkRim" cx="34" cy="40" r="0" fill="none" style="stroke:var(--ink)" stroke-width="1.6" opacity="0" filter="url(#inkTurb2)">
+      <animate id="rimRAnim" attributeName="r" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".16 1 .3 1" values="0;170" dur="1.3s"/>
+      <animate id="rimOAnim" attributeName="opacity" begin="indefinite" fill="freeze" keyTimes="0;.28;.55;1" values="0;.5;.4;0" dur="1.3s"/>
+    </circle>
+  </svg>
+  <div class="ink-drop d1"></div>
+  <div class="ink-drop d2"></div>
+  <div class="ink-drop d3"></div>
+</div>
 <div class="scroll-progress" id="progress"></div>
 
 <nav>
@@ -414,9 +454,10 @@ python scripts/aos.py propose <span class="p">"面向…完成…呈现…通过
   });
 
   // 首屏标题：扫描判定式入场
-  (function(){
+  function runHeroScan(){
     const h1=document.getElementById('hero-title');
-    if(!h1) return;
+    if(!h1||h1.dataset.scanned) return;
+    h1.dataset.scanned='1';
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     function wrapChars(node,isRed){
       Array.from(node.childNodes).forEach(child=>{
@@ -443,6 +484,36 @@ python scripts/aos.py propose <span class="p">"面向…完成…呈现…通过
     h1.appendChild(bar);
     bar.style.animationDuration=(chars.length*step+420)+'ms';
     requestAnimationFrame(()=>requestAnimationFrame(()=>h1.classList.add('judging')));
+  }
+
+  // 水墨晕染：开场入场仪式，仅首次访问播放（sessionStorage 记忆），尊重 prefers-reduced-motion
+  (function(){
+    const veil=document.getElementById('ink-veil');
+    if(!veil){ runHeroScan(); return; }
+    const prefersReduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let seen=false;
+    try{ seen=sessionStorage.getItem('aos-intro-seen')==='1'; }catch(e){}
+    if(prefersReduced||seen){ runHeroScan(); return; }
+    document.documentElement.classList.add('ink-lock');
+    veil.classList.add('show');
+    function teardown(){
+      document.documentElement.classList.remove('ink-lock');
+      veil.style.transition='opacity .4s ease';
+      veil.style.opacity='0';
+      setTimeout(()=>{ veil.classList.remove('show'); veil.style.display='none'; },420);
+      try{ sessionStorage.setItem('aos-intro-seen','1'); }catch(e){}
+      runHeroScan();
+    }
+    const safety=setTimeout(teardown,3000);
+    setTimeout(()=>{
+      try{
+        document.getElementById('rimRAnim').beginElement();
+        document.getElementById('rimOAnim').beginElement();
+        const holeAnim=document.getElementById('holeAnim');
+        holeAnim.beginElement();
+        holeAnim.addEventListener('endEvent',()=>{ clearTimeout(safety); teardown(); });
+      }catch(e){ clearTimeout(safety); teardown(); }
+    },560);
   })();
 </script>
 </body>
