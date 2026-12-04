@@ -188,36 +188,27 @@
   /* 卡片等高由 .bento 的 stretch 保证；内容保持顶对齐，剩余空间留在卡底，
      不用 margin-top:auto 推末元素到底——那会把「方向熵」标签和它描述的柱子拆开。 */
 
-  /* ink intro veil：留白起势 → 墨点连落 → 双层墨晕叠涌 + 飞白笔触 → 判词显影 → 墨痕乍收 */
-  #ink-veil{position:fixed;inset:0;z-index:999;display:none;pointer-events:none;background:var(--bg);cursor:pointer}
+  /* ink intro veil：立轴开场——空白宣纸 → 一笔竖锋坠墨、墨沉入纸 → 淡墨远山自下升起 →
+     题款逐字洇出（右起竖排）→ 朱印落定 → 留白呼吸 → 卷收见页。
+     构图取立轴画理：主笔偏左，题款居右上，印压款尾，大片计白当黑。 */
+  #ink-veil{position:fixed;inset:0;z-index:999;display:none;pointer-events:none;background:transparent;cursor:pointer}
   #ink-veil.show{display:block;pointer-events:auto}
   #ink-veil svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #inkPainting{transition:opacity .9s ease}
   html.ink-lock,html.ink-lock body{overflow:hidden;height:100%}
 
-  .ink-dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--accent);opacity:0;transform:scale(.3);box-shadow:0 0 18px 2px color-mix(in srgb,var(--accent) 55%,transparent)}
-  .ink-dot::after{content:'';position:absolute;inset:-7px;border:1px solid var(--accent);border-radius:50%;opacity:0;transform:scale(.4)}
-  .ink-dot.pop{animation:ink-dot-pop .4s cubic-bezier(.22,1.6,.36,1) forwards}
-  .ink-dot.pop::after{animation:ink-ripple .65s cubic-bezier(.16,1,.3,1) forwards}
-  @keyframes ink-dot-pop{0%{opacity:0;transform:scale(.2)}55%{opacity:1;transform:scale(1.3)}100%{opacity:1;transform:scale(1)}}
-  @keyframes ink-ripple{0%{opacity:.55;transform:scale(.4)}100%{opacity:0;transform:scale(2.8)}}
-  .ink-dot.sink{animation:ink-dot-sink .5s ease forwards}
-  @keyframes ink-dot-sink{to{opacity:0;transform:scale(.6)}}
-  .ink-dot.d-main{left:34%;top:40%}
-  .ink-dot.sat{width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--ink);box-shadow:0 0 10px 1px color-mix(in srgb,var(--ink) 45%,transparent)}
-  .ink-dot.sat::after{border-color:var(--ink);inset:-5px}
-  .ink-dot.d-sat1{left:61.8%;top:52%}
-  .ink-dot.d-sat2{left:45%;top:66%;width:4px;height:4px;margin:-2px 0 0 -2px}
-
-  .ink-word-wrap{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);text-align:center;transition:opacity .5s ease,transform .5s ease}
-  .ink-word-wrap.fade-out{opacity:0;transform:translate(-50%,-50%) translateY(-10px)}
-  .ink-word{font-family:var(--serif);font-weight:700;font-size:clamp(1.3rem,3.4vw,2.6rem);letter-spacing:.05em;color:var(--ink);white-space:nowrap}
-  .ink-word .iw-ch{display:inline-block;opacity:0;filter:blur(10px);transform:scale(1.5)}
-  .ink-word.show .iw-ch{animation:ink-word-settle .55s cubic-bezier(.16,1,.3,1) forwards;animation-delay:var(--iw-delay,0s)}
-  @keyframes ink-word-settle{0%{opacity:0;filter:blur(10px);transform:scale(1.5);color:var(--accent)}60%{opacity:1;filter:blur(1px);color:var(--accent)}100%{opacity:1;filter:blur(0);transform:scale(1);color:var(--ink)}}
-  .ink-underline{display:block;height:2px;width:0;margin:14px auto 0;background:var(--accent);box-shadow:0 0 10px 1px color-mix(in srgb,var(--accent) 55%,transparent)}
-  .ink-underline.draw{animation:ink-underline-draw .5s cubic-bezier(.3,0,.2,1) forwards}
-  @keyframes ink-underline-draw{to{width:64%}}
-  @media(max-width:480px){.ink-word{white-space:normal;max-width:86vw}}
+  .ink-col{position:absolute;top:13vh;right:15vw;display:flex;flex-direction:column;align-items:center;gap:2.4vmin;transition:opacity .45s ease,transform .45s ease}
+  .ink-col.fade-out{opacity:0;transform:translateY(-12px)}
+  .ink-word{font-family:var(--serif);font-weight:700;font-size:clamp(1.5rem,4.2vmin,2.6rem);line-height:1;color:var(--ink);margin:0;display:flex;flex-direction:column;align-items:center;gap:.3em}
+  .ink-word .iw-ch{display:block;opacity:0;filter:blur(9px);transform:scale(1.45)}
+  .ink-word.show .iw-ch{animation:iw-bleed .62s cubic-bezier(.16,1,.3,1) forwards;animation-delay:var(--iw-delay,0s)}
+  @keyframes iw-bleed{0%{opacity:0;filter:blur(9px);transform:scale(1.45)}45%{opacity:.92;filter:blur(2.5px)}100%{opacity:1;filter:blur(0);transform:scale(1)}}
+  .ink-seal{width:clamp(26px,4.4vmin,40px);aspect-ratio:1;display:grid;place-items:center;background:var(--accent);color:#F8F5EE;font-family:var(--serif);font-weight:700;font-size:clamp(15px,2.6vmin,24px);line-height:1;border-radius:2px;opacity:0;transform:rotate(-2deg) scale(1.7);filter:url(#sealEdge)}
+  .ink-seal.stamp{animation:seal-stamp .5s cubic-bezier(.2,.9,.3,1) forwards}
+  @keyframes seal-stamp{0%{opacity:0;transform:rotate(-2deg) scale(1.7)}55%{opacity:1;transform:rotate(-2deg) scale(.94)}75%{transform:rotate(-2deg) scale(1.05)}100%{opacity:1;transform:rotate(-2deg) scale(1)}}
+  .ink-hint{position:absolute;left:50%;bottom:4.5vh;transform:translateX(-50%);font-size:12px;letter-spacing:.3em;color:var(--muted);opacity:0;transition:opacity .6s ease}
+  .ink-hint.on{opacity:.75}
+  @media(max-width:640px){.ink-col{right:10vw;top:10vh}.ink-word{font-size:clamp(1.3rem,5.4vmin,2rem)}}
 
   /* reveal */
   .rv{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
@@ -243,61 +234,80 @@
 </style>
 </head>
 <body>
-<div class="ink-veil" id="ink-veil" aria-hidden="true" title="点击跳过">
+<div id="ink-veil" aria-hidden="true" title="点击跳过">
   <svg viewBox="0 0 100 100" preserveAspectRatio="none">
     <defs>
-      <filter id="inkTurb" x="-60%" y="-60%" width="220%" height="220%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="4" seed="7" result="n"/>
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+      <filter id="inkEdge" x="-40%" y="-40%" width="180%" height="180%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.028" numOctaves="4" seed="7" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/>
       </filter>
-      <filter id="inkTurb2" x="-60%" y="-60%" width="220%" height="220%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.022 0.035" numOctaves="4" seed="19" result="n2"/>
-        <feDisplacementMap in="SourceGraphic" in2="n2" scale="13" xChannelSelector="R" yChannelSelector="G"/>
+      <filter id="inkEdgeFar" x="-40%" y="-40%" width="180%" height="180%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.02 0.04" numOctaves="3" seed="23" result="nf"/>
+        <feDisplacementMap in="SourceGraphic" in2="nf" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+        <feGaussianBlur stdDeviation="0.35"/>
       </filter>
-      <filter id="inkTurb3" x="-60%" y="-60%" width="220%" height="220%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.03 0.05" numOctaves="3" seed="31" result="n3"/>
-        <feDisplacementMap in="SourceGraphic" in2="n3" scale="10" xChannelSelector="R" yChannelSelector="G"/>
+      <filter id="sealEdge" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="sn"/>
+        <feDisplacementMap in="SourceGraphic" in2="sn" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
       </filter>
-      <filter id="inkStroke" x="-80%" y="-80%" width="260%" height="260%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.09 0.012" numOctaves="2" seed="4" result="ns"/>
-        <feDisplacementMap in="SourceGraphic" in2="ns" scale="7" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
+      <linearGradient id="washFade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--ink)" stop-opacity="0"/>
+        <stop offset=".55" stop-color="var(--ink)" stop-opacity=".55"/>
+        <stop offset="1" stop-color="var(--ink)" stop-opacity="1"/>
+      </linearGradient>
       <mask id="inkMask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
         <rect x="0" y="0" width="100" height="100" fill="#fff"/>
-        <circle id="inkHole" cx="50" cy="52" r="0" fill="#000" filter="url(#inkTurb)">
-          <animate id="holeAnim" attributeName="r" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".3 0 .2 1" values="0;180" dur=".9s"/>
-        </circle>
+        <g filter="url(#inkEdge)">
+          <rect id="inkHole" x="-6" y="-8" width="112" height="0" fill="#000"/>
+        </g>
       </mask>
     </defs>
-    <!-- 双层墨晕叠涌：深墨底晕 + 朱红浮晕，纯装饰，不开孔 -->
-    <circle id="inkBloom" cx="34" cy="40" r="0" fill="var(--ink)" opacity="0" filter="url(#inkTurb)">
-      <animate id="bloomRAnim" attributeName="r" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".16 1 .3 1" values="0;62" dur="1.7s"/>
-      <animate id="bloomOAnim" attributeName="opacity" begin="indefinite" fill="freeze" keyTimes="0;.3;1" values="0;.16;.11" dur="1.7s"/>
-      <animate attributeName="cx" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".16 1 .3 1" values="34;49" dur="1.7s"/>
-      <animate attributeName="cy" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".16 1 .3 1" values="40;53" dur="1.7s"/>
-    </circle>
-    <circle id="inkBloomRed" cx="61.8" cy="52" r="0" fill="var(--accent)" opacity="0" filter="url(#inkTurb3)">
-      <animate id="bloomRedRAnim" attributeName="r" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".16 1 .3 1" values="0;34" dur="1.3s"/>
-      <animate id="bloomRedOAnim" attributeName="opacity" begin="indefinite" fill="freeze" keyTimes="0;.35;1" values="0;.22;.14" dur="1.3s"/>
-    </circle>
-    <!-- 飞白笔触：一道干笔扫过，制造笔锋枯润对比 -->
-    <rect id="inkStrokeRect" x="8" y="60" width="0" height="4.2" rx="2" fill="var(--ink)" opacity="0" filter="url(#inkStroke)" transform="rotate(-7 8 62)">
-      <animate id="strokeWAnim" attributeName="width" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".25 .1 .25 1" values="0;84" dur=".85s"/>
-      <animate id="strokeOAnim" attributeName="opacity" begin="indefinite" fill="freeze" keyTimes="0;.1;.75;1" values="0;.16;.1;0" dur="1.3s"/>
-    </rect>
+
+    <!-- 主笔：一笔竖锋（封闭填充形，带笔肚粗细），自上而下坠墨，收笔处墨沉入纸（浓→淡）。
+         揭示矩形与卷收开孔都由 JS 逐帧写 height（SMIL 在 clipPath/mask 内不触发，已实测）。 -->
+    <clipPath id="strokeReveal">
+      <rect id="strokeClip" x="20" y="6" width="24" height="0"/>
+    </clipPath>
+    <!-- 纸在最底层：卷收时自下而上揭走（开孔矩形自顶向下长，上沿即墨边） -->
     <rect x="0" y="0" width="100" height="100" style="fill:var(--bg)" mask="url(#inkMask)"/>
-    <circle id="inkRim" cx="50" cy="52" r="0" fill="none" style="stroke:var(--ink)" stroke-width="1.6" opacity="0" filter="url(#inkTurb2)">
-      <animate id="rimRAnim" attributeName="r" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".3 0 .2 1" values="0;180" dur=".9s"/>
-      <animate id="rimOAnim" attributeName="opacity" begin="indefinite" fill="freeze" keyTimes="0;.3;.6;1" values="0;.5;.4;0" dur=".9s"/>
-    </circle>
+
+    <!-- 墨画在纸上面，与纸同属一幅立轴：卷收时随纸一起淡出 -->
+    <g id="inkPainting">
+    <g clip-path="url(#strokeReveal)">
+      <!-- 悬针竖：起笔斜顿（宽 3.4）→ 行笔提到最细（1.6）→ 收笔出锋渐尖。左右轮廓各自独立取点，笔锋才有提按。 -->
+      <path id="inkBleed" d="M29.3,8.4 C27.2,22 30.9,36 28.5,50 C27.3,58 29.6,66 28.9,74 C28.7,77.5 29.6,82 30.1,85.5 C30.4,82.5 31.2,77.5 31.3,74 C31.9,66 33.4,58 32.4,50 C30.8,36 34.1,22 32.7,8.4 Z" style="fill:var(--ink)" opacity="0" filter="url(#inkEdgeFar)">
+        <animate id="bleedIn" attributeName="opacity" begin="indefinite" fill="freeze" values="0;.12" dur=".5s"/>
+        <animate id="bleedSettle" attributeName="opacity" begin="indefinite" fill="freeze" values=".12;.05" dur="1.6s"/>
+      </path>
+      <path id="inkStroke" d="M29.6,8.6 C27.6,22 31.2,36 29,50 C27.9,58 30.1,66 29.4,74 C29.2,77.4 29.9,81.6 30.1,84.2 C30.2,81.6 30.8,77.4 30.7,74 C31.2,66 32.9,58 32,50 C30.5,36 33.6,22 32.4,8.6 Z" style="fill:var(--ink)" opacity="0" filter="url(#inkEdge)">
+        <animate id="strokeIn" attributeName="opacity" begin="indefinite" fill="freeze" values="0;.88" dur=".15s"/>
+        <animate id="strokeSettle" attributeName="opacity" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".3 0 .4 1" values=".88;.2" dur="1.6s"/>
+      </path>
+    </g>
+
+    <!-- 淡墨远山：两层，自下而上缓缓升起，米氏云山式的没骨轮廓。压在画面下缘 12% 内，留白为主。 -->
+    <g id="mtnFar" opacity="0" filter="url(#inkEdgeFar)">
+      <path d="M-4,92 C12,86 26,90 40,85 C54,80 68,87 82,83 C92,80 98,85 104,82 L104,104 L-4,104 Z" fill="url(#washFade)" opacity=".26"/>
+      <animateTransform id="mtnFarUp" attributeName="transform" type="translate" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .6 .2 1" values="0 14;0 0" dur="1.8s"/>
+      <animate id="mtnFarIn" attributeName="opacity" begin="indefinite" fill="freeze" values="0;1" dur="1.2s"/>
+    </g>
+    <g id="mtnNear" opacity="0" filter="url(#inkEdge)">
+      <path d="M-4,97 C16,93 34,96 52,92 C70,88 86,95 104,91 L104,104 L-4,104 Z" fill="url(#washFade)" opacity=".34"/>
+      <animateTransform id="mtnNearUp" attributeName="transform" type="translate" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .6 .2 1" values="0 10;0 0" dur="1.6s"/>
+      <animate id="mtnNearIn" attributeName="opacity" begin="indefinite" fill="freeze" values="0;1" dur="1.1s"/>
+    </g>
+    </g>
+
+    <!-- 卷收时的墨边：贴着开孔矩形的上沿 -->
+    <rect id="inkRim" x="-6" y="-8" width="112" height="0" fill="none" style="stroke:var(--ink)" stroke-width="1.1" opacity="0" filter="url(#inkEdge)">
+      <animate id="rimOAnim" attributeName="opacity" begin="indefinite" fill="freeze" keyTimes="0;.25;.7;1" values="0;.4;.3;0" dur="1s"/>
+    </rect>
   </svg>
-  <div class="ink-dot d-main" id="ink-dot"></div>
-  <div class="ink-dot sat d-sat1" id="ink-dot-sat1"></div>
-  <div class="ink-dot sat d-sat2" id="ink-dot-sat2"></div>
-  <div class="ink-word-wrap" id="ink-word-wrap">
-    <p class="ink-word" id="ink-word" lang="zh">让审美成为AI的直觉和自觉。</p>
-    <span class="ink-underline" id="ink-underline"></span>
+  <div class="ink-col" id="ink-col">
+    <p class="ink-word" id="ink-word" lang="zh">让审美成为AI的直觉和自觉</p>
+    <span class="ink-seal" id="ink-seal">美</span>
   </div>
+  <div class="ink-hint" id="ink-hint">轻触进入</div>
 </div>
 <div class="scroll-progress" id="progress"></div>
 
@@ -534,8 +544,8 @@ python scripts/aos.py propose <span class="p">"面向…完成…呈现…通过
     requestAnimationFrame(()=>requestAnimationFrame(()=>h1.classList.add('judging')));
   }
 
-  // 水墨晕染：留白起势 → 墨点连落 → 双层墨晕叠涌 + 飞白笔触 → 判词显影、朱线点题 → 墨痕乍收
-  // 仅首次访问播放（sessionStorage 记忆），可点击跳过，尊重 prefers-reduced-motion
+  // 立轴开场：空白宣纸 → 一笔竖锋坠墨 → 淡墨远山升起 → 题款逐字洇出 → 朱印落定 → 留白呼吸 → 卷收见页
+  // 仅首次访问播放（sessionStorage 记忆），可点击/按键跳过，尊重 prefers-reduced-motion
   (function(){
     const veil=document.getElementById('ink-veil');
     if(!veil){ runHeroScan(); return; }
@@ -544,32 +554,48 @@ python scripts/aos.py propose <span class="p">"面向…完成…呈现…通过
     try{ seen=sessionStorage.getItem('aos-intro-seen')==='1'; }catch(e){}
     if(prefersReduced||seen){ runHeroScan(); return; }
 
-    const dot=document.getElementById('ink-dot');
-    const dotSat1=document.getElementById('ink-dot-sat1');
-    const dotSat2=document.getElementById('ink-dot-sat2');
-    const wordWrap=document.getElementById('ink-word-wrap');
+    const col=document.getElementById('ink-col');
     const word=document.getElementById('ink-word');
-    const underline=document.getElementById('ink-underline');
+    const seal=document.getElementById('ink-seal');
+    const hint=document.getElementById('ink-hint');
     const wText=word.textContent;
     word.textContent='';
-    Array.from(wText).forEach((ch,i)=>{
+    // 逐字洇出，但拉丁字母组（如 AI）作为一个字位整体出现，不在竖排里被拆成单字母
+    const glyphs=wText.match(/[A-Za-z]+|[\s\S]/g)||[];
+    glyphs.forEach((ch,i)=>{
       const s=document.createElement('span');
       s.className='iw-ch';
       s.textContent=ch;
-      s.style.setProperty('--iw-delay',(i*72)+'ms');
+      s.style.setProperty('--iw-delay',(i*95)+'ms');
       word.appendChild(s);
     });
-    const charCount=Array.from(wText).length;
-    const wordSettleMs=(charCount-1)*72+550;
+    const charCount=glyphs.length;
+    const wordDoneMs=(charCount-1)*95+620;
 
     document.documentElement.classList.add('ink-lock');
     veil.classList.add('show');
 
     const timers=[];
     let torn=false;
+    function begin(id){ try{ document.getElementById(id).beginElement(); }catch(e){} }
+    // 确定性逐帧驱动：把一个 SVG 矩形的高度从 0 推到 target（缓动自行实现，不依赖 SMIL）。
+    // 回调 done 只在未被跳过时触发。
+    const raf=new Map();
+    function sweep(el,target,dur,ease,done){
+      const t0=performance.now();
+      function step(now){
+        if(torn) return;
+        const p=Math.min(1,(now-t0)/dur);
+        el.setAttribute('height',String(target*ease(p)));
+        if(p<1){ raf.set(el,requestAnimationFrame(step)); }
+        else if(done){ done(); }
+      }
+      raf.set(el,requestAnimationFrame(step));
+    }
     function teardown(){
       if(torn) return; torn=true;
       timers.forEach(clearTimeout);
+      raf.forEach(id=>cancelAnimationFrame(id)); raf.clear();
       document.documentElement.classList.remove('ink-lock');
       veil.style.transition='opacity .4s ease';
       veil.style.opacity='0';
@@ -577,52 +603,47 @@ python scripts/aos.py propose <span class="p">"面向…完成…呈现…通过
       try{ sessionStorage.setItem('aos-intro-seen','1'); }catch(e){}
       runHeroScan();
     }
+    // 卷收：纸面自下而上被揭走（开孔矩形自顶向下长，上沿即为墨边）
+    const easeRoll=p=>1-Math.pow(1-p,3);
+    function rollUp(){
+      if(torn) return;
+      col.classList.add('fade-out');
+      hint.classList.remove('on');
+      const painting=document.getElementById('inkPainting');
+      if(painting) painting.style.opacity='0';
+      begin('rimOAnim');
+      const hole=document.getElementById('inkHole');
+      const rim=document.getElementById('inkRim');
+      sweep(hole,120,1000,easeRoll,teardown);
+      sweep(rim,120,1000,easeRoll);
+    }
 
-    veil.addEventListener('click',teardown,{once:true});
-    timers.push(setTimeout(teardown,5200));
+    veil.addEventListener('click',rollUp,{once:true});
+    window.addEventListener('keydown',function onKey(e){
+      if(e.key==='Escape'||e.key==='Enter'||e.key===' '){ window.removeEventListener('keydown',onKey); rollUp(); }
+    });
+    timers.push(setTimeout(rollUp,8000)); // 兜底：任何异常都不把用户锁在门外
 
-    // 1. 留白起势：0–550ms，纯色全屏，什么都不出现
-    // 2. 墨点连落：550ms 起，主点先落，两枚卫星点错开跟落，三足不对称构图
-    timers.push(setTimeout(()=>{ dot.classList.add('pop'); },550));
-    timers.push(setTimeout(()=>{ dotSat1.classList.add('pop'); },640));
-    timers.push(setTimeout(()=>{ dotSat2.classList.add('pop'); },730));
-    // 3. 双层墨晕叠涌：750ms 起，深墨底晕先涌，朱红浮晕跟进叠加（纯装饰，不开孔）
+    // 一、留白起势：0–600ms，整幅空纸，计白当黑
+    // 二、一笔坠墨：600ms 起，竖锋自上而下走笔，湿边随后洇开；1.5s 起墨色沉入纸面（浓→淡）
     timers.push(setTimeout(()=>{
-      try{
-        document.getElementById('bloomRAnim').beginElement();
-        document.getElementById('bloomOAnim').beginElement();
-      }catch(e){}
-    },750));
-    timers.push(setTimeout(()=>{
-      try{
-        document.getElementById('bloomRedRAnim').beginElement();
-        document.getElementById('bloomRedOAnim').beginElement();
-      }catch(e){}
-    },900));
-    // 飞白笔触：950ms 起，一道干笔扫过墨晕，枯润对比
-    timers.push(setTimeout(()=>{
-      try{
-        document.getElementById('strokeWAnim').beginElement();
-        document.getElementById('strokeOAnim').beginElement();
-      }catch(e){}
-    },950));
-    // 4. 判词显影：1150ms 起，逐字从模糊显出；显完后朱线点题
-    timers.push(setTimeout(()=>{ word.classList.add('show'); },1150));
-    timers.push(setTimeout(()=>{ underline.classList.add('draw'); },1150+wordSettleMs));
-    // 5. 墨痕乍收：3250ms 起，判词、墨点与墨晕一起快速淡出，同时蒙版真正开孔，露出首屏——徐起疾收
-    timers.push(setTimeout(()=>{
-      wordWrap.classList.add('fade-out');
-      dot.classList.add('sink');
-      dotSat1.classList.add('sink');
-      dotSat2.classList.add('sink');
-      try{
-        document.getElementById('rimRAnim').beginElement();
-        document.getElementById('rimOAnim').beginElement();
-        const holeAnim=document.getElementById('holeAnim');
-        holeAnim.beginElement();
-        holeAnim.addEventListener('endEvent',()=>{ teardown(); });
-      }catch(e){ teardown(); }
-    },3250));
+      begin('strokeIn');
+      // 落笔先快后慢：笔锋入纸有力，收笔放缓
+      sweep(document.getElementById('strokeClip'),82,850,p=>1-Math.pow(1-p,2.2));
+    },600));
+    timers.push(setTimeout(()=>{ begin('bleedIn'); },720));
+    timers.push(setTimeout(()=>{ begin('strokeSettle'); begin('bleedSettle'); },1500));
+    // 三、远山升起：1200ms 起，两层淡墨自下而上，先远后近
+    timers.push(setTimeout(()=>{ begin('mtnFarIn'); begin('mtnFarUp'); },1200));
+    timers.push(setTimeout(()=>{ begin('mtnNearIn'); begin('mtnNearUp'); },1500));
+    // 四、题款洇出：1700ms 起，右起竖排逐字从洇到定
+    timers.push(setTimeout(()=>{ word.classList.add('show'); },1700));
+    // 五、朱印落定：题款收笔后一拍，印压款尾
+    timers.push(setTimeout(()=>{ seal.classList.add('stamp'); },1700+wordDoneMs+180));
+    // 六、留白呼吸：印定之后静置约 1.4s，让人读完这一列字；提示此时才浮现
+    timers.push(setTimeout(()=>{ hint.classList.add('on'); },1700+wordDoneMs+900));
+    // 七、卷收见页：约 5.6s，纸面自下而上揭走
+    timers.push(setTimeout(rollUp,5600));
   })();
 </script>
 </body>

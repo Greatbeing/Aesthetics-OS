@@ -169,15 +169,103 @@
   .rv-img{opacity:0;transform:translateY(20px) scale(.96);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
   .rv-img.in{opacity:1;transform:none}
   @media(prefers-reduced-motion:reduce){
+    #ink-veil{display:none!important}
     .rv,.rv-img{opacity:1;transform:none;transition:none}
     html{scroll-behavior:auto}
     .refusal span,.line-item,.cell{opacity:1;transform:none;transition:none}
     .loop-flow.in span.hot{animation:none}
     .scroll-progress{display:none}
   }
+
+  /* ink intro veil：立轴开场。英文版题款横排，仍压在右上，与中文版同一幅构图。 */
+  #ink-veil{position:fixed;inset:0;z-index:999;display:none;pointer-events:none;background:transparent;cursor:pointer}
+  #ink-veil.show{display:block;pointer-events:auto}
+  #ink-veil svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #inkPainting{transition:opacity .9s ease}
+  html.ink-lock,html.ink-lock body{overflow:hidden;height:100%}
+
+  .ink-col{position:absolute;top:22vh;right:11vw;display:flex;flex-direction:column;align-items:flex-end;gap:2.2vmin;transition:opacity .45s ease,transform .45s ease}
+  .ink-col.fade-out{opacity:0;transform:translateY(-12px)}
+  .ink-word{font-family:var(--serif);font-weight:700;font-size:clamp(1.5rem,3.4vw,2.7rem);line-height:1.18;color:var(--ink);margin:0;text-align:right;max-width:13em}
+  .ink-word .iw-ch{display:inline-block;white-space:pre;opacity:0;filter:blur(9px);transform:scale(1.45)}
+  .ink-word.show .iw-ch{animation:iw-bleed .62s cubic-bezier(.16,1,.3,1) forwards;animation-delay:var(--iw-delay,0s)}
+  @keyframes iw-bleed{0%{opacity:0;filter:blur(9px);transform:scale(1.45)}45%{opacity:.92;filter:blur(2.5px)}100%{opacity:1;filter:blur(0);transform:scale(1)}}
+  .ink-seal{width:clamp(26px,4.4vmin,40px);aspect-ratio:1;display:grid;place-items:center;background:var(--accent);color:#F8F5EE;font-family:var(--serif);font-weight:700;font-size:clamp(15px,2.6vmin,24px);line-height:1;border-radius:2px;opacity:0;transform:rotate(-2deg) scale(1.7);filter:url(#sealEdge)}
+  .ink-seal.stamp{animation:seal-stamp .5s cubic-bezier(.2,.9,.3,1) forwards}
+  @keyframes seal-stamp{0%{opacity:0;transform:rotate(-2deg) scale(1.7)}55%{opacity:1;transform:rotate(-2deg) scale(.94)}75%{transform:rotate(-2deg) scale(1.05)}100%{opacity:1;transform:rotate(-2deg) scale(1)}}
+  .ink-hint{position:absolute;left:50%;bottom:4.5vh;transform:translateX(-50%);font-size:12px;letter-spacing:.3em;color:var(--muted);opacity:0;transition:opacity .6s ease}
+  .ink-hint.on{opacity:.75}
+  @media(max-width:640px){.ink-col{right:8vw;top:16vh}.ink-word{font-size:clamp(1.3rem,5.2vw,2rem)}}
 </style>
 </head>
 <body>
+<div id="ink-veil" aria-hidden="true" title="Click to enter">
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+    <defs>
+      <filter id="inkEdge" x="-40%" y="-40%" width="180%" height="180%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.028" numOctaves="4" seed="7" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="inkEdgeFar" x="-40%" y="-40%" width="180%" height="180%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.02 0.04" numOctaves="3" seed="23" result="nf"/>
+        <feDisplacementMap in="SourceGraphic" in2="nf" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+        <feGaussianBlur stdDeviation="0.35"/>
+      </filter>
+      <filter id="sealEdge" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="sn"/>
+        <feDisplacementMap in="SourceGraphic" in2="sn" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <linearGradient id="washFade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--ink)" stop-opacity="0"/>
+        <stop offset=".55" stop-color="var(--ink)" stop-opacity=".55"/>
+        <stop offset="1" stop-color="var(--ink)" stop-opacity="1"/>
+      </linearGradient>
+      <mask id="inkMask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+        <rect x="0" y="0" width="100" height="100" fill="#fff"/>
+        <g filter="url(#inkEdge)">
+          <rect id="inkHole" x="-6" y="-8" width="112" height="0" fill="#000"/>
+        </g>
+      </mask>
+      <clipPath id="strokeReveal">
+        <rect id="strokeClip" x="20" y="6" width="24" height="0"/>
+      </clipPath>
+    </defs>
+
+    <rect x="0" y="0" width="100" height="100" style="fill:var(--bg)" mask="url(#inkMask)"/>
+
+    <g id="inkPainting">
+    <g clip-path="url(#strokeReveal)">
+      <path id="inkBleed" d="M29.3,8.4 C27.2,22 30.9,36 28.5,50 C27.3,58 29.6,66 28.9,74 C28.7,77.5 29.6,82 30.1,85.5 C30.4,82.5 31.2,77.5 31.3,74 C31.9,66 33.4,58 32.4,50 C30.8,36 34.1,22 32.7,8.4 Z" style="fill:var(--ink)" opacity="0" filter="url(#inkEdgeFar)">
+        <animate id="bleedIn" attributeName="opacity" begin="indefinite" fill="freeze" values="0;.12" dur=".5s"/>
+        <animate id="bleedSettle" attributeName="opacity" begin="indefinite" fill="freeze" values=".12;.05" dur="1.6s"/>
+      </path>
+      <path id="inkStroke" d="M29.6,8.6 C27.6,22 31.2,36 29,50 C27.9,58 30.1,66 29.4,74 C29.2,77.4 29.9,81.6 30.1,84.2 C30.2,81.6 30.8,77.4 30.7,74 C31.2,66 32.9,58 32,50 C30.5,36 33.6,22 32.4,8.6 Z" style="fill:var(--ink)" opacity="0" filter="url(#inkEdge)">
+        <animate id="strokeIn" attributeName="opacity" begin="indefinite" fill="freeze" values="0;.88" dur=".15s"/>
+        <animate id="strokeSettle" attributeName="opacity" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".3 0 .4 1" values=".88;.2" dur="1.6s"/>
+      </path>
+    </g>
+    <g id="mtnFar" opacity="0" filter="url(#inkEdgeFar)">
+      <path d="M-4,92 C12,86 26,90 40,85 C54,80 68,87 82,83 C92,80 98,85 104,82 L104,104 L-4,104 Z" fill="url(#washFade)" opacity=".26"/>
+      <animateTransform id="mtnFarUp" attributeName="transform" type="translate" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .6 .2 1" values="0 14;0 0" dur="1.8s"/>
+      <animate id="mtnFarIn" attributeName="opacity" begin="indefinite" fill="freeze" values="0;1" dur="1.2s"/>
+    </g>
+    <g id="mtnNear" opacity="0" filter="url(#inkEdge)">
+      <path d="M-4,97 C16,93 34,96 52,92 C70,88 86,95 104,91 L104,104 L-4,104 Z" fill="url(#washFade)" opacity=".34"/>
+      <animateTransform id="mtnNearUp" attributeName="transform" type="translate" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .6 .2 1" values="0 10;0 0" dur="1.6s"/>
+      <animate id="mtnNearIn" attributeName="opacity" begin="indefinite" fill="freeze" values="0;1" dur="1.1s"/>
+    </g>
+    </g>
+
+    <rect id="inkRim" x="-6" y="-8" width="112" height="0" fill="none" style="stroke:var(--ink)" stroke-width="1.1" opacity="0" filter="url(#inkEdge)">
+      <animate id="rimOAnim" attributeName="opacity" begin="indefinite" fill="freeze" keyTimes="0;.25;.7;1" values="0;.4;.3;0" dur="1s"/>
+    </rect>
+  </svg>
+  <div class="ink-col" id="ink-col">
+    <p class="ink-word" id="ink-word" lang="en">Make aesthetics an AI&rsquo;s instinct and self-awareness</p>
+    <span class="ink-seal" id="ink-seal">美</span>
+  </div>
+  <div class="ink-hint" id="ink-hint">click to enter</div>
+</div>
 <div class="scroll-progress" id="progress"></div>
 
 <nav>
@@ -367,6 +455,93 @@ python scripts/aos.py propose <span class="p">"for [audience] doing [task] conve
   }
   window.addEventListener('scroll',onScroll,{passive:true});
   onScroll();
+
+  // 立轴开场：空白宣纸 → 一笔竖锋坠墨 → 淡墨远山升起 → 题款逐词洇出 → 朱印落定 → 留白呼吸 → 卷收见页
+  // 仅首次访问播放（sessionStorage 记忆），可点击/按键跳过，尊重 prefers-reduced-motion
+  (function(){
+    const veil=document.getElementById('ink-veil');
+    if(!veil) return;
+    const prefersReduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let seen=false;
+    try{ seen=sessionStorage.getItem('aos-intro-seen')==='1'; }catch(e){}
+    if(prefersReduced||seen){ veil.remove(); return; }
+
+    const col=document.getElementById('ink-col');
+    const word=document.getElementById('ink-word');
+    const seal=document.getElementById('ink-seal');
+    const hint=document.getElementById('ink-hint');
+    // 横排英文按单词洇出，逐字母太碎；空格保留在词尾
+    const wText=word.textContent;
+    word.textContent='';
+    const glyphs=wText.split(/(?<=\s)/);
+    glyphs.forEach((ch,i)=>{
+      const s=document.createElement('span');
+      s.className='iw-ch';
+      s.textContent=ch;
+      s.style.setProperty('--iw-delay',(i*140)+'ms');
+      word.appendChild(s);
+    });
+    const wordDoneMs=(glyphs.length-1)*140+620;
+
+    document.documentElement.classList.add('ink-lock');
+    veil.classList.add('show');
+
+    const timers=[];
+    let torn=false;
+    function begin(id){ try{ document.getElementById(id).beginElement(); }catch(e){} }
+    const raf=new Map();
+    function sweep(el,target,dur,ease,done){
+      const t0=performance.now();
+      function step(now){
+        if(torn) return;
+        const p=Math.min(1,(now-t0)/dur);
+        el.setAttribute('height',String(target*ease(p)));
+        if(p<1){ raf.set(el,requestAnimationFrame(step)); }
+        else if(done){ done(); }
+      }
+      raf.set(el,requestAnimationFrame(step));
+    }
+    function teardown(){
+      if(torn) return; torn=true;
+      timers.forEach(clearTimeout);
+      raf.forEach(id=>cancelAnimationFrame(id)); raf.clear();
+      document.documentElement.classList.remove('ink-lock');
+      veil.style.transition='opacity .4s ease';
+      veil.style.opacity='0';
+      setTimeout(()=>{ veil.remove(); },420);
+      try{ sessionStorage.setItem('aos-intro-seen','1'); }catch(e){}
+    }
+    const easeRoll=p=>1-Math.pow(1-p,3);
+    function rollUp(){
+      if(torn) return;
+      col.classList.add('fade-out');
+      hint.classList.remove('on');
+      const painting=document.getElementById('inkPainting');
+      if(painting) painting.style.opacity='0';
+      begin('rimOAnim');
+      sweep(document.getElementById('inkHole'),120,1000,easeRoll,teardown);
+      sweep(document.getElementById('inkRim'),120,1000,easeRoll);
+    }
+
+    veil.addEventListener('click',rollUp,{once:true});
+    window.addEventListener('keydown',function onKey(e){
+      if(e.key==='Escape'||e.key==='Enter'||e.key===' '){ window.removeEventListener('keydown',onKey); rollUp(); }
+    });
+    timers.push(setTimeout(rollUp,8000));
+
+    timers.push(setTimeout(()=>{
+      begin('strokeIn');
+      sweep(document.getElementById('strokeClip'),82,850,p=>1-Math.pow(1-p,2.2));
+    },600));
+    timers.push(setTimeout(()=>{ begin('bleedIn'); },720));
+    timers.push(setTimeout(()=>{ begin('strokeSettle'); begin('bleedSettle'); },1500));
+    timers.push(setTimeout(()=>{ begin('mtnFarIn'); begin('mtnFarUp'); },1200));
+    timers.push(setTimeout(()=>{ begin('mtnNearIn'); begin('mtnNearUp'); },1500));
+    timers.push(setTimeout(()=>{ word.classList.add('show'); },1700));
+    timers.push(setTimeout(()=>{ seal.classList.add('stamp'); },1700+wordDoneMs+180));
+    timers.push(setTimeout(()=>{ hint.classList.add('on'); },1700+wordDoneMs+900));
+    timers.push(setTimeout(rollUp,5600));
+  })();
 </script>
 </body>
 </html>
