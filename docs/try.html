@@ -97,6 +97,26 @@
   .btn-ghost{border:1px solid var(--line);color:var(--ink)}
   .btn-ghost:hover{border-color:var(--ink)}
 
+  /* interpretation */
+  .interpretation{margin-top:48px;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:24px}
+  .interpretation h3{font-family:var(--serif);font-size:1.3rem;margin-bottom:20px}
+  .interpretation-item{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .interpretation-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+  .interpretation-item .verdict{display:inline-block;padding:4px 12px;border-radius:2px;font-size:13px;font-weight:600;margin-bottom:8px}
+  .interpretation-item .verdict.good{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+  .interpretation-item .verdict.watch{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted)}
+  .interpretation-item .explain{font-size:14px;line-height:1.7;color:var(--ink)}
+  .interpretation-item .metric-ref{font-family:var(--mono);font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--ink) 4%,transparent);padding:2px 6px;border-radius:2px;margin-left:4px}
+
+  /* learning */
+  .learning{margin-top:48px}
+  .learning h3{font-family:var(--serif);font-size:1.3rem;margin-bottom:24px}
+  .learning-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+  .learning-card{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:20px}
+  .learning-card h4{font-family:var(--serif);font-size:1.1rem;margin-bottom:12px;color:var(--accent)}
+  .learning-card p{font-size:14px;line-height:1.7;margin-bottom:12px}
+  .learning-card .example{font-size:13px;color:var(--muted);font-style:italic;padding-left:12px;border-left:2px solid var(--line)}
+
   /* footer */
   footer{margin-top:80px;padding:40px 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
   .foot-in{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
@@ -151,6 +171,32 @@
             <code>edge_density</code> 只统计梯度 > 0.08 的「强边缘」像素占比。<strong>低不等于没有笔触</strong>——细密低对比的纹理（水墨皴擦、细排线）单像素梯度不到阈值，会被算成「无边缘」。判断「细节多不多」请看 <code>edge_mean</code>。<br><br>
             <code>flat_area</code> 高不等于「留白」：一张空洞米色图和精妙极简构图 <code>flat_area</code> 都≈0.99。「留白」是你看见的构图事实，不是这个数字。
           </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="interpretation" id="interpretation">
+      <h3>这张图怎么样？</h3>
+      <div id="interpretationList"></div>
+    </div>
+
+    <div class="learning" id="learning">
+      <h3>学会看画：三个关键问题</h3>
+      <div class="learning-grid">
+        <div class="learning-card">
+          <h4>1. 重量在哪？</h4>
+          <p>看 <code>centroid_x</code> 和 <code>centroid_y</code>。重心偏离中心说明画面有张力——重量被推到某处，视线会先落在那里。重心太居中，画面容易平；太偏，容易失衡。</p>
+          <p class="example">维米尔的重心 x=0.57 偏右，珍珠就压在这个重量上。</p>
+        </div>
+        <div class="learning-card">
+          <h4>2. 呼吸够吗？</h4>
+          <p>看 <code>flat_area</code> 和 <code>contrast_range</code>。留白够不够、明暗跨度大不大，决定画面是「闷」还是「透气」。</p>
+          <p class="example">范宽的瀑布是少数几处接近纯白的细线，成了整座山的呼吸口。</p>
+        </div>
+        <div class="learning-card">
+          <h4>3. 细节密还是疏？</h4>
+          <p>看 <code>edge_density</code> 和 <code>edge_mean</code>。前者是「强边缘」占比，后者是平均梯度。两者都要看——只看前者会误判细密纹理。</p>
+          <p class="example">范宽的皴法笔触细密但低对比，<code>edge_density</code> 只有 0.0047，但 <code>edge_mean</code> 和维米尔差不多。</p>
         </div>
       </div>
     </div>
@@ -374,6 +420,115 @@ function analyzeImage(img) {
   metricsList.innerHTML = metrics.map(m => 
     `<div class="metric-row"><span class="label">${m.label}</span><span class="value">${m.value}</span></div>`
   ).join('');
+
+  // Generate interpretation
+  const interpretationList = document.getElementById('interpretationList');
+  const interpretations = interpretMetrics({
+    aspect, flatArea, edgeDensity, edgeMean, meanLum, contrastRange,
+    entropy, darkShare, lightShare, cx, cy, quadNorm
+  });
+  
+  interpretationList.innerHTML = interpretations.map(item => `
+    <div class="interpretation-item">
+      <span class="verdict ${item.type}">${item.type === 'good' ? '✓ 好在哪' : '⚠ 要注意'}</span>
+      <div class="explain">${item.explain}<span class="metric-ref">${item.metricRef}</span></div>
+    </div>
+  `).join('');
+}
+
+function interpretMetrics(m) {
+  const results = [];
+  
+  // 1. Weight analysis (centroid)
+  const cxOffset = Math.abs(m.cx - 0.5);
+  const cyOffset = Math.abs(m.cy - 0.5);
+  if (cxOffset > 0.08 || cyOffset > 0.08) {
+    results.push({
+      type: 'good',
+      explain: `重心偏离中心（x=${m.cx.toFixed(3)}, y=${m.cy.toFixed(3)}），说明画面有张力——重量被推到某处，视线会先落在那里。这比居中构图更有动感。`,
+      metricRef: `centroid_x=${m.cx.toFixed(4)}, centroid_y=${m.cy.toFixed(4)}`
+    });
+  } else {
+    results.push({
+      type: 'watch',
+      explain: `重心接近中心（x=${m.cx.toFixed(3)}, y=${m.cy.toFixed(3)}），画面容易显得平衡但缺乏张力。如果这是有意的极简构图，很好；如果是无意的，考虑把主体推离中心。`,
+      metricRef: `centroid_x=${m.cx.toFixed(4)}, centroid_y=${m.cy.toFixed(4)}`
+    });
+  }
+  
+  // 2. Breathing room (flat_area + contrast)
+  if (m.flatArea > 0.7 && m.contrastRange < 0.4) {
+    results.push({
+      type: 'good',
+      explain: `留白充足（flat_area=${m.flatArea.toFixed(3)}）且明暗跨度适中（contrast_range=${m.contrastRange.toFixed(3)}），画面透气。但注意：flat_area 高不等于「留白」，还要看构图是否有意。`,
+      metricRef: `flat_area=${m.flatArea.toFixed(4)}, contrast_range=${m.contrastRange.toFixed(4)}`
+    });
+  } else if (m.flatArea < 0.3) {
+    results.push({
+      type: 'watch',
+      explain: `画面较满（flat_area=${m.flatArea.toFixed(3)}），可能缺乏呼吸空间。检查是否有不必要的元素挤占画面。`,
+      metricRef: `flat_area=${m.flatArea.toFixed(4)}`
+    });
+  }
+  
+  // 3. Detail density (edge_density + edge_mean)
+  if (m.edgeDensity < 0.01 && m.edgeMean > 0.015) {
+    results.push({
+      type: 'good',
+      explain: `细密纹理（edge_density=${m.edgeDensity.toFixed(4)} 低，但 edge_mean=${m.edgeMean.toFixed(4)} 不低）——这是水墨皴擦、细排线的典型特征。单像素梯度不到阈值，但整体细节密度高。`,
+      metricRef: `edge_density=${m.edgeDensity.toFixed(4)}, edge_mean=${m.edgeMean.toFixed(4)}`
+    });
+  } else if (m.edgeDensity > 0.05) {
+    results.push({
+      type: 'watch',
+      explain: `强边缘较多（edge_density=${m.edgeDensity.toFixed(4)}），画面可能显得繁忙。检查是否有过多锐利边缘 competing for attention。`,
+      metricRef: `edge_density=${m.edgeDensity.toFixed(4)}`
+    });
+  }
+  
+  // 4. Contrast and mood
+  if (m.contrastRange > 0.6) {
+    results.push({
+      type: 'good',
+      explain: `明暗跨度大（contrast_range=${m.contrastRange.toFixed(3)}），画面有戏剧性张力。适合表现冲突、专注或神秘感。`,
+      metricRef: `contrast_range=${m.contrastRange.toFixed(4)}`
+    });
+  } else if (m.contrastRange < 0.2) {
+    results.push({
+      type: 'watch',
+      explain: `明暗跨度小（contrast_range=${m.contrastRange.toFixed(3)}），画面可能显得平淡。考虑增加一处高光或深暗部来制造对比。`,
+      metricRef: `contrast_range=${m.contrastRange.toFixed(4)}`
+    });
+  }
+  
+  // 5. Dark/Light balance
+  if (m.darkShare > 0.5 && m.lightShare < 0.1) {
+    results.push({
+      type: 'good',
+      explain: `暗部主导（dark_share=${m.darkShare.toFixed(3)}），背景被撤空，主体从黑暗中浮现。这是维米尔式的手法——背景不提供信息，只提供深度。`,
+      metricRef: `dark_share=${m.darkShare.toFixed(4)}, light_share=${m.lightShare.toFixed(4)}`
+    });
+  } else if (m.lightShare > 0.6) {
+    results.push({
+      type: 'watch',
+      explain: `亮部主导（light_share=${m.lightShare.toFixed(3)}），画面可能显得轻飘。检查是否有足够的暗部来稳定重心。`,
+      metricRef: `light_share=${m.lightShare.toFixed(4)}`
+    });
+  }
+  
+  // 6. Quadrant balance
+  const quadMax = Math.max(...m.quadNorm);
+  const quadMin = Math.min(...m.quadNorm);
+  if (quadMax / quadMin > 2) {
+    const dominantQuad = ['左上', '右上', '左下', '右下'][m.quadNorm.indexOf(quadMax)];
+    results.push({
+      type: 'watch',
+      explain: `重量集中在${dominantQuad}象限（占 ${m.quadNorm[m.quadNorm.indexOf(quadMax)].toFixed(3)}），其他象限较轻。如果是有意为之，很好；如果是无意的，考虑重新平衡。`,
+      metricRef: `quadrant distribution`
+    });
+  }
+  
+  return results;
 }
 </script>
 

@@ -97,6 +97,26 @@
   .btn-ghost{border:1px solid var(--line);color:var(--ink)}
   .btn-ghost:hover{border-color:var(--ink)}
 
+  /* interpretation */
+  .interpretation{margin-top:48px;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:24px}
+  .interpretation h3{font-family:var(--serif);font-size:1.3rem;margin-bottom:20px}
+  .interpretation-item{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .interpretation-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+  .interpretation-item .verdict{display:inline-block;padding:4px 12px;border-radius:2px;font-size:13px;font-weight:600;margin-bottom:8px}
+  .interpretation-item .verdict.good{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+  .interpretation-item .verdict.watch{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted)}
+  .interpretation-item .explain{font-size:14px;line-height:1.7;color:var(--ink)}
+  .interpretation-item .metric-ref{font-family:var(--mono);font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--ink) 4%,transparent);padding:2px 6px;border-radius:2px;margin-left:4px}
+
+  /* learning */
+  .learning{margin-top:48px}
+  .learning h3{font-family:var(--serif);font-size:1.3rem;margin-bottom:24px}
+  .learning-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+  .learning-card{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:20px}
+  .learning-card h4{font-family:var(--serif);font-size:1.1rem;margin-bottom:12px;color:var(--accent)}
+  .learning-card p{font-size:14px;line-height:1.7;margin-bottom:12px}
+  .learning-card .example{font-size:13px;color:var(--muted);font-style:italic;padding-left:12px;border-left:2px solid var(--line)}
+
   /* footer */
   footer{margin-top:80px;padding:40px 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
   .foot-in{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
@@ -152,6 +172,32 @@
             <code>edge_density</code> only counts pixels with gradient > 0.08 ("strong edges"). <strong>Low does not mean "no brushstrokes"</strong> — fine, low-contrast textures (ink wash, hatching) have single-pixel gradients below the threshold and get counted as "no edges". For "how much detail", look at <code>edge_mean</code>.<br><br>
             High <code>flat_area</code> does not mean "white space": a blank beige image and a refined minimalist composition both have <code>flat_area</code> ≈ 0.99. "White space" is a compositional fact you see, not this number.
           </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="interpretation" id="interpretation">
+      <h3>How does this image look?</h3>
+      <div id="interpretationList"></div>
+    </div>
+
+    <div class="learning" id="learning">
+      <h3>Learning to see: three key questions</h3>
+      <div class="learning-grid">
+        <div class="learning-card">
+          <h4>1. Where is the weight?</h4>
+          <p>Look at <code>centroid_x</code> and <code>centroid_y</code>. A centroid off-center means the image has tension — weight is pushed somewhere, and the eye lands there first. Too centered, the image feels flat; too off, it feels unbalanced.</p>
+          <p class="example">Vermeer's centroid x=0.57 is off-right; the pearl presses on that weight.</p>
+        </div>
+        <div class="learning-card">
+          <h4>2. Is there enough breathing room?</h4>
+          <p>Look at <code>flat_area</code> and <code>contrast_range</code>. Whether there's enough white space and how large the luminance range is determines whether the image feels "stuffy" or "ventilated".</p>
+          <p class="example">Fan Kuan's waterfall is one of the few near-white thin lines — it becomes the mountain's breathing口.</p>
+        </div>
+        <div class="learning-card">
+          <h4>3. Is detail dense or sparse?</h4>
+          <p>Look at <code>edge_density</code> and <code>edge_mean</code>. The former is the proportion of "strong edges", the latter is average gradient. You need both — looking only at the former will misjudge fine textures.</p>
+          <p class="example">Fan Kuan's brushstrokes are fine but low-contrast; <code>edge_density</code> is only 0.0047, but <code>edge_mean</code> is similar to Vermeer's.</p>
         </div>
       </div>
     </div>
@@ -375,6 +421,115 @@ function analyzeImage(img) {
   metricsList.innerHTML = metrics.map(m => 
     `<div class="metric-row"><span class="label">${m.label}</span><span class="value">${m.value}</span></div>`
   ).join('');
+
+  // Generate interpretation
+  const interpretationList = document.getElementById('interpretationList');
+  const interpretations = interpretMetrics({
+    aspect, flatArea, edgeDensity, edgeMean, meanLum, contrastRange,
+    entropy, darkShare, lightShare, cx, cy, quadNorm
+  });
+  
+  interpretationList.innerHTML = interpretations.map(item => `
+    <div class="interpretation-item">
+      <span class="verdict ${item.type}">${item.type === 'good' ? '✓ What works' : '⚠ Watch out'}</span>
+      <div class="explain">${item.explain}<span class="metric-ref">${item.metricRef}</span></div>
+    </div>
+  `).join('');
+}
+
+function interpretMetrics(m) {
+  const results = [];
+  
+  // 1. Weight analysis (centroid)
+  const cxOffset = Math.abs(m.cx - 0.5);
+  const cyOffset = Math.abs(m.cy - 0.5);
+  if (cxOffset > 0.08 || cyOffset > 0.08) {
+    results.push({
+      type: 'good',
+      explain: `The centroid is off-center (x=${m.cx.toFixed(3)}, y=${m.cy.toFixed(3)}), meaning the image has tension — weight is pushed somewhere, and the eye lands there first. This creates more dynamism than a centered composition.`,
+      metricRef: `centroid_x=${m.cx.toFixed(4)}, centroid_y=${m.cy.toFixed(4)}`
+    });
+  } else {
+    results.push({
+      type: 'watch',
+      explain: `The centroid is near center (x=${m.cx.toFixed(3)}, y=${m.cy.toFixed(3)}), which can feel balanced but lacks tension. If this is intentional minimalist composition, good; if unintentional, consider pushing the subject off-center.`,
+      metricRef: `centroid_x=${m.cx.toFixed(4)}, centroid_y=${m.cy.toFixed(4)}`
+    });
+  }
+  
+  // 2. Breathing room (flat_area + contrast)
+  if (m.flatArea > 0.7 && m.contrastRange < 0.4) {
+    results.push({
+      type: 'good',
+      explain: `Ample white space (flat_area=${m.flatArea.toFixed(3)}) with moderate luminance range (contrast_range=${m.contrastRange.toFixed(3)}) — the image breathes. But note: high flat_area doesn't equal "white space"; you still need to see if the composition is intentional.`,
+      metricRef: `flat_area=${m.flatArea.toFixed(4)}, contrast_range=${m.contrastRange.toFixed(4)}`
+    });
+  } else if (m.flatArea < 0.3) {
+    results.push({
+      type: 'watch',
+      explain: `The image is quite full (flat_area=${m.flatArea.toFixed(3)}), possibly lacking breathing room. Check if unnecessary elements are crowding the frame.`,
+      metricRef: `flat_area=${m.flatArea.toFixed(4)}`
+    });
+  }
+  
+  // 3. Detail density (edge_density + edge_mean)
+  if (m.edgeDensity < 0.01 && m.edgeMean > 0.015) {
+    results.push({
+      type: 'good',
+      explain: `Fine textures (edge_density=${m.edgeDensity.toFixed(4)} is low, but edge_mean=${m.edgeMean.toFixed(4)} is not) — this is characteristic of ink wash, hatching, and fine brushwork. Single-pixel gradients are below threshold, but overall detail density is high.`,
+      metricRef: `edge_density=${m.edgeDensity.toFixed(4)}, edge_mean=${m.edgeMean.toFixed(4)}`
+    });
+  } else if (m.edgeDensity > 0.05) {
+    results.push({
+      type: 'watch',
+      explain: `Many strong edges (edge_density=${m.edgeDensity.toFixed(4)}), the image may feel busy. Check if there are too many sharp edges competing for attention.`,
+      metricRef: `edge_density=${m.edgeDensity.toFixed(4)}`
+    });
+  }
+  
+  // 4. Contrast and mood
+  if (m.contrastRange > 0.6) {
+    results.push({
+      type: 'good',
+      explain: `Large luminance range (contrast_range=${m.contrastRange.toFixed(3)}), the image has dramatic tension. Suitable for expressing conflict, focus, or mystery.`,
+      metricRef: `contrast_range=${m.contrastRange.toFixed(4)}`
+    });
+  } else if (m.contrastRange < 0.2) {
+    results.push({
+      type: 'watch',
+      explain: `Small luminance range (contrast_range=${m.contrastRange.toFixed(3)}), the image may feel flat. Consider adding a highlight or deep shadow to create contrast.`,
+      metricRef: `contrast_range=${m.contrastRange.toFixed(4)}`
+    });
+  }
+  
+  // 5. Dark/Light balance
+  if (m.darkShare > 0.5 && m.lightShare < 0.1) {
+    results.push({
+      type: 'good',
+      explain: `Dark-dominated (dark_share=${m.darkShare.toFixed(3)}), the background is emptied, and the subject emerges from darkness. This is Vermeer's technique — the background provides no information, only depth.`,
+      metricRef: `dark_share=${m.darkShare.toFixed(4)}, light_share=${m.lightShare.toFixed(4)}`
+    });
+  } else if (m.lightShare > 0.6) {
+    results.push({
+      type: 'watch',
+      explain: `Light-dominated (light_share=${m.lightShare.toFixed(3)}), the image may feel floaty. Check if there's enough dark area to stabilize the center of gravity.`,
+      metricRef: `light_share=${m.lightShare.toFixed(4)}`
+    });
+  }
+  
+  // 6. Quadrant balance
+  const quadMax = Math.max(...m.quadNorm);
+  const quadMin = Math.min(...m.quadNorm);
+  if (quadMax / quadMin > 2) {
+    const dominantQuad = ['top-left', 'top-right', 'bottom-left', 'bottom-right'][m.quadNorm.indexOf(quadMax)];
+    results.push({
+      type: 'watch',
+      explain: `Weight is concentrated in the ${dominantQuad} quadrant (accounting for ${m.quadNorm[m.quadNorm.indexOf(quadMax)].toFixed(3)}), other quadrants are lighter. If intentional, good; if unintentional, consider rebalancing.`,
+      metricRef: `quadrant distribution`
+    });
+  }
+  
+  return results;
 }
 </script>
 
