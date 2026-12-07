@@ -171,8 +171,8 @@
   /* 配色教义：全色环横铺 = 本项目自己拒绝的 aurora 塑料感（见方向熵一节）。
      改为窄谐波色带（色相环上的相邻弧）+ 慢漂移：任一时刻和谐克制，
      长时间看仍千变万化。每道透镜有签名色族；开场落在朱砂-余烬族，与印章红同源。 */
-  const HUE_ARC = 64;           // 任一时刻的色带宽（度）
-  const HUE_DRIFT = 6;          // 色带中心漂移：度/秒，60 秒一圈
+  const HUE_ARC = 48;           // 任一时刻的色带宽（度）
+  const HUE_DRIFT = 3;          // 色带中心漂移：度/秒，120 秒一圈
   const ANCHOR = { palette:12, spectrum:46, pc:168, spiral:288, gabor:214 };
   const RESEED = 0.004;         // 每帧重新播种比例：持续探索，结构永不冻结
   const SPIRAL_B = 0.3063;      // 黄金螺线 r = a·e^(bθ)
@@ -433,7 +433,7 @@
     const w=GW, h=GH, a=ph, d=px32, base=hueCenter;
     const lut = activeKey==="gabor" ? LUT_LOW : LUT;
     for (let y=0;y<h;y++){
-      const row=y*w, hy=(y/h - 0.5)*HUE_ARC*0.5;
+      const row=y*w, hy=(y/h - 0.5)*HUE_ARC*0.35;
       for (let x=0;x<w;x++){
         const v=a[row+x];
         if (v <= 0.006){ d[row+x] = 0xff000000; continue; }

@@ -416,7 +416,7 @@
      无指针干预——阅读时，手不该打扰它。 */
   (() => {
     "use strict";
-    const CS=6, MAXV=4, HUE_ARC=64, HUE_DRIFT=6, ANCHOR=12;
+    const CS=6, MAXV=4, HUE_ARC=48, HUE_DRIFT=3, ANCHOR=12;
     const canvas=document.getElementById("art");
     const ctx=canvas.getContext("2d",{alpha:false});
     const off=document.createElement("canvas"), octx=off.getContext("2d");
@@ -472,7 +472,7 @@
     function render(){
       const w=GW,h=GH,a=ph,d=px32,base=(ANCHOR+hueDrift)%360;
       for(let y=0;y<h;y++){
-        const row=y*w,hy=(y/h-.5)*HUE_ARC*.5;
+        const row=y*w,hy=(y/h-.5)*HUE_ARC*.35;
         for(let x=0;x<w;x++){
           const v=a[row+x];
           if(v<=.006){d[row+x]=0xff000000;continue;}

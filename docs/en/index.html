@@ -163,8 +163,8 @@
      whose center drifts slowly — harmonious at every instant, still
      endlessly varied over minutes. Each lens owns a signature hue family;
      the opening sits in the vermilion-ember family, kin to the seal red. */
-  const HUE_ARC = 64;
-  const HUE_DRIFT = 6;
+  const HUE_ARC = 48;
+  const HUE_DRIFT = 3;
   const ANCHOR = { palette:12, spectrum:46, pc:168, spiral:288, gabor:214 };
   const RESEED = 0.004;
   const SPIRAL_B = 0.3063;
@@ -381,7 +381,7 @@
     const base = hueCenter;
     const lut = activeKey==="gabor" ? LUT_LOW : LUT;
     for (let y=0;y<GH;y++){
-      const row = y*GW, hy=(y/GH - 0.5)*HUE_ARC*0.5;
+      const row = y*GW, hy=(y/GH - 0.5)*HUE_ARC*0.35;
       for (let x=0;x<GW;x++){
         const v=ph[row+x];
         if (v <= 0.006){ px32[row+x] = 0xff000000; continue; }
