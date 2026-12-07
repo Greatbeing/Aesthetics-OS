@@ -201,6 +201,7 @@
   /* 指针状态与点击涟漪：必须在任何会用到它们的函数之前声明 */
   const ptr = { x:0, y:0, on:false, coolUntil:0, sx:0, sy:0 };
   const ripples = [];
+  const pendingSows = [];
 
   /* 色相 → RGB 查表：颜色由相位时钟决定，与结构解耦 */
   const LUT = new Uint8Array(360*3);
@@ -326,6 +327,30 @@
      之后系统靠正反馈自己长回来——受扰 → 自组织恢复。
      关键：必须同时在洞内播下种子。完全清零的空洞在网络里是稳定结构
      （等于多长出一个“细胞”），边界梯度会把进来的粒子全吸走，永远不自愈 */
+  /* 在洞内播种：数量与面积成正比，足以让正反馈在洞内重新点火。
+     延后 0.7 秒执行——先让空洞被看见，再让系统开始自愈 */
+  function sow(cx, cy){
+    const r=SHOCK_R, seedN = Math.round(Math.PI*r*r/5);
+    for (let j=0;j<seedN;j++){
+      const i = (Math.random()*activeN)|0;
+      const th = Math.random()*Math.PI*2, rr = Math.sqrt(Math.random())*r*0.92;
+      let x = cx + Math.cos(th)*rr, y = cy + Math.sin(th)*rr;
+      if (x < 0) x += GW; else if (x >= GW) x -= GW;
+      if (y < 0) y += GH; else if (y >= GH) y -= GH;
+      ax[i] = x; ay[i] = y; aa[i] = Math.random()*Math.PI*2;
+    }
+  }
+  function sowDue(){
+    if (!pendingSows.length) return;
+    const now = performance.now();
+    for (let k=pendingSows.length-1;k>=0;k--){
+      const s = pendingSows[k];
+      if (now < s.t) continue;
+      sow(s.x, s.y);
+      pendingSows.splice(k,1);
+    }
+  }
+
   function shock(cx, cy){
     const r=SHOCK_R, r2=r*r;
     const x0=Math.max(0,(cx-r)|0), x1=Math.min(GW-1,(cx+r)|0);
@@ -337,7 +362,7 @@
         ph[y*GW + x] *= 0.06;
       }
     }
-    for (let i=0;i<N;i++){
+    for (let i=0;i<activeN;i++){
       const dx=ax[i]-cx, dy=ay[i]-cy, d2=dx*dx+dy*dy;
       if (d2 > r2) continue;
       const d = Math.sqrt(d2) || 1;
@@ -345,20 +370,11 @@
       ay[i] = (ay[i] + dy/d*2 + GH) % GH;
       aa[i] = Math.random()*Math.PI*2;
     }
-    // 洞内播种：数量与面积成正比，足以让正反馈在洞内重新点火
-    const seedN = Math.round(Math.PI*r*r/5);
-    for (let j=0;j<seedN;j++){
-      const i = (Math.random()*N)|0;
-      const th = Math.random()*Math.PI*2, rr = Math.sqrt(Math.random())*r*0.92;
-      let x = cx + Math.cos(th)*rr, y = cy + Math.sin(th)*rr;
-      if (x < 0) x += GW; else if (x >= GW) x -= GW;
-      if (y < 0) y += GH; else if (y >= GH) y -= GH;
-      ax[i] = x; ay[i] = y; aa[i] = Math.random()*Math.PI*2;
-    }
+    pendingSows.push({ x:cx, y:cy, t:performance.now() + 700 });
     if (!reduce) ripples.push({ x:cx, y:cy, t:performance.now() });
   }
 
-  function simStep(){ diffuse(); feed(); agents(); }
+  function simStep(){ diffuse(); feed(); agents(); sowDue(); }
 
   function scatter(){
     const rng = mulberry32(seed ^ 0x9e3779b9);
