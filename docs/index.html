@@ -644,11 +644,11 @@
     canvas.width = Math.floor(cw*dpr); canvas.height = Math.floor(ch*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
     buildField(); initParticles(); clearArt();
-    if (reduce) for (let i=0;i<140;i++) step(true);
+    if (reduce) for (let i=0;i<140;i++) drawFrame();
   }
 
   let frames=0, lastT=performance.now();
-  function step(silent){
+  function drawFrame(){
     ctx.globalAlpha = 1;
     ctx.fillStyle = "rgba(7,7,15,"+M.fade+")";
     ctx.fillRect(0,0,cw,ch);
@@ -682,16 +682,18 @@
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
+  }
 
-    if (!silent){
-      frames++;
-      const now = performance.now();
-      if (now-lastT >= 500){
-        fpsEl.textContent = Math.round(frames*1000/(now-lastT));
-        frames=0; lastT=now;
-      }
-      requestAnimationFrame(step);
+  /* rAF 回调会收到时间戳参数，绝不能直接当 step 传——用零参包装 */
+  function step(){
+    drawFrame();
+    frames++;
+    const now = performance.now();
+    if (now-lastT >= 500){
+      fpsEl.textContent = Math.round(frames*1000/(now-lastT));
+      frames=0; lastT=now;
     }
+    requestAnimationFrame(step);
   }
 
   /* ── UI ── */
