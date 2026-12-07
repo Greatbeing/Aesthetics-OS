@@ -572,8 +572,11 @@
       const u=fade(x), v=fade(y), w=fade(z);
       const A=p[X]+Y, AA=p[A]+Z, AB=p[A+1]+Z, B=p[X+1]+Y, BA=p[B]+Z, BB=p[B+1]+Z;
       return lerp(
-        lerp(lerp(grad(p[AA],x,y,z),grad(p[BA],x-1,y,z),u), lerp(grad(p[AB],x,y-1,z),grad(p[BB],x-1,y-1,z),u), v),
-        lerp(lerp(grad(p[AA+1],x,y,z-1),grad(p[BA+1],x-1,y,z-1),u), lerp(lerp(grad(p[AB+1],x,y-1,z),grad(p[BB+1],x-1,y-1,z),u),v), w);
+        lerp(lerp(grad(p[AA],x,y,z),grad(p[BA],x-1,y,z),u),
+             lerp(grad(p[AB],x,y-1,z),grad(p[BB],x-1,y-1,z),u), v),
+        lerp(lerp(grad(p[AA+1],x,y,z-1),grad(p[BA+1],x-1,y,z-1),u),
+             lerp(grad(p[AB+1],x,y-1,z),grad(p[BB+1],x-1,y-1,z),u), v),
+        w);
     };
   }
 
