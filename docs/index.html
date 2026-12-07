@@ -304,10 +304,23 @@
   .rv.in{opacity:1;transform:none}
 
   @media(max-width:640px){
-    #panel{min-width:0;left:12px;top:12px;padding:13px 14px}
+    /* 窄屏：仪器面板收成一行数据条，把右上角让给导航 */
+    #panel{
+      left:12px;right:12px;top:auto;bottom:12px;min-width:0;
+      padding:10px 14px;display:flex;align-items:center;gap:14px;
+    }
+    #panel .title{margin:0;font-size:10px;letter-spacing:.14em}
+    #panel .title span:not(.dot){display:none}
+    #panel .stat-row{margin:0;gap:6px}
+    #panel .stat-row .k{display:none}
     #panel .stat-row.opt{display:none}
-    nav{top:12px;right:12px;padding:8px 14px;gap:12px}
-    .hero{padding-bottom:96px}
+    #panel .stat-row .v{font-size:13px}
+    #panel .swatches{display:none}
+    #panel .btns{margin:0;gap:8px;margin-left:auto}
+    #panel .btns button{padding:7px 10px;font-size:11px}
+    nav{top:12px;right:12px;left:12px;justify-content:space-between;padding:8px 14px;gap:10px}
+    .hero{padding-bottom:84px}
+    #hint{display:none}
     .line-item{grid-template-columns:1fr}
     .seal{width:44px;height:44px;font-size:1.2rem}
   }
