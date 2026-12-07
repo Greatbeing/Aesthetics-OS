@@ -169,8 +169,12 @@
   const HUE_ARC = 48;
   const HUE_BREATH = 14;
   const HUE_PERIOD = 50;
-  const HUE_COMP = -34;
+  /* The bloom pass shifts hue by an amount that depends on both brightness
+     and hue (about +28 deg on dense bright networks, +7 on sparse mist,
+     and it pushes cool hues down instead), so one global correction cannot
+     fix every regime — each lens gets its own empirically calibrated offset. */
   const ANCHOR = { palette:14, spectrum:42, pc:258, spiral:328, gabor:40 };
+  const HCOMP  = { palette:-28, spectrum:-7, pc:7, spiral:2, gabor:-7 };
   const RESEED = 0.004;
   const SPIRAL_B = 0.3063;
   const BG = "rgb(7,7,15)";
@@ -208,7 +212,7 @@
   let ph=null, tmp=null, img=null, px32=null;
   let N=0, activeN=0, ax=null, ay=null, aa=null;
   let mode="palette", activeKey=mode, M=MODES[mode];
-  let seed=0, hueCenter=(ANCHOR.palette+HUE_COMP+360)%360, elapsed=0, hovering=false;
+  let seed=0, hueCenter=(ANCHOR.palette+HCOMP.palette+360)%360, elapsed=0, hovering=false;
   const ptr = { x:0, y:0, on:false, coolUntil:0, sx:0, sy:0 };
   const ripples = [];
   const pendingSows = [];
@@ -480,7 +484,7 @@
     const dt = Math.min(0.05, (now - lastT)/1000);
     lastT = now;
     elapsed += dt;
-    const target = (ANCHOR[activeKey] + HUE_BREATH*Math.sin(elapsed*2*Math.PI/HUE_PERIOD) + HUE_COMP + 360) % 360;
+    const target = (ANCHOR[activeKey] + HUE_BREATH*Math.sin(elapsed*2*Math.PI/HUE_PERIOD) + HCOMP[activeKey] + 360) % 360;
     const dh = ((target - hueCenter + 540) % 360) - 180;
     hueCenter = (hueCenter + dh*Math.min(1, dt*2.0) + 360) % 360;
     const c0 = performance.now();

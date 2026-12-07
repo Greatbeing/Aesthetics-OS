@@ -176,8 +176,11 @@
   const HUE_ARC = 48;           // 任一时刻的色带宽（度）
   const HUE_BREATH = 14;        // 色带中心呼吸幅度（度）
   const HUE_PERIOD = 50;        // 呼吸周期（秒）
-  const HUE_COMP = -34;         // bloom 叠加把色相推高约 34 度，此处回补
+  /* bloom 叠加的色相偏移随画面亮度与色相而变（密集亮网约 +28 度、
+     稀疏细雾约 +7 度、冷色反而被下压），单一回补值修不了所有档，
+     所以按透镜逐档标定——实测标定值，见下方 HCOMP */
   const ANCHOR = { palette:14, spectrum:42, pc:258, spiral:328, gabor:40 };
+  const HCOMP  = { palette:-28, spectrum:-7, pc:7, spiral:2, gabor:-7 };
   const RESEED = 0.004;         // 每帧重新播种比例：持续探索，结构永不冻结
   const SPIRAL_B = 0.3063;      // 黄金螺线 r = a·e^(bθ)
   const BG = "rgb(7,7,15)";
@@ -212,7 +215,7 @@
   let ph=null, tmp=null, img=null, px32=null;
   let N=0, activeN=0, ax=null, ay=null, aa=null;
   let mode="palette", activeKey=mode, M=MODES[mode];
-  let seed=0, hueCenter=(ANCHOR.palette+HUE_COMP+360)%360, elapsed=0, hovering=false;
+  let seed=0, hueCenter=(ANCHOR.palette+HCOMP.palette+360)%360, elapsed=0, hovering=false;
   /* 指针状态与点击涟漪：必须在任何会用到它们的函数之前声明 */
   const ptr = { x:0, y:0, on:false, coolUntil:0, sx:0, sy:0 };
   const ripples = [];
@@ -539,7 +542,7 @@
     lastT = now;
     elapsed += dt;
     // 色带中心只在本族内呼吸，永不走进青绿区
-    const target = (ANCHOR[activeKey] + HUE_BREATH*Math.sin(elapsed*2*Math.PI/HUE_PERIOD) + HUE_COMP + 360) % 360;
+    const target = (ANCHOR[activeKey] + HUE_BREATH*Math.sin(elapsed*2*Math.PI/HUE_PERIOD) + HCOMP[activeKey] + 360) % 360;
     const dh = ((target - hueCenter + 540) % 360) - 180;
     hueCenter = (hueCenter + dh*Math.min(1, dt*2.0) + 360) % 360;
     const c0 = performance.now();
