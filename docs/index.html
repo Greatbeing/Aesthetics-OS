@@ -576,7 +576,7 @@
     if (e.target && e.target.closest && e.target.closest("#dots, a, button")) return;
     ptr.x = e.clientX/CS; ptr.y = e.clientY/CS; ptr.on = true;
     shock(ptr.x, ptr.y);
-    ptr.sx = ptr.x; ptr.sy = ptr.y; ptr.coolUntil = performance.now() + 1200;
+    ptr.sx = ptr.x; ptr.sy = ptr.y; ptr.coolUntil = performance.now() + 2200;
     nudge(120);
   });
   const ptrOff = () => { ptr.on = false; };
