@@ -412,6 +412,19 @@
     ctx.fillStyle = "rgb(" + LUT[o2] + "," + LUT[o2+1] + "," + LUT[o2+2] + ")";
     for (let i=0;i<activeN;i++) ctx.fillRect(ax[i]*CS, ay[i]*CS, 1.4, 1.4);
 
+    // 营养辉光：只在喂食时出现，让“手在这里起作用”在亮网区也一眼可见
+    if (ptr.on){
+      const R = FEED_R*CS*1.7, gx = ptr.x*CS, gy = ptr.y*CS;
+      const o3 = (((hueClock + 180) % 360)|0)*3;
+      const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, R);
+      gr.addColorStop(0, "rgba(" + LUT[o3] + "," + LUT[o3+1] + "," + LUT[o3+2] + ",0.24)");
+      gr.addColorStop(1, "rgba(" + LUT[o3] + "," + LUT[o3+1] + "," + LUT[o3+2] + ",0)");
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.arc(gx, gy, R, 0, Math.PI*2); ctx.fill();
+    }
+
     // 点击涟漪：因果标记——告诉访客“干预就是从这里发出的”
     if (ripples.length){
       const now = performance.now();
