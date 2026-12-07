@@ -138,28 +138,13 @@
     font-size:clamp(2.6rem,6.4vw,5.2rem);line-height:1.14;letter-spacing:.01em;
     text-shadow:0 2px 30px rgba(0,0,0,.9),0 0 80px rgba(0,0,0,.7);
   }
-  .hero .tagline{
-    margin-top:26px;font-family:var(--serif);font-weight:600;
-    font-size:clamp(1.3rem,2.4vw,1.85rem);letter-spacing:.04em;color:var(--seal);
-    text-shadow:0 2px 24px rgba(0,0,0,.8);
+  /* 退场动效：命题停留后淡出，把首屏交还给纯流场 */
+  .hero-in{
+    transition:opacity 1.5s cubic-bezier(.4,0,.2,1),transform 1.5s cubic-bezier(.4,0,.2,1);
   }
-  .hero .sub{
-    margin-top:18px;max-width:40ch;font-size:clamp(1rem,1.5vw,1.14rem);
-    color:var(--text);opacity:.86;text-shadow:0 1px 18px rgba(0,0,0,.85);
-  }
-  .cta-row{margin-top:36px;display:flex;gap:14px;flex-wrap:wrap}
-  .btn{
-    display:inline-flex;align-items:center;padding:13px 26px;border-radius:10px;
-    font-size:15px;font-weight:600;transition:transform .16s ease,box-shadow .2s ease,background .2s ease;
-  }
-  .btn:active{transform:translateY(1px) scale(.985)}
-  .btn-primary{
-    background:var(--seal);color:#fff;border:1px solid rgba(255,255,255,.14);
-    box-shadow:0 10px 30px -8px rgba(216,52,76,.65);
-  }
-  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 38px -10px rgba(216,52,76,.75)}
-  .btn-ghost{background:rgba(255,255,255,.05);border:1px solid var(--edge-hi);color:var(--text)}
-  .btn-ghost:hover{background:rgba(255,255,255,.11);transform:translateY(-2px)}
+  .hero-in.faded{opacity:0;transform:translateY(-16px);pointer-events:none}
+  .hero::before{transition:opacity 1.5s ease}
+  .hero.faded::before{opacity:0}
 
   /* ── 内容区 ── */
   section{position:relative;z-index:5;padding:clamp(64px,9vw,112px) 0}
@@ -337,14 +322,8 @@
 </nav>
 
 <header class="hero" id="top">
-  <div class="hero-in">
+  <div class="hero-in" id="heroIn">
     <h1>让审美成为 AI 的<br>直觉和自觉。</h1>
-    <p class="tagline">一次就对，不用改！</p>
-    <p class="sub">把“什么算好、什么绝不能做”写进 AI 的常驻判断——标准定在生成之前，不是挑错在生成之后。</p>
-    <div class="cta-row">
-      <a class="btn btn-primary" href="#install">安装 Skill</a>
-      <a class="btn btn-ghost" href="https://github.com/Greatbeing/Aesthetics-OS">阅读文档</a>
-    </div>
   </div>
 </header>
 
@@ -515,15 +494,23 @@
 
   /* ── 五道透镜 = 五种流场。背景不是装饰，是项目的数学在跑 ── */
   const MODES = {
-    palette:  { name:"色相相位",   scale:0.0021, turns:2.2, speed:1.7, lw:1.35, fade:0.0105, colors:["rgb(255,113,97)","rgb(255,184,77)","rgb(233,76,140)","rgb(126,99,255)"] },
-    spectrum: { name:"幅度谱",     scale:0.0060, turns:1.5, speed:1.5, lw:1.00, fade:0.0130, colors:["rgb(255,184,77)","rgb(255,113,97)"] },
-    pc:       { name:"相位一致性", scale:0.0030, turns:2.6, speed:1.4, lw:1.50, fade:0.0100, colors:["rgb(233,76,140)","rgb(126,99,255)"] },
-    spiral:   { name:"黄金螺线",   scale:0.0012, turns:0.5, speed:1.8, lw:1.30, fade:0.0090, colors:["rgb(255,184,77)","rgb(216,52,76)"] },
-    gabor:    { name:"方向熵",     scale:0.0016, turns:1.2, speed:2.0, lw:1.20, fade:0.0115, colors:["rgb(255,113,97)"] }
+    palette:  { name:"色相相位",   scale:0.0021, turns:2.2, speed:1.7, lw:1.35, fade:0.0105 },
+    spectrum: { name:"幅度谱",     scale:0.0060, turns:1.5, speed:1.5, lw:1.00, fade:0.0130 },
+    pc:       { name:"相位一致性", scale:0.0030, turns:2.6, speed:1.4, lw:1.50, fade:0.0100 },
+    spiral:   { name:"黄金螺线",   scale:0.0012, turns:0.5, speed:1.8, lw:1.30, fade:0.0090 },
+    gabor:    { name:"方向熵",     scale:0.0016, turns:1.2, speed:2.0, lw:1.20, fade:0.0115 }
   };
   const ORDER = ["palette","spectrum","pc","spiral","gabor"];
   const BG = "rgb(7,7,15)";
   const CFG = { count:6000, cell:18, dprMax:2, lifeMin:90, lifeMax:280, trail:0.19, spiralB:0.3063 };
+  /* 颜色不再绑定透镜：色相本身就是相位，用一个独立时钟连续转满一圈圈——
+     结构（流场走向）仍由五个透镜决定，颜色与结构解耦，同一透镜常看常新 */
+  const HUE_GROUPS = 4, HUE_SPEED = 8, HUE_SAT = 74, HUE_LUM = 62;
+  let hueClock = 0;
+  function hueColor(i){
+    const h = (hueClock + i*(360/HUE_GROUPS) + 360) % 360;
+    return "hsl(" + h.toFixed(1) + " " + HUE_SAT + "% " + HUE_LUM + "%)";
+  }
 
   const canvas = document.getElementById("art");
   const ctx = canvas.getContext("2d", { alpha:false });
@@ -612,7 +599,7 @@
     for (let i=0;i<N;i++){
       px[i]=rng()*cw; py[i]=rng()*ch;
       plife[i]=(CFG.lifeMin + rng()*(CFG.lifeMax-CFG.lifeMin))|0;
-      pcol[i]=(rng()*4)|0;
+      pcol[i]=(rng()*HUE_GROUPS)|0;
     }
   }
 
@@ -637,11 +624,11 @@
     ctx.fillStyle = "rgba(7,7,15,"+M.fade+")";
     ctx.fillRect(0,0,cw,ch);
 
-    const cell=CFG.cell, inv=1/cell, spd=M.speed, lm=CFG.lifeMin, lM=CFG.lifeMax, nc=M.colors.length;
+    const cell=CFG.cell, inv=1/cell, spd=M.speed, lm=CFG.lifeMin, lM=CFG.lifeMax, nc=HUE_GROUPS;
     ctx.lineWidth = M.lw;
     for (let c=0;c<nc;c++){
       ctx.globalAlpha = CFG.trail;
-      ctx.strokeStyle = M.colors[c];
+      ctx.strokeStyle = hueColor(c);
       ctx.beginPath();
       for (let i=0;i<N;i++){
         if ((pcol[i] % nc) !== c) continue;
@@ -668,8 +655,14 @@
     ctx.globalAlpha = 1;
   }
 
-  /* rAF 回调会收到时间戳参数，绝不能直接当 step 传——用零参包装 */
+  /* rAF 回调会收到时间戳参数，绝不能直接当 step 传——用零参包装；
+     色相时钟自己用 performance.now() 量时间，不借用这个参数 */
+  let lastHueT = performance.now();
   function step(){
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - lastHueT) / 1000);
+    lastHueT = now;
+    hueClock = (hueClock + HUE_SPEED*dt) % 360;
     drawFrame();
     requestAnimationFrame(step);
   }
@@ -756,6 +749,13 @@
 
   resize(); regenerate(); onScroll();
   if (!reduce) requestAnimationFrame(step);
+
+  /* 命题停留几秒后退场：只做一次，把首屏交还给纯流场 */
+  if (!reduce){
+    const heroEl = document.querySelector(".hero");
+    const heroIn = document.getElementById("heroIn");
+    setTimeout(() => { heroEl.classList.add("faded"); heroIn.classList.add("faded"); }, 4400);
+  }
 })();
 </script>
 </body>
