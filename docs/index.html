@@ -202,6 +202,7 @@
   const ptr = { x:0, y:0, on:false, coolUntil:0, sx:0, sy:0 };
   const ripples = [];
   const pendingSows = [];
+  const shocks = [];
 
   /* 色相 → RGB 查表：颜色由相位时钟决定，与结构解耦 */
   const LUT = new Uint8Array(360*3);
@@ -351,30 +352,47 @@
     }
   }
 
-  function shock(cx, cy){
-    const r=SHOCK_R, r2=r*r;
-    const x0=Math.max(0,(cx-r)|0), x1=Math.min(GW-1,(cx+r)|0);
-    const y0=Math.max(0,(cy-r)|0), y1=Math.min(GH-1,(cy+r)|0);
-    for (let y=y0;y<=y1;y++){
-      for (let x=x0;x<=x1;x++){
-        const dx=x-cx, dy=y-cy;
-        if (dx*dx+dy*dy > r2) continue;
-        ph[y*GW + x] *= 0.06;
+  /* 冲击压制：0.7 秒内每帧清空半径内的信息素——
+     否则扩散会立刻把洞填平，冲击在亮区根本看不见（实测只降 15%） */
+  function suppress(){
+    if (!shocks.length) return;
+    const now = performance.now();
+    for (let k=shocks.length-1;k>=0;k--){
+      const s = shocks[k];
+      if (now >= s.until){ shocks.splice(k,1); continue; }
+      const cx=s.x, cy=s.y, r=SHOCK_R, r2=r*r;
+      const x0=Math.max(0,(cx-r)|0), x1=Math.min(GW-1,(cx+r)|0);
+      const y0=Math.max(0,(cy-r)|0), y1=Math.min(GH-1,(cy+r)|0);
+      for (let y=y0;y<=y1;y++){
+        for (let x=x0;x<=x1;x++){
+          const dx=x-cx, dy=y-cy;
+          if (dx*dx+dy*dy > r2) continue;
+          ph[y*GW + x] = 0;
+        }
       }
     }
+  }
+
+  function shock(cx, cy){
+    const r=SHOCK_R, r2=r*r, now=performance.now();
+    // 粒子推到洞外缘并打乱方向：洞内不留会立刻沉积的粒子
     for (let i=0;i<activeN;i++){
       const dx=ax[i]-cx, dy=ay[i]-cy, d2=dx*dx+dy*dy;
       if (d2 > r2) continue;
       const d = Math.sqrt(d2) || 1;
-      ax[i] = (ax[i] + dx/d*2 + GW) % GW;
-      ay[i] = (ay[i] + dy/d*2 + GH) % GH;
-      aa[i] = Math.random()*Math.PI*2;
+      const out = r + 1 + Math.random()*4;
+      let x = cx + dx/d*out, y = cy + dy/d*out;
+      if (x < 0) x += GW; else if (x >= GW) x -= GW;
+      if (y < 0) y += GH; else if (y >= GH) y -= GH;
+      ax[i] = x; ay[i] = y; aa[i] = Math.random()*Math.PI*2;
     }
-    pendingSows.push({ x:cx, y:cy, t:performance.now() + 700 });
-    if (!reduce) ripples.push({ x:cx, y:cy, t:performance.now() });
+    shocks.push({ x:cx, y:cy, until:now + 700 });
+    pendingSows.push({ x:cx, y:cy, t:now + 700 });
+    if (!reduce) ripples.push({ x:cx, y:cy, t:now });
   }
 
-  function simStep(){ diffuse(); feed(); agents(); sowDue(); }
+  /* 压制放在 agents() 之后：保证渲染出来的这一帧洞是干净的 */
+  function simStep(){ diffuse(); feed(); agents(); suppress(); sowDue(); }
 
   function scatter(){
     const rng = mulberry32(seed ^ 0x9e3779b9);
