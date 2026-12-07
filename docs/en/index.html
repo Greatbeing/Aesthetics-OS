@@ -120,7 +120,7 @@
 
 <header class="hero" id="top">
   <div class="hero-in" id="heroIn">
-    <h1>The judgment before the choice.<br>Not the decoration after.</h1>
+    <h1>Make aesthetics an AI's<br>instinct and self-awareness</h1>
   </div>
 </header>
 
@@ -157,7 +157,15 @@
   const CS = 4;
   const MAXV = 4.0;
   const PREWARM = 180;
-  const HUE_SPEED = 14;
+  /* Color doctrine: a full-spectrum sweep is exactly the "aurora plastic"
+     look this project itself rejects (see the orientation-entropy lens).
+     Instead: a narrow harmonic band (an adjacent arc of the hue circle)
+     whose center drifts slowly — harmonious at every instant, still
+     endlessly varied over minutes. Each lens owns a signature hue family;
+     the opening sits in the vermilion-ember family, kin to the seal red. */
+  const HUE_ARC = 64;
+  const HUE_DRIFT = 6;
+  const ANCHOR = { palette:12, spectrum:46, pc:168, spiral:288, gabor:214 };
   const RESEED = 0.004;
   const SPIRAL_B = 0.3063;
   const BG = "rgb(7,7,15)";
@@ -195,28 +203,32 @@
   let ph=null, tmp=null, img=null, px32=null;
   let N=0, activeN=0, ax=null, ay=null, aa=null;
   let mode="palette", activeKey=mode, M=MODES[mode];
-  let seed=0, hueClock=0, hovering=false;
+  let seed=0, hueCenter=ANCHOR.palette, hueDrift=0, hovering=false;
   const ptr = { x:0, y:0, on:false, coolUntil:0, sx:0, sy:0 };
   const ripples = [];
   const pendingSows = [];
   const shocks = [];
 
-  const LUT = new Uint8Array(360*3);
+  const LUT = new Uint8Array(360*3), LUT_LOW = new Uint8Array(360*3);
   (function buildLUT(){
-    for (let i=0;i<360;i++){
-      const h=i/360, s=0.80, l=0.60;
-      const q = l < 0.5 ? l*(1+s) : l+s-l*s, p = 2*l-q;
-      const f = t => {
-        t = (t+1)%1;
-        if (t < 1/6) return p + (q-p)*6*t;
-        if (t < 1/2) return q;
-        if (t < 2/3) return p + (q-p)*(2/3-t)*6;
-        return p;
-      };
-      LUT[i*3]   = Math.round(f(h+1/3)*255);
-      LUT[i*3+1] = Math.round(f(h)*255);
-      LUT[i*3+2] = Math.round(f(h-1/3)*255);
-    }
+    const fill = (tab, s, l) => {
+      for (let i=0;i<360;i++){
+        const h=i/360;
+        const q = l < 0.5 ? l*(1+s) : l+s-l*s, p = 2*l-q;
+        const f = t => {
+          t = (t+1)%1;
+          if (t < 1/6) return p + (q-p)*6*t;
+          if (t < 1/2) return q;
+          if (t < 2/3) return p + (q-p)*(2/3-t)*6;
+          return p;
+        };
+        tab[i*3]   = Math.round(f(h+1/3)*255);
+        tab[i*3+1] = Math.round(f(h)*255);
+        tab[i*3+2] = Math.round(f(h-1/3)*255);
+      }
+    };
+    fill(LUT, 0.78, 0.60);
+    fill(LUT_LOW, 0.30, 0.62);
   })();
 
   function mulberry32(a){
@@ -366,17 +378,18 @@
   }
 
   function render(){
-    const base = hueClock, hy = 0;
+    const base = hueCenter;
+    const lut = activeKey==="gabor" ? LUT_LOW : LUT;
     for (let y=0;y<GH;y++){
-      const row = y*GW;
+      const row = y*GW, hy=(y/GH - 0.5)*HUE_ARC*0.5;
       for (let x=0;x<GW;x++){
         const v=ph[row+x];
         if (v <= 0.006){ px32[row+x] = 0xff000000; continue; }
         let t = v*0.42; if (t > 1) t = 1;
         const g = t*t*(3-2*t);
-        const hh = (base + x*0.55 + hy + t*70) % 360;
+        const hh = (base + (x/GW - 0.5)*HUE_ARC + hy + t*18 + 720) % 360;
         const o = (hh|0)*3;
-        px32[row+x] = (0xff000000 | ((LUT[o+2]*g)|0)<<16 | ((LUT[o+1]*g)|0)<<8 | ((LUT[o]*g)|0))>>>0;
+        px32[row+x] = (0xff000000 | ((lut[o+2]*g)|0)<<16 | ((lut[o+1]*g)|0)<<8 | ((lut[o]*g)|0))>>>0;
       }
     }
     octx.putImageData(img, 0, 0);
@@ -394,13 +407,15 @@
     ctx.drawImage(bloom, 0, 0, cw, ch);
 
     ctx.globalAlpha = 0.30;
-    const o2 = (((hueClock + 40) % 360)|0)*3;
-    ctx.fillStyle = "rgb(" + LUT[o2] + "," + LUT[o2+1] + "," + LUT[o2+2] + ")";
+    const lut2 = activeKey==="gabor" ? LUT_LOW : LUT;
+    const o2 = (((hueCenter + 30) % 360)|0)*3;
+    ctx.fillStyle = "rgb(" + lut2[o2] + "," + lut2[o2+1] + "," + lut2[o2+2] + ")";
     for (let i=0;i<activeN;i++) ctx.fillRect(ax[i]*CS, ay[i]*CS, 1.4, 1.4);
 
     if (ptr.on && performance.now() >= ptr.coolUntil){
       const R = FEED_R*CS*2.0, gx = ptr.x*CS, gy = ptr.y*CS;
-      const o3 = (((hueClock + 180) % 360)|0)*3;
+      // complementary phase (+pi) as a small accent: the hue-circle doctrine applied
+      const o3 = (((hueCenter + 180) % 360)|0)*3;
       const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, R);
       gr.addColorStop(0, "rgba(" + LUT[o3] + "," + LUT[o3+1] + "," + LUT[o3+2] + ",0.34)");
       gr.addColorStop(1, "rgba(" + LUT[o3] + "," + LUT[o3+1] + "," + LUT[o3+2] + ",0)");
@@ -459,7 +474,10 @@
     const now = performance.now();
     const dt = Math.min(0.05, (now - lastT)/1000);
     lastT = now;
-    hueClock = (hueClock + HUE_SPEED*dt) % 360;
+    hueDrift = (hueDrift + HUE_DRIFT*dt) % 360;
+    const target = (ANCHOR[activeKey] + hueDrift) % 360;
+    const dh = ((target - hueCenter + 540) % 360) - 180;
+    hueCenter = (hueCenter + dh*Math.min(1, dt*2.0) + 360) % 360;
     const c0 = performance.now();
     simStep();
     render();

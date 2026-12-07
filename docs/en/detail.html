@@ -4,12 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Aesthetics-OS · How it works</title>
-<meta name="description" content="An aesthetic operating system that refuses. Direction before the work, independent acceptance before delivery. No 'looks good' without seeing the actual output. Three gates + an end-to-end loop + five Euler lenses.">
-<meta property="og:title" content="Aesthetics-OS · An aesthetic operating system that refuses">
-<meta property="og:description" content="Make aesthetics a judgment before the visual choice, not a decoration after the fact.">
+<meta name="description" content="An aesthetic operating system that refuses. Direction before making, independent acceptance before delivery. No &ldquo;looks good&rdquo; without seeing the real artifact. Three gates + end-to-end loop + five Euler lenses.">
+<meta property="og:title" content="Aesthetics-OS · the aesthetic OS that refuses">
+<meta property="og:description" content="Aesthetics as the judgment before the visual choice, not the decoration after.">
 <meta property="og:image" content="https://greatbeing.github.io/Aesthetics-OS/assets/loop.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://greatbeing.github.io/Aesthetics-OS/en/detail.html">
 <style>
   :root{
     --void:#07070f;
@@ -22,9 +21,9 @@
     --text:rgba(240,240,246,.93);
     --dim:rgba(240,240,246,.52);
     --faint:rgba(240,240,246,.30);
-    --serif:Georgia,"Times New Roman",serif;
+    --serif:"Songti SC","STSong","SimSun","Noto Serif CJK SC",Georgia,serif;
     --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Menlo,Consolas,monospace;
-    --sans:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+    --sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
     --maxw:1080px;
   }
   *{margin:0;padding:0;box-sizing:border-box}
@@ -40,12 +39,16 @@
   ::selection{background:var(--seal);color:#fff}
   :focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius:4px}
 
+  /* Ambient field: the same self-organizing rules as the home page, run quiet.
+     The reading surface floats over the same living thing, not a dead backdrop. */
+  #art{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+  #veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:rgba(7,7,15,.86)}
   #vignette{
-    position:fixed;inset:0;z-index:0;pointer-events:none;
+    position:fixed;inset:0;z-index:2;pointer-events:none;
     background:radial-gradient(ellipse 90% 70% at 50% 0%, rgba(216,52,76,.07), rgba(7,7,15,0) 60%);
   }
   #grain{
-    position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;
+    position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.05;
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   }
 
@@ -99,6 +102,19 @@
   .term .ok{color:#7fc98a}
   .term .cap{color:var(--faint);display:block;margin-bottom:10px;letter-spacing:.08em}
 
+  .triad{margin-top:30px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .triad .cell{
+    padding:clamp(20px,2.6vw,28px);border-radius:16px;
+    background:var(--glass-strong);border:1px solid var(--edge);
+  }
+  .triad .k{
+    font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--seal);display:block;margin-bottom:10px;
+  }
+  .triad h3{font-size:1.12rem;font-weight:700;margin-bottom:8px}
+  .triad p{font-size:.96rem;color:var(--dim)}
+  @media(max-width:820px){.triad{grid-template-columns:1fr}}
+
   .lines{margin-top:30px;display:grid;gap:16px}
   .line-item{
     display:grid;grid-template-columns:64px 1fr;gap:clamp(18px,2.6vw,32px);
@@ -107,7 +123,7 @@
   .seal{
     width:56px;height:56px;border-radius:12px;display:grid;place-items:center;
     background:var(--seal-deep);color:#fff;
-    font-family:var(--serif);font-weight:700;font-size:1.3rem;line-height:1;
+    font-family:var(--serif);font-weight:700;font-size:1.5rem;line-height:1;
     box-shadow:0 8px 22px -8px rgba(196,30,58,.8),inset 0 1px 0 rgba(255,255,255,.18);
   }
   .line-item h3{font-size:1.22rem;font-weight:700;margin-bottom:8px}
@@ -137,6 +153,7 @@
     color:var(--dim);margin-bottom:10px;
   }
   .lens-card h3{font-size:1.2rem;font-weight:700;margin-bottom:8px}
+  .lens-card .regime{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--seal);margin:0 0 10px}
   .lens-card p{font-size:.98rem;color:var(--dim);margin-bottom:16px}
   .lens-card img{width:100%;border-radius:8px;margin-top:auto;border:1px solid var(--edge)}
   .lens-card.wide{grid-column:1 / -1}
@@ -175,7 +192,7 @@
 
   @media(max-width:640px){
     .line-item{grid-template-columns:1fr}
-    .seal{width:44px;height:44px;font-size:1.05rem}
+    .seal{width:44px;height:44px;font-size:1.2rem}
   }
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -185,48 +202,107 @@
 </head>
 <body>
 
+<canvas id="art" aria-hidden="true"></canvas>
+<div id="veil" aria-hidden="true"></div>
 <div id="vignette" aria-hidden="true"></div>
 <div id="grain" aria-hidden="true"></div>
 
 <header class="top">
   <div class="top-in">
     <a class="brand" href="./">Aesthetics<b>-OS</b></a>
-    <a href="#refuse">Refuses</a>
-    <a href="#redlines">Gates</a>
-    <a href="#loop">Loop</a>
+    <a href="#alive">Alive</a>
     <a href="#lenses">Lenses</a>
+    <a href="#refuse">Refusal</a>
+    <a href="#loop">Loop</a>
     <a href="#appreciate">Appreciate</a>
-    <a href="../try.html">Try it</a>
+    <a href="../try-en.html">Try it</a>
     <a href="#install">Install</a>
     <span class="spacer"></span>
     <a class="gh" href="https://github.com/Greatbeing/Aesthetics-OS">GitHub</a>
-    <a class="lang" href="../">中文</a>
+    <a class="lang" href="../detail.html">中文</a>
   </div>
 </header>
 
-<section id="refuse">
+<section id="alive">
   <div class="wrap">
-    <div class="eyebrow"><span class="n">01</span><span>it actually refuses</span><span class="bar"></span></div>
-    <h2 class="sec-head">How it gets it right the first time.</h2>
-    <p class="sec-lead">The generated image passes three gates first; if it fails, the AI fixes it itself, until it passes. This isn&rsquo;t a mock-up — it&rsquo;s the real output of <code>aos.py verdict</code>. Missing any piece of evidence, the interface never produces the word &ldquo;pass.&rdquo;</p>
-    <div class="term rv">
-      <span class="cap">$ python scripts/aos.py verdict --aesthetic pass</span>
-      <span class="no">⛔ Refusing to issue &ldquo;aesthetic pass&rdquo;:</span>
-      <span class="dim">   - Aesthetic proposition (write one with propose)</span>
-      <span class="dim">   - Taste brief missing purpose, audience, signature move, decisions 0/3, non-goals &lt;2</span>
-      <span class="dim">   - Artifact evidence 0 (need ≥2, different breakpoints or states)</span>
-      <span class="dim">   - Latest artifact has no quality critique: measured structure ≠ judged quality</span>
-      <span class="dim">   - Aesthetic reason under 20 characters (now 19)</span>
-      <span class="ok">No verdict issued. You may only say &ldquo;technical pass, aesthetic pending.&rdquo;</span>
+    <div class="eyebrow"><span class="n">01</span><span>it is alive</span><span class="bar"></span></div>
+    <h2 class="sec-head">What you just saw was not an animation.</h2>
+    <p class="sec-lead">No preset picture. Tens of thousands of particles each do only three things: sniff the pheromone, turn toward the strongest, leave their own trace. The network grows out of positive feedback — the way slime mold solves a maze in a dish. Your hand is the system&rsquo;s only external intervention.</p>
+    <div class="triad">
+      <div class="cell rv">
+        <span class="k">hover · nutrient</span>
+        <h3>Hovering feeds it</h3>
+        <p>Wherever the pointer rests, pheromone is injected there; nearby branches grow toward your hand. Move away and the system returns to its own rhythm.</p>
+      </div>
+      <div class="cell rv">
+        <span class="k">click · shock</span>
+        <h3>Clicking perturbs it</h3>
+        <p>Punch a hole in the network, then watch it grow back. Perturbation &rarr; self-organized recovery: not a playback, a computation happening now.</p>
+      </div>
+      <div class="cell rv">
+        <span class="k">dots · regimes</span>
+        <h3>Five dots, five physics</h3>
+        <p>The same local rules with different sensors and decay. Switching is not swapping a texture, it is swapping the physics — structure reorganizes in place.</p>
+      </div>
+    </div>
+    <p class="sec-lead" style="margin-top:26px">Structure emerges from rules; color emerges from phase. Neither was ever drawn. The field running behind this page is the same field.</p>
+    <a class="back" href="./">&larr; Back to the field, try it yourself</a>
+  </div>
+</section>
+
+<section id="lenses">
+  <div class="wrap">
+    <div class="eyebrow"><span class="n">02</span><span>five Euler lenses</span><span class="bar"></span></div>
+    <h2 class="sec-head">Euler&rsquo;s formula. Not mysticism.</h2>
+    <p class="sec-lead"><code>e^(iθ) = cosθ + i·sinθ</code> has several strictly verifiable structures, migrated into designable, measurable aesthetic signals. The flow field on the home page is these five lenses running live — each its own parameter regime; the figures below are their measurement basis in real works.</p>
+    <div class="lens-grid">
+      <div class="lens-card rv">
+        <div class="tag">palette / hue</div>
+        <h3>Hue phase</h3>
+        <div class="regime">home regime · cellular network · vermilion ember</div>
+        <p>The hue circle is the unit circle. Complementary = +π, triadic = ±2π/3. Phase rotation derives a harmonious palette, written into the prompt.</p>
+        <img src="../assets/hue.jpg" alt="Hue phase vector plot of A Thousand Li of Rivers and Mountains, concentrated in green-yellow-green and cyan-blue, resultant at 105 degrees" loading="lazy">
+      </div>
+      <div class="lens-card rv">
+        <div class="tag">spectrum</div>
+        <h3>Amplitude spectrum</h3>
+        <div class="regime">home regime · fine mist and rings · gold</div>
+        <p>Fourier |F|² balances texture. Negative space confounds it, so it must be read together with phase — on its own it only describes structure, it does not judge naturalness.</p>
+        <img src="../assets/phase.jpg" alt="Fourier phase versus amplitude swap experiment; structure follows the phase donor" loading="lazy">
+      </div>
+      <div class="lens-card rv">
+        <div class="tag">pc</div>
+        <h3>Phase congruency</h3>
+        <div class="regime">home regime · coarse ridges · jade cyan</div>
+        <p>An illumination-invariant structural feature map. In Cold River, PC concentrates on the boat; in A Thousand Li, it spreads along the brushwork.</p>
+        <img src="../assets/pc.jpg" alt="Phase congruency heatmaps: sparse strong features of the cold river versus dense texture of A Thousand Li" loading="lazy">
+      </div>
+      <div class="lens-card rv">
+        <div class="tag">spiral</div>
+        <h3>Golden spiral</h3>
+        <div class="regime">home regime · spiral arms · violet</div>
+        <p>PC-weighted centroid vs. φ golden points. An off-center subject aligns; a centered one is still judged legal. A reference, not a verdict.</p>
+        <img src="../assets/spiral.jpg" alt="Golden spiral over the Bada ink bird, centroid aligned to a golden-section point" loading="lazy">
+      </div>
+      <div class="lens-card wide rv">
+        <div class="tag">gabor</div>
+        <h3>Material plasticity</h3>
+        <div class="regime">home regime · woven lattice · desaturated steel</div>
+        <p>Low orientation entropy + high anisotropy = smooth-gradient plastic; high entropy = natural brushwork. A full-spectrum aurora sweep is exactly what this lens measures as plastic — which is why the home page refuses it.</p>
+        <div class="bars">
+          <div class="bar"><i style="width:69.6%"></i><span>aurora 0.696 · plastic</span></div>
+          <div class="bar"><i style="width:99.5%"></i><span>Qianli 0.995 · natural</span></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<section id="redlines">
+<section id="refuse">
   <div class="wrap">
-    <div class="eyebrow"><span class="n">02</span><span>three gates</span><span class="bar"></span></div>
-    <h2 class="sec-head">Three gates. Block every &ldquo;looks fine.&rdquo;</h2>
-    <p class="sec-lead">No &ldquo;looks good&rdquo; without seeing the output, no reskinning after two rejections, no templating vague tech words. Pass all three, and the image is actually right.</p>
+    <div class="eyebrow"><span class="n">03</span><span>it actually refuses</span><span class="bar"></span></div>
+    <h2 class="sec-head">Block every &ldquo;looks fine.&rdquo;</h2>
+    <p class="sec-lead">The three gates are the doctrine; the terminal is the evidence. No &ldquo;looks good&rdquo; without seeing the output, no reskinning after two rejections, no templating vague tech words. Missing any piece, the interface never produces the word &ldquo;pass.&rdquo;</p>
     <div class="lines">
       <div class="line-item glass rv">
         <div class="seal">I</div>
@@ -250,12 +326,22 @@
         </div>
       </div>
     </div>
+    <div class="term rv">
+      <span class="cap">Not a mock-up — real output of aos.py verdict</span>
+      <span class="no">⛔ Refusing to issue &ldquo;aesthetic pass&rdquo;:</span>
+      <span class="dim">   - Aesthetic proposition (write one with propose)</span>
+      <span class="dim">   - Taste brief missing purpose, audience, signature move, decisions 0/3, non-goals &lt;2</span>
+      <span class="dim">   - Artifact evidence 0 (need ≥2, different breakpoints or states)</span>
+      <span class="dim">   - Latest artifact has no quality critique: measured structure ≠ judged quality</span>
+      <span class="dim">   - Aesthetic reason under 20 characters (now 19)</span>
+      <span class="ok">No verdict issued. You may only say &ldquo;technical pass, aesthetic pending.&rdquo;</span>
+    </div>
   </div>
 </section>
 
 <section id="loop">
   <div class="wrap">
-    <div class="eyebrow"><span class="n">03</span><span>end-to-end loop</span><span class="bar"></span></div>
+    <div class="eyebrow"><span class="n">04</span><span>end-to-end loop</span><span class="bar"></span></div>
     <h2 class="sec-head">Give a direction. Get an image. No rework.</h2>
     <p class="sec-lead">Real case, &ldquo;Lone Fisherman on a Cold River&rdquo;: generate → check → fails, fix it itself → check again → release. Four rounds is a training process, not something you need every time.</p>
     <div class="flow rv">
@@ -268,54 +354,11 @@
   </div>
 </section>
 
-<section id="lenses">
-  <div class="wrap">
-    <div class="eyebrow"><span class="n">04</span><span>five Euler lenses</span><span class="bar"></span></div>
-    <h2 class="sec-head">Euler&rsquo;s formula. Not mysticism.</h2>
-    <p class="sec-lead"><code>e^(iθ) = cosθ + i·sinθ</code> has several strictly verifiable structures, migrated into designable, measurable aesthetic signals. The flow field on the home page is these five lenses running live — each its own parameter regime, with particles self-organizing into a different structure.</p>
-    <div class="lens-grid">
-      <div class="lens-card rv">
-        <div class="tag">palette / hue</div>
-        <h3>Hue phase</h3>
-        <p>The hue circle is the unit circle. Complementary = +π, triadic = ±2π/3. Phase rotation derives a harmonious palette, written into the prompt.</p>
-        <img src="../assets/hue.jpg" alt="Hue phase vector plot of A Thousand Li of Rivers and Mountains, concentrated in green-yellow-green and cyan-blue, resultant at 105 degrees" loading="lazy">
-      </div>
-      <div class="lens-card rv">
-        <div class="tag">spectrum</div>
-        <h3>Amplitude spectrum</h3>
-        <p>Fourier |F|² balances texture. Negative space confounds it, so it must be read together with phase — on its own it only describes structure, it does not judge naturalness.</p>
-        <img src="../assets/phase.jpg" alt="Fourier phase versus amplitude swap experiment; structure follows the phase donor" loading="lazy">
-      </div>
-      <div class="lens-card rv">
-        <div class="tag">pc</div>
-        <h3>Phase congruency</h3>
-        <p>An illumination-invariant structural feature map. In Cold River, PC concentrates on the boat; in A Thousand Li, it spreads along the brushwork.</p>
-        <img src="../assets/pc.jpg" alt="Phase congruency heatmaps: sparse strong features of the cold river versus dense texture of A Thousand Li" loading="lazy">
-      </div>
-      <div class="lens-card rv">
-        <div class="tag">spiral</div>
-        <h3>Golden spiral</h3>
-        <p>PC-weighted centroid vs. φ golden points. An off-center subject aligns; a centered one is still judged legal. A reference, not a verdict.</p>
-        <img src="../assets/spiral.jpg" alt="Golden spiral over the Bada ink bird, centroid aligned to a golden-section point" loading="lazy">
-      </div>
-      <div class="lens-card wide rv">
-        <div class="tag">gabor</div>
-        <h3>Material plasticity</h3>
-        <p>Low orientation entropy + high anisotropy = smooth-gradient plastic; high entropy = natural brushwork.</p>
-        <div class="bars">
-          <div class="bar"><i style="width:69.6%"></i><span>aurora 0.696 · plastic</span></div>
-          <div class="bar"><i style="width:99.5%"></i><span>Qianli 0.995 · natural</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section id="appreciate">
   <div class="wrap">
     <div class="eyebrow"><span class="n">05</span><span>appreciate</span><span class="bar"></span></div>
     <h2 class="sec-head">Can&rsquo;t say why it&rsquo;s good? It will.</h2>
-    <p class="sec-lead">The first two lenses judge your own work. But there&rsquo;s a more common case: you see something good, feel it is good, and can&rsquo;t say why. <code>appreciate</code> does that — any work, including other people&rsquo;s, no red lines, no pass/fail.</p>
+    <p class="sec-lead">You see something good, feel it is good, and can&rsquo;t say why. <code>appreciate</code> does that — any work, including other people&rsquo;s, no red lines, no pass/fail.</p>
     <div class="term rv">
       <span class="cap">How it stops itself from making things up</span>
       <span class="no">Measurement first:</span>
@@ -355,20 +398,129 @@ python scripts/test_euler_lens.py   <span class="c"># 18 assertions, Euler lense
 python scripts/aos.py init --project my-project
 python scripts/aos.py propose <span class="p">"for [audience] doing [task] convey [emotion] via [form]"</span>
     </div>
-    <a class="back" href="./">← Back to the flow field</a>
+    <a class="back" href="./">&larr; Back to the flow field</a>
   </div>
 </section>
 
 <footer>
   <div class="wrap foot-in">
     <div>Aesthetics-OS · aesthetics as judgment, not decoration.</div>
-    <div><a href="https://github.com/Greatbeing/Aesthetics-OS">GitHub</a> · <a href="../">中文</a> · MIT © 2026 Greatbeing</div>
+    <div><a href="https://github.com/Greatbeing/Aesthetics-OS">GitHub</a> · <a href="../detail.html">中文</a> · MIT © 2026 Greatbeing</div>
   </div>
 </footer>
 
 <script>
-  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.1});
-  document.querySelectorAll(".rv").forEach(el=>io.observe(el));
+  /* Ambient field on the content page: same self-organizing rules as home,
+     run quiet. No pointer intervention — while reading, the hand should
+     not disturb it. */
+  (() => {
+    "use strict";
+    const CS=6, MAXV=4, HUE_ARC=64, HUE_DRIFT=6, ANCHOR=12;
+    const canvas=document.getElementById("art");
+    const ctx=canvas.getContext("2d",{alpha:false});
+    const off=document.createElement("canvas"), octx=off.getContext("2d");
+    const bloom=document.createElement("canvas"), bctx=bloom.getContext("2d");
+    const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let cw,ch,dpr,GW,GH,ph,tmp,img,px32,N,ax,ay,aa,hueDrift=0;
+    const LUT=new Uint8Array(1080);
+    for(let i=0;i<360;i++){
+      const h=i/360,s=.78,l=.6,q=l+s-l*s,p=2*l-q;
+      const f=t=>{t=(t+1)%1;if(t<1/6)return p+(q-p)*6*t;if(t<.5)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;};
+      LUT[i*3]=Math.round(f(h+1/3)*255);LUT[i*3+1]=Math.round(f(h)*255);LUT[i*3+2]=Math.round(f(h-1/3)*255);
+    }
+    const M={sAngle:.7,sDist:9,turn:.45,speed:1,dep:.34,decay:.94,jitter:.08};
+    function sense(x,y){
+      let xi=x|0,yi=y|0;
+      if(xi<0)xi=(xi%GW+GW)%GW;else if(xi>=GW)xi%=GW;
+      if(yi<0)yi=(yi%GH+GH)%GH;else if(yi>=GH)yi%=GH;
+      return ph[yi*GW+xi];
+    }
+    function step(){
+      const w=GW,h=GH,a=ph,b=tmp,k=1/12,dec=M.decay;
+      for(let y=0;y<h;y++){
+        const ym=((y-1+h)%h)*w,yc=y*w,yp=((y+1)%h)*w;
+        for(let x=0;x<w;x++){
+          const xm=(x-1+w)%w,xp=(x+1)%w;
+          b[yc+x]=(a[ym+xm]+a[ym+x]+a[ym+xp]+a[yc+xm]+a[yc+xp]+a[yp+xm]+a[yp+x]+a[yp+xp]+a[yc+x]*4)*k*dec;
+        }
+      }
+      const t0=ph;ph=tmp;tmp=t0;
+      const sa=M.sAngle,sd=M.sDist,turn=M.turn,spd=M.speed,dep=M.dep,jit=M.jitter;
+      for(let i=0;i<N;i++){
+        let x=ax[i],y=ay[i],ang=aa[i];
+        const fc=sense(x+Math.cos(ang)*sd,y+Math.sin(ang)*sd);
+        const fl=sense(x+Math.cos(ang-sa)*sd,y+Math.sin(ang-sa)*sd);
+        const fr=sense(x+Math.cos(ang+sa)*sd,y+Math.sin(ang+sa)*sd);
+        if(fc>fl&&fc>fr){}
+        else if(fc<fl&&fc<fr){ang+=(Math.random()<.5?-1:1)*turn;}
+        else if(fl>fr){ang-=turn;}
+        else if(fr>fl){ang+=turn;}
+        ang+=(Math.random()-.5)*jit;
+        x+=Math.cos(ang)*spd;y+=Math.sin(ang)*spd;
+        if(x<0)x+=GW;else if(x>=GW)x-=GW;
+        if(y<0)y+=GH;else if(y>=GH)y-=GH;
+        const idx=(y|0)*GW+(x|0),v=ph[idx]+dep;ph[idx]=v>MAXV?MAXV:v;
+        ax[i]=x;ay[i]=y;aa[i]=ang;
+      }
+      const k2=Math.max(1,(N*.004)|0);
+      for(let j=0;j<k2;j++){
+        const i=(Math.random()*N)|0;
+        ax[i]=Math.random()*GW;ay[i]=Math.random()*GH;aa[i]=Math.random()*Math.PI*2;
+      }
+    }
+    function render(){
+      const w=GW,h=GH,a=ph,d=px32,base=(ANCHOR+hueDrift)%360;
+      for(let y=0;y<h;y++){
+        const row=y*w,hy=(y/h-.5)*HUE_ARC*.5;
+        for(let x=0;x<w;x++){
+          const v=a[row+x];
+          if(v<=.006){d[row+x]=0xff000000;continue;}
+          let t=v*.42;if(t>1)t=1;
+          const g=t*t*(3-2*t);
+          const hh=(base+(x/w-.5)*HUE_ARC+hy+t*18+720)%360,o=(hh|0)*3;
+          d[row+x]=(0xff000000|((LUT[o+2]*g)|0)<<16|((LUT[o+1]*g)|0)<<8|((LUT[o]*g)|0))>>>0;
+        }
+      }
+      octx.putImageData(img,0,0);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
+      ctx.imageSmoothingEnabled=true;
+      ctx.drawImage(off,0,0,cw,ch);
+      bctx.drawImage(off,0,0,bloom.width,bloom.height);
+      ctx.globalCompositeOperation="lighter";ctx.globalAlpha=.62;
+      ctx.drawImage(bloom,0,0,cw,ch);
+      ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
+    }
+    function resize(){
+      dpr=Math.min(devicePixelRatio||1,1.5);
+      cw=innerWidth;ch=innerHeight;
+      canvas.width=Math.floor(cw*dpr);canvas.height=Math.floor(ch*dpr);
+      GW=Math.max(40,Math.ceil(cw/CS));GH=Math.max(40,Math.ceil(ch/CS));
+      ph=new Float32Array(GW*GH);tmp=new Float32Array(GW*GH);
+      off.width=GW;off.height=GH;
+      img=octx.createImageData(GW,GH);px32=new Uint32Array(img.data.buffer);
+      bloom.width=Math.max(8,(GW/3)|0);bloom.height=Math.max(8,(GH/3)|0);
+      N=Math.max(2500,Math.min(7000,Math.round(cw*ch/220)));
+      ax=new Float32Array(N);ay=new Float32Array(N);aa=new Float32Array(N);
+      for(let i=0;i<N;i++){ax[i]=Math.random()*GW;ay[i]=Math.random()*GH;aa[i]=Math.random()*Math.PI*2;}
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.fillStyle="rgb(7,7,15)";ctx.fillRect(0,0,cw,ch);
+      for(let i=0;i<140;i++)step();
+      render();
+    }
+    let lastT=performance.now();
+    function tick(){
+      const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+      hueDrift=(hueDrift+HUE_DRIFT*dt)%360;
+      step();render();
+      requestAnimationFrame(tick);
+    }
+    addEventListener("resize",resize);
+    resize();
+    if(!reduce)requestAnimationFrame(tick);
+    const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.1});
+    document.querySelectorAll(".rv").forEach(el=>io.observe(el));
+  })();
 </script>
 </body>
 </html>

@@ -39,13 +39,16 @@
   ::selection{background:var(--seal);color:#fff}
   :focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius:4px}
 
-  /* 静态氛围：内容页不要流场，只要一点颗粒和暗角 */
+  /* 环境流场：与首页同一套自组织规则，低强度运行——
+     阅读区浮在同一片活物之上，而不是换了一个死背景 */
+  #art{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+  #veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:rgba(7,7,15,.86)}
   #vignette{
-    position:fixed;inset:0;z-index:0;pointer-events:none;
+    position:fixed;inset:0;z-index:2;pointer-events:none;
     background:radial-gradient(ellipse 90% 70% at 50% 0%, rgba(216,52,76,.07), rgba(7,7,15,0) 60%);
   }
   #grain{
-    position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;
+    position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.05;
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   }
 
@@ -100,6 +103,20 @@
   .term .ok{color:#7fc98a}
   .term .cap{color:var(--faint);display:block;margin-bottom:10px;letter-spacing:.08em}
 
+  /* 开篇三件事：悬停 / 点击 / 五个点 */
+  .triad{margin-top:30px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .triad .cell{
+    padding:clamp(20px,2.6vw,28px);border-radius:16px;
+    background:var(--glass-strong);border:1px solid var(--edge);
+  }
+  .triad .k{
+    font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--seal);display:block;margin-bottom:10px;
+  }
+  .triad h3{font-size:1.12rem;font-weight:700;margin-bottom:8px}
+  .triad p{font-size:.96rem;color:var(--dim)}
+  @media(max-width:820px){.triad{grid-template-columns:1fr}}
+
   .lines{margin-top:30px;display:grid;gap:16px}
   .line-item{
     display:grid;grid-template-columns:64px 1fr;gap:clamp(18px,2.6vw,32px);
@@ -138,6 +155,7 @@
     color:var(--dim);margin-bottom:10px;
   }
   .lens-card h3{font-size:1.2rem;font-weight:700;margin-bottom:8px}
+  .lens-card .regime{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--seal);margin:0 0 10px}
   .lens-card p{font-size:.98rem;color:var(--dim);margin-bottom:16px}
   .lens-card img{width:100%;border-radius:8px;margin-top:auto;border:1px solid var(--edge)}
   .lens-card.wide{grid-column:1 / -1}
@@ -186,48 +204,107 @@
 </head>
 <body>
 
+<canvas id="art" aria-hidden="true"></canvas>
+<div id="veil" aria-hidden="true"></div>
 <div id="vignette" aria-hidden="true"></div>
 <div id="grain" aria-hidden="true"></div>
 
 <header class="top">
   <div class="top-in">
     <a class="brand" href="./">Aesthetics<b>-OS</b></a>
-    <a href="#refuse">拒绝</a>
-    <a href="#redlines">红线</a>
-    <a href="#loop">闭环</a>
+    <a href="#alive">活着</a>
     <a href="#lenses">透镜</a>
+    <a href="#refuse">拒绝</a>
+    <a href="#loop">闭环</a>
     <a href="#appreciate">解读</a>
     <a href="try.html">试一次</a>
     <a href="#install">安装</a>
     <span class="spacer"></span>
     <a class="gh" href="https://github.com/Greatbeing/Aesthetics-OS">GitHub</a>
-    <a class="lang" href="en/">EN</a>
+    <a class="lang" href="en/detail.html">EN</a>
   </div>
 </header>
 
-<section id="refuse">
+<section id="alive">
   <div class="wrap">
-    <div class="eyebrow"><span class="n">01</span><span>它真的会拒绝</span><span class="bar"></span></div>
-    <h2 class="sec-head">它怎么做到一次就对。</h2>
-    <p class="sec-lead">生成的图先过三道门，过不了 AI 自己改，改到过为止。这不是示意，是 <code>aos.py verdict</code> 的真实输出——缺任何一项证据，接口不产出“通过”这个词。</p>
-    <div class="term rv">
-      <span class="cap">$ python scripts/aos.py verdict --aesthetic pass</span>
-      <span class="no">⛔ 拒绝签发「审美通过」：</span>
-      <span class="dim">   - 审美命题（用 propose 写一句）</span>
-      <span class="dim">   - 品味简报缺 目的、受众、标志性动作、决策 0/3、非目标 &lt;2</span>
-      <span class="dim">   - 成品证据 0 份（需 ≥2，覆盖不同断点或状态）</span>
-      <span class="dim">   - 最新成品没有质量审判：测过结构 ≠ 评过质量</span>
-      <span class="dim">   - 审美结论理由不足 20 字（现在 19 字）</span>
-      <span class="ok">未签发任何结论。只能说「技术通过，审美暂定」。</span>
+    <div class="eyebrow"><span class="n">01</span><span>它活着</span><span class="bar"></span></div>
+    <h2 class="sec-head">你刚才看到的，不是动画。</h2>
+    <p class="sec-lead">没有预设图形。上万个粒子各自只做三件事：嗅探信息素、朝最浓处转向、留下自己的痕迹。网络从正反馈里长出来——像黏菌在培养皿里解迷宫。你的手，是这套系统唯一的外部干预。</p>
+    <div class="triad">
+      <div class="cell rv">
+        <span class="k">hover · 营养源</span>
+        <h3>悬停即喂养</h3>
+        <p>指针停在哪里，信息素就在哪里注入；周围的枝杈朝你的手生长。移开，系统回到自己的节奏。</p>
+      </div>
+      <div class="cell rv">
+        <span class="k">click · 冲击</span>
+        <h3>点击即扰动</h3>
+        <p>在网络上开一个洞，然后看它自己长回来。受扰 → 自组织恢复：这不是回放，是正在发生的计算。</p>
+      </div>
+      <div class="cell rv">
+        <span class="k">dots · 体制</span>
+        <h3>五个点，五种规则</h3>
+        <p>同一套局部规则，不同的传感器与衰减。切换不是换贴图，是换物理——结构在原地重组。</p>
+      </div>
+    </div>
+    <p class="sec-lead" style="margin-top:26px">结构由规则涌现，颜色由相位涌现。两者都不曾被画出来。这一页背后跑着的，就是同一片场。</p>
+    <a class="back" href="./">← 回到流场，亲手试</a>
+  </div>
+</section>
+
+<section id="lenses">
+  <div class="wrap">
+    <div class="eyebrow"><span class="n">02</span><span>欧拉五透镜</span><span class="bar"></span></div>
+    <h2 class="sec-head">欧拉公式，不是玄学。</h2>
+    <p class="sec-lead"><code>e^(iθ)=cosθ+i·sinθ</code> 有几条可严格验证的结构，迁移成可设计、可测量的美学信号。首页那片流场就是它们在跑：五条透镜各是一套参数体制；下面的图，是它们在真实作品里的测量依据。</p>
+    <div class="lens-grid">
+      <div class="lens-card rv">
+        <div class="tag">palette / hue</div>
+        <h3>色相相位</h3>
+        <div class="regime">首页体制 · 胞状网络 · 朱砂余烬</div>
+        <p>色相环 = 单位圆。互补 = +π，三角 = ±2π/3。相位旋转推出和谐调色板，写进生成 prompt。</p>
+        <img src="assets/hue.jpg" alt="千里江山的色相相位向量图，集中于绿黄绿与青蓝，合成向量105度" loading="lazy">
+      </div>
+      <div class="lens-card rv">
+        <div class="tag">spectrum</div>
+        <h3>幅度谱</h3>
+        <div class="regime">首页体制 · 细雾与环 · 金</div>
+        <p>傅里叶 |F|² 纹理平衡。留白会混淆，须合看——所以它只描述结构，不裁决自然度。</p>
+        <img src="assets/phase.jpg" alt="傅里叶相位与幅度互换实验，结构跟随相位供体" loading="lazy">
+      </div>
+      <div class="lens-card rv">
+        <div class="tag">pc</div>
+        <h3>相位一致性</h3>
+        <div class="regime">首页体制 · 粗脊动脉 · 玉青</div>
+        <p>光照不变的结构特征图。寒江 PC 集中在孤舟，千里江山沿皴笔弥散。</p>
+        <img src="assets/pc.jpg" alt="相位一致性热图，寒江稀疏强特征对比千里江山密集纹理" loading="lazy">
+      </div>
+      <div class="lens-card rv">
+        <div class="tag">spiral</div>
+        <h3>黄金螺线</h3>
+        <div class="regime">首页体制 · 螺线臂 · 紫</div>
+        <p>PC 权重重心 vs φ 黄金点。偏心主体贴合，居中判合法。参照非裁决。</p>
+        <img src="assets/spiral.jpg" alt="黄金螺线叠加八大孤鸟，重心贴合黄金分割点" loading="lazy">
+      </div>
+      <div class="lens-card wide rv">
+        <div class="tag">gabor</div>
+        <h3>材质塑料感</h3>
+        <div class="regime">首页体制 · 编织格 · 低饱和钢蓝</div>
+        <p>方向熵低 + 各向异性高 = 平滑渐变塑料感；方向熵高 = 自然笔意。全色环横铺的 aurora 渐变，正是被这一档量出塑料感的东西——所以首页不用它。</p>
+        <div class="bars">
+          <div class="bar"><i style="width:69.6%"></i><span>aurora 0.696 · 塑料</span></div>
+          <div class="bar"><i style="width:99.5%"></i><span>千里江山 0.995 · 自然</span></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<section id="redlines">
+<section id="refuse">
   <div class="wrap">
-    <div class="eyebrow"><span class="n">02</span><span>三道门</span><span class="bar"></span></div>
+    <div class="eyebrow"><span class="n">03</span><span>它真的会拒绝</span><span class="bar"></span></div>
     <h2 class="sec-head">挡住所有「看起来行」。</h2>
-    <p class="sec-lead">没看过成品不许说好看，两次被拒不换皮，宽泛科技词不套模板。过了三道门，图才是真的对。</p>
+    <p class="sec-lead">三道门是教义，终端是证据：没看过成品不许说好看，两次被拒不换皮，宽泛科技词不套模板。缺任何一项，接口不产出“通过”这个词。</p>
     <div class="lines">
       <div class="line-item glass rv">
         <div class="seal">壹</div>
@@ -251,12 +328,22 @@
         </div>
       </div>
     </div>
+    <div class="term rv">
+      <span class="cap">这不是示意——aos.py verdict 的真实输出</span>
+      <span class="no">⛔ 拒绝签发「审美通过」：</span>
+      <span class="dim">   - 审美命题（用 propose 写一句）</span>
+      <span class="dim">   - 品味简报缺 目的、受众、标志性动作、决策 0/3、非目标 &lt;2</span>
+      <span class="dim">   - 成品证据 0 份（需 ≥2，覆盖不同断点或状态）</span>
+      <span class="dim">   - 最新成品没有质量审判：测过结构 ≠ 评过质量</span>
+      <span class="dim">   - 审美结论理由不足 20 字（现在 19 字）</span>
+      <span class="ok">未签发任何结论。只能说「技术通过，审美暂定」。</span>
+    </div>
   </div>
 </section>
 
 <section id="loop">
   <div class="wrap">
-    <div class="eyebrow"><span class="n">03</span><span>端到端闭环</span><span class="bar"></span></div>
+    <div class="eyebrow"><span class="n">04</span><span>端到端闭环</span><span class="bar"></span></div>
     <h2 class="sec-head">给方向，出图。不用改。</h2>
     <p class="sec-lead">真实案例「寒江独钓」：生成 → 检查 → 不过，自己改 → 再过 → 放行。四轮迭代是训练过程，不是每次都要这样。</p>
     <div class="flow rv">
@@ -266,49 +353,6 @@
       <img src="assets/loop.jpg" alt="寒江独钓四轮迭代对比：R1至R3均revise，孤舟从浓墨跳脱逐步缩小柔化，R4通过pass融入雾中墨影" loading="lazy">
       <figcaption>loop · 寒江独钓 R1 → R4</figcaption>
     </figure>
-  </div>
-</section>
-
-<section id="lenses">
-  <div class="wrap">
-    <div class="eyebrow"><span class="n">04</span><span>欧拉五透镜</span><span class="bar"></span></div>
-    <h2 class="sec-head">欧拉公式，不是玄学。</h2>
-    <p class="sec-lead"><code>e^(iθ)=cosθ+i·sinθ</code> 有几条可严格验证的结构，迁移成可设计、可测量的美学信号。首页那片流场就是它们在跑——五条透镜各自是一套参数体制，粒子在其中自组织出不同的结构。</p>
-    <div class="lens-grid">
-      <div class="lens-card rv">
-        <div class="tag">palette / hue</div>
-        <h3>色相相位</h3>
-        <p>色相环 = 单位圆。互补 = +π，三角 = ±2π/3。相位旋转推出和谐调色板，写进生成 prompt。</p>
-        <img src="assets/hue.jpg" alt="千里江山的色相相位向量图，集中于绿黄绿与青蓝，合成向量105度" loading="lazy">
-      </div>
-      <div class="lens-card rv">
-        <div class="tag">spectrum</div>
-        <h3>幅度谱</h3>
-        <p>傅里叶 |F|² 纹理平衡。留白会混淆，须合看——所以它只描述结构，不裁决自然度。</p>
-        <img src="assets/phase.jpg" alt="傅里叶相位与幅度互换实验，结构跟随相位供体" loading="lazy">
-      </div>
-      <div class="lens-card rv">
-        <div class="tag">pc</div>
-        <h3>相位一致性</h3>
-        <p>光照不变的结构特征图。寒江 PC 集中在孤舟，千里江山沿皴笔弥散。</p>
-        <img src="assets/pc.jpg" alt="相位一致性热图，寒江稀疏强特征对比千里江山密集纹理" loading="lazy">
-      </div>
-      <div class="lens-card rv">
-        <div class="tag">spiral</div>
-        <h3>黄金螺线</h3>
-        <p>PC 权重重心 vs φ 黄金点。偏心主体贴合，居中判合法。参照非裁决。</p>
-        <img src="assets/spiral.jpg" alt="黄金螺线叠加八大孤鸟，重心贴合黄金分割点" loading="lazy">
-      </div>
-      <div class="lens-card wide rv">
-        <div class="tag">gabor</div>
-        <h3>材质塑料感</h3>
-        <p>方向熵低 + 各向异性高 = 平滑渐变塑料感；方向熵高 = 自然笔意。</p>
-        <div class="bars">
-          <div class="bar"><i style="width:69.6%"></i><span>aurora 0.696 · 塑料</span></div>
-          <div class="bar"><i style="width:99.5%"></i><span>千里江山 0.995 · 自然</span></div>
-        </div>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -363,13 +407,121 @@
 <footer>
   <div class="wrap foot-in">
     <div>Aesthetics-OS · 让审美成为判断，不是装饰。</div>
-    <div><a href="https://github.com/Greatbeing/Aesthetics-OS">GitHub</a> · <a href="en/">English</a> · MIT © 2026 Greatbeing</div>
+    <div><a href="https://github.com/Greatbeing/Aesthetics-OS">GitHub</a> · <a href="en/detail.html">English</a> · MIT © 2026 Greatbeing</div>
   </div>
 </footer>
 
 <script>
-  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.1});
-  document.querySelectorAll(".rv").forEach(el=>io.observe(el));
+  /* 内容页的环境流场：与首页同一套自组织规则，低强度运行。
+     无指针干预——阅读时，手不该打扰它。 */
+  (() => {
+    "use strict";
+    const CS=6, MAXV=4, HUE_ARC=64, HUE_DRIFT=6, ANCHOR=12;
+    const canvas=document.getElementById("art");
+    const ctx=canvas.getContext("2d",{alpha:false});
+    const off=document.createElement("canvas"), octx=off.getContext("2d");
+    const bloom=document.createElement("canvas"), bctx=bloom.getContext("2d");
+    const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let cw,ch,dpr,GW,GH,ph,tmp,img,px32,N,ax,ay,aa,hueDrift=0;
+    const LUT=new Uint8Array(1080);
+    for(let i=0;i<360;i++){
+      const h=i/360,s=.78,l=.6,q=l+s-l*s,p=2*l-q;
+      const f=t=>{t=(t+1)%1;if(t<1/6)return p+(q-p)*6*t;if(t<.5)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;};
+      LUT[i*3]=Math.round(f(h+1/3)*255);LUT[i*3+1]=Math.round(f(h)*255);LUT[i*3+2]=Math.round(f(h-1/3)*255);
+    }
+    const M={sAngle:.7,sDist:9,turn:.45,speed:1,dep:.34,decay:.94,jitter:.08};
+    function sense(x,y){
+      let xi=x|0,yi=y|0;
+      if(xi<0)xi=(xi%GW+GW)%GW;else if(xi>=GW)xi%=GW;
+      if(yi<0)yi=(yi%GH+GH)%GH;else if(yi>=GH)yi%=GH;
+      return ph[yi*GW+xi];
+    }
+    function step(){
+      const w=GW,h=GH,a=ph,b=tmp,k=1/12,dec=M.decay;
+      for(let y=0;y<h;y++){
+        const ym=((y-1+h)%h)*w,yc=y*w,yp=((y+1)%h)*w;
+        for(let x=0;x<w;x++){
+          const xm=(x-1+w)%w,xp=(x+1)%w;
+          b[yc+x]=(a[ym+xm]+a[ym+x]+a[ym+xp]+a[yc+xm]+a[yc+xp]+a[yp+xm]+a[yp+x]+a[yp+xp]+a[yc+x]*4)*k*dec;
+        }
+      }
+      const t0=ph;ph=tmp;tmp=t0;
+      const sa=M.sAngle,sd=M.sDist,turn=M.turn,spd=M.speed,dep=M.dep,jit=M.jitter;
+      for(let i=0;i<N;i++){
+        let x=ax[i],y=ay[i],ang=aa[i];
+        const fc=sense(x+Math.cos(ang)*sd,y+Math.sin(ang)*sd);
+        const fl=sense(x+Math.cos(ang-sa)*sd,y+Math.sin(ang-sa)*sd);
+        const fr=sense(x+Math.cos(ang+sa)*sd,y+Math.sin(ang+sa)*sd);
+        if(fc>fl&&fc>fr){}
+        else if(fc<fl&&fc<fr){ang+=(Math.random()<.5?-1:1)*turn;}
+        else if(fl>fr){ang-=turn;}
+        else if(fr>fl){ang+=turn;}
+        ang+=(Math.random()-.5)*jit;
+        x+=Math.cos(ang)*spd;y+=Math.sin(ang)*spd;
+        if(x<0)x+=GW;else if(x>=GW)x-=GW;
+        if(y<0)y+=GH;else if(y>=GH)y-=GH;
+        const idx=(y|0)*GW+(x|0),v=ph[idx]+dep;ph[idx]=v>MAXV?MAXV:v;
+        ax[i]=x;ay[i]=y;aa[i]=ang;
+      }
+      const k2=Math.max(1,(N*.004)|0);
+      for(let j=0;j<k2;j++){
+        const i=(Math.random()*N)|0;
+        ax[i]=Math.random()*GW;ay[i]=Math.random()*GH;aa[i]=Math.random()*Math.PI*2;
+      }
+    }
+    function render(){
+      const w=GW,h=GH,a=ph,d=px32,base=(ANCHOR+hueDrift)%360;
+      for(let y=0;y<h;y++){
+        const row=y*w,hy=(y/h-.5)*HUE_ARC*.5;
+        for(let x=0;x<w;x++){
+          const v=a[row+x];
+          if(v<=.006){d[row+x]=0xff000000;continue;}
+          let t=v*.42;if(t>1)t=1;
+          const g=t*t*(3-2*t);
+          const hh=(base+(x/w-.5)*HUE_ARC+hy+t*18+720)%360,o=(hh|0)*3;
+          d[row+x]=(0xff000000|((LUT[o+2]*g)|0)<<16|((LUT[o+1]*g)|0)<<8|((LUT[o]*g)|0))>>>0;
+        }
+      }
+      octx.putImageData(img,0,0);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
+      ctx.imageSmoothingEnabled=true;
+      ctx.drawImage(off,0,0,cw,ch);
+      bctx.drawImage(off,0,0,bloom.width,bloom.height);
+      ctx.globalCompositeOperation="lighter";ctx.globalAlpha=.62;
+      ctx.drawImage(bloom,0,0,cw,ch);
+      ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
+    }
+    function resize(){
+      dpr=Math.min(devicePixelRatio||1,1.5);
+      cw=innerWidth;ch=innerHeight;
+      canvas.width=Math.floor(cw*dpr);canvas.height=Math.floor(ch*dpr);
+      GW=Math.max(40,Math.ceil(cw/CS));GH=Math.max(40,Math.ceil(ch/CS));
+      ph=new Float32Array(GW*GH);tmp=new Float32Array(GW*GH);
+      off.width=GW;off.height=GH;
+      img=octx.createImageData(GW,GH);px32=new Uint32Array(img.data.buffer);
+      bloom.width=Math.max(8,(GW/3)|0);bloom.height=Math.max(8,(GH/3)|0);
+      N=Math.max(2500,Math.min(7000,Math.round(cw*ch/220)));
+      ax=new Float32Array(N);ay=new Float32Array(N);aa=new Float32Array(N);
+      for(let i=0;i<N;i++){ax[i]=Math.random()*GW;ay[i]=Math.random()*GH;aa[i]=Math.random()*Math.PI*2;}
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.fillStyle="rgb(7,7,15)";ctx.fillRect(0,0,cw,ch);
+      for(let i=0;i<140;i++)step();
+      render();
+    }
+    let lastT=performance.now();
+    function tick(){
+      const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+      hueDrift=(hueDrift+HUE_DRIFT*dt)%360;
+      step();render();
+      requestAnimationFrame(tick);
+    }
+    addEventListener("resize",resize);
+    resize();
+    if(!reduce)requestAnimationFrame(tick);
+    const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.1});
+    document.querySelectorAll(".rv").forEach(el=>io.observe(el));
+  })();
 </script>
 </body>
 </html>

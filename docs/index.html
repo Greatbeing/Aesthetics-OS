@@ -168,7 +168,12 @@
   const CS = 4;                 // 信息素网格边长（CSS px）
   const MAXV = 4.0;             // 信息素上限
   const PREWARM = 180;          // 首帧前预演步数：打开即见结构，而不是一片空白
-  const HUE_SPEED = 14;         // 色相相位时钟：度/秒
+  /* 配色教义：全色环横铺 = 本项目自己拒绝的 aurora 塑料感（见方向熵一节）。
+     改为窄谐波色带（色相环上的相邻弧）+ 慢漂移：任一时刻和谐克制，
+     长时间看仍千变万化。每道透镜有签名色族；开场落在朱砂-余烬族，与印章红同源。 */
+  const HUE_ARC = 64;           // 任一时刻的色带宽（度）
+  const HUE_DRIFT = 6;          // 色带中心漂移：度/秒，60 秒一圈
+  const ANCHOR = { palette:12, spectrum:46, pc:168, spiral:288, gabor:214 };
   const RESEED = 0.004;         // 每帧重新播种比例：持续探索，结构永不冻结
   const SPIRAL_B = 0.3063;      // 黄金螺线 r = a·e^(bθ)
   const BG = "rgb(7,7,15)";
@@ -203,30 +208,35 @@
   let ph=null, tmp=null, img=null, px32=null;
   let N=0, activeN=0, ax=null, ay=null, aa=null;
   let mode="palette", activeKey=mode, M=MODES[mode];
-  let seed=0, hueClock=0, hovering=false;
+  let seed=0, hueCenter=ANCHOR.palette, hueDrift=0, hovering=false;
   /* 指针状态与点击涟漪：必须在任何会用到它们的函数之前声明 */
   const ptr = { x:0, y:0, on:false, coolUntil:0, sx:0, sy:0 };
   const ripples = [];
   const pendingSows = [];
   const shocks = [];
 
-  /* 色相 → RGB 查表：颜色由相位时钟决定，与结构解耦 */
-  const LUT = new Uint8Array(360*3);
+  /* 色相 → RGB 查表：颜色由相位色带决定，与结构解耦。
+     LUT_LOW 供 gabor 档：低饱和钢蓝 = “塑料”的色彩气质 */
+  const LUT = new Uint8Array(360*3), LUT_LOW = new Uint8Array(360*3);
   (function buildLUT(){
-    for (let i=0;i<360;i++){
-      const h=i/360, s=0.80, l=0.60;
-      const q = l < 0.5 ? l*(1+s) : l+s-l*s, p = 2*l-q;
-      const f = t => {
-        t = (t+1)%1;
-        if (t < 1/6) return p + (q-p)*6*t;
-        if (t < 1/2) return q;
-        if (t < 2/3) return p + (q-p)*(2/3-t)*6;
-        return p;
-      };
-      LUT[i*3]   = Math.round(f(h+1/3)*255);
-      LUT[i*3+1] = Math.round(f(h)*255);
-      LUT[i*3+2] = Math.round(f(h-1/3)*255);
-    }
+    const fill = (tab, s, l) => {
+      for (let i=0;i<360;i++){
+        const h=i/360;
+        const q = l < 0.5 ? l*(1+s) : l+s-l*s, p = 2*l-q;
+        const f = t => {
+          t = (t+1)%1;
+          if (t < 1/6) return p + (q-p)*6*t;
+          if (t < 1/2) return q;
+          if (t < 2/3) return p + (q-p)*(2/3-t)*6;
+          return p;
+        };
+        tab[i*3]   = Math.round(f(h+1/3)*255);
+        tab[i*3+1] = Math.round(f(h)*255);
+        tab[i*3+2] = Math.round(f(h-1/3)*255);
+      }
+    };
+    fill(LUT, 0.78, 0.60);
+    fill(LUT_LOW, 0.30, 0.62);
   })();
 
   function mulberry32(a){
@@ -417,20 +427,22 @@
     }
   }
 
-  /* 信息素场 → 像素：色相 = 相位时钟 + 空间梯度 + 浓度偏移，三者叠加 */
+  /* 信息素场 → 像素：色相 = 色带中心 + 窄空间弧 + 浓度微偏。
+     空间弧只占 HUE_ARC 度：任一时刻是一条谐波色带，不是全谱彩虹 */
   function render(){
-    const w=GW, h=GH, a=ph, d=px32, base=hueClock;
+    const w=GW, h=GH, a=ph, d=px32, base=hueCenter;
+    const lut = activeKey==="gabor" ? LUT_LOW : LUT;
     for (let y=0;y<h;y++){
-      const row=y*w, hy=(y*0.42)|0;
+      const row=y*w, hy=(y/h - 0.5)*HUE_ARC*0.5;
       for (let x=0;x<w;x++){
         const v=a[row+x];
         if (v <= 0.006){ d[row+x] = 0xff000000; continue; }
         let t = v*0.42; if (t > 1) t = 1;
         const g = t*t*(3-2*t);
-        // 浓度越高色相越往后偏：脉络有内部色彩层次（暗边→亮芯），不只是单一颜色
-        const hh = (base + x*0.55 + hy + t*70) % 360;
+        // 浓度微偏 18°：脉络有内部层次（暗边→亮芯），仍留在同族内
+        const hh = (base + (x/w - 0.5)*HUE_ARC + hy + t*18 + 720) % 360;
         const o = (hh|0)*3;
-        d[row+x] = (0xff000000 | ((LUT[o+2]*g)|0)<<16 | ((LUT[o+1]*g)|0)<<8 | ((LUT[o]*g)|0))>>>0;
+        d[row+x] = (0xff000000 | ((lut[o+2]*g)|0)<<16 | ((lut[o+1]*g)|0)<<8 | ((lut[o]*g)|0))>>>0;
       }
     }
     octx.putImageData(img, 0, 0);
@@ -450,14 +462,16 @@
 
     // 粒子本身：让运动可见
     ctx.globalAlpha = 0.30;
-    const o2 = (((hueClock + 40) % 360)|0)*3;
-    ctx.fillStyle = "rgb(" + LUT[o2] + "," + LUT[o2+1] + "," + LUT[o2+2] + ")";
+    const lut2 = activeKey==="gabor" ? LUT_LOW : LUT;
+    const o2 = (((hueCenter + 30) % 360)|0)*3;
+    ctx.fillStyle = "rgb(" + lut2[o2] + "," + lut2[o2+1] + "," + lut2[o2+2] + ")";
     for (let i=0;i<activeN;i++) ctx.fillRect(ax[i]*CS, ay[i]*CS, 1.4, 1.4);
 
     // 营养辉光：只在喂食时出现，让“手在这里起作用”在亮网区也一眼可见
     if (ptr.on && performance.now() >= ptr.coolUntil){
       const R = FEED_R*CS*2.0, gx = ptr.x*CS, gy = ptr.y*CS;
-      const o3 = (((hueClock + 180) % 360)|0)*3;
+      // 互补相位（+π）作小面积强调：色相环教义的直接应用
+      const o3 = (((hueCenter + 180) % 360)|0)*3;
       const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, R);
       gr.addColorStop(0, "rgba(" + LUT[o3] + "," + LUT[o3+1] + "," + LUT[o3+2] + ",0.34)");
       gr.addColorStop(1, "rgba(" + LUT[o3] + "," + LUT[o3+1] + "," + LUT[o3+2] + ",0)");
@@ -519,7 +533,11 @@
     const now = performance.now();
     const dt = Math.min(0.05, (now - lastT)/1000);
     lastT = now;
-    hueClock = (hueClock + HUE_SPEED*dt) % 360;
+    hueDrift = (hueDrift + HUE_DRIFT*dt) % 360;
+    // 色带中心缓动追向「本透镜签名色 + 全局漂移」：切换时色彩戏剧但和谐地过渡
+    const target = (ANCHOR[activeKey] + hueDrift) % 360;
+    const dh = ((target - hueCenter + 540) % 360) - 180;
+    hueCenter = (hueCenter + dh*Math.min(1, dt*2.0) + 360) % 360;
     const c0 = performance.now();
     simStep();
     render();
