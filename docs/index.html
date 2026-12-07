@@ -120,8 +120,8 @@
   .hero{
     position:relative;z-index:5;min-height:100vh;
     display:flex;align-items:flex-end;
-    /* 顶部让出仪器面板，底部让出提示行，命题与 CTA 完整落在首屏内 */
-    padding:clamp(280px,36vh,320px) clamp(20px,5vw,48px) clamp(56px,8vh,72px);
+    /* 底部多留一截，给左下角透镜切换条呼吸空间，避免贴着文字 */
+    padding:clamp(240px,34vh,320px) clamp(20px,5vw,48px) clamp(96px,12vh,120px);
   }
   /* 文字区底部暗化：让流场在文字背后退下去，不与命题争视线 */
   .hero::before{
