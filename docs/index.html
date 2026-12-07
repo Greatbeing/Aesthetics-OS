@@ -37,7 +37,7 @@
   a{color:inherit;text-decoration:none}
   img{display:block;max-width:100%;height:auto}
   ::selection{background:var(--seal);color:#fff}
-  :focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:4px}
+  :focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius:4px}
 
   /* ── 画布层：流场是主角，其余都是注解 ── */
   #art{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
@@ -54,45 +54,36 @@
   /* 滚动越深，画布越暗：让阅读区安静 */
   #dim{position:fixed;inset:0;z-index:1;pointer-events:none;background:var(--void);opacity:0;transition:opacity .4s linear}
 
-  /* ── 仪器面板（左上，常驻） ── */
+  /* ── 透镜切换条（左下，安静）：五个点 = 五种流场，悬停即预览，点击才切换 ── */
   #panel{
-    position:fixed;top:18px;left:18px;z-index:30;
-    padding:16px 18px 14px;min-width:232px;
-    background:var(--glass);border:1px solid var(--edge);border-radius:14px;
+    position:fixed;left:18px;bottom:18px;z-index:30;
+    display:flex;align-items:center;gap:14px;
+    padding:9px 14px;border-radius:999px;
+    background:var(--glass);border:1px solid var(--edge);
     backdrop-filter:blur(14px) saturate(120%);-webkit-backdrop-filter:blur(14px) saturate(120%);
-    box-shadow:0 12px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
+    box-shadow:0 12px 32px rgba(0,0,0,.4);
     font-family:var(--mono);user-select:none;
   }
-  #panel .title{
-    font-size:11px;letter-spacing:.28em;text-transform:uppercase;
-    color:var(--dim);margin-bottom:12px;display:flex;align-items:center;gap:8px;
+  #panel .lens-now{
+    font-family:var(--sans);font-size:12.5px;color:var(--dim);min-width:5.4em;
+    transition:color .2s ease;
   }
-  #panel .title .dot{
-    width:7px;height:7px;border-radius:50%;
-    background:linear-gradient(135deg,var(--coral),var(--magenta));
-    box-shadow:0 0 10px var(--magenta);
+  #panel .dots{display:flex;gap:7px}
+  .dot-btn{
+    width:8px;height:8px;border-radius:50%;cursor:pointer;
+    background:rgba(255,255,255,.18);border:0;padding:0;
+    transition:background .2s ease,transform .2s ease,box-shadow .2s ease;
   }
-  .stat-row{display:flex;justify-content:space-between;align-items:baseline;margin:7px 0;gap:14px}
-  .stat-row .k{font-size:11px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
-  .stat-row .v{font-size:15px;font-variant-numeric:tabular-nums;font-weight:600}
-  .v.lens{color:var(--amber);font-family:var(--sans);font-size:14px}
-  .v.fps{color:var(--coral)}
-  .v.count{color:var(--indigo)}
-  .v.seed{color:var(--dim);font-size:13px}
-  .swatches{display:flex;gap:6px;margin:12px 0 4px}
-  .swatches i{width:100%;height:5px;border-radius:3px;display:block}
-  .btns{display:flex;gap:10px;margin-top:14px}
-  .btns button{
-    flex:1;cursor:pointer;font-family:var(--mono);font-size:12px;font-weight:600;
-    letter-spacing:.06em;color:var(--text);
-    padding:9px 10px;border-radius:10px;border:1px solid var(--edge);
-    background:rgba(255,255,255,.04);
-    transition:transform .12s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease;
+  .dot-btn:hover{background:rgba(255,255,255,.4);transform:scale(1.15)}
+  .dot-btn[aria-pressed="true"]{background:var(--seal);box-shadow:0 0 10px rgba(216,52,76,.7)}
+  #panel .mini-btns{display:flex;gap:6px;padding-left:8px;border-left:1px solid var(--edge)}
+  #panel .mini-btns button{
+    cursor:pointer;width:26px;height:26px;border-radius:8px;border:1px solid var(--edge);
+    background:rgba(255,255,255,.04);color:var(--dim);font-size:13px;line-height:1;
+    display:grid;place-items:center;transition:background .2s ease,color .2s ease,border-color .2s ease;
   }
-  .btns button:hover{background:rgba(255,255,255,.10);border-color:var(--edge-hi)}
-  .btns button:active{transform:translateY(1px) scale(.985)}
-  #regen:hover{box-shadow:0 0 0 1px rgba(126,99,255,.4),0 6px 18px rgba(126,99,255,.25)}
-  #save:hover{box-shadow:0 0 0 1px rgba(255,113,97,.4),0 6px 18px rgba(255,113,97,.25)}
+  #panel .mini-btns button:hover{background:rgba(255,255,255,.1);color:var(--text);border-color:var(--edge-hi)}
+  #panel .mini-btns button:active{transform:translateY(1px)}
 
   /* ── 导航（右上，玻璃药丸） ── */
   nav{
@@ -149,7 +140,7 @@
   }
   .hero .tagline{
     margin-top:26px;font-family:var(--serif);font-weight:600;
-    font-size:clamp(1.3rem,2.4vw,1.85rem);letter-spacing:.04em;color:var(--amber);
+    font-size:clamp(1.3rem,2.4vw,1.85rem);letter-spacing:.04em;color:var(--seal);
     text-shadow:0 2px 24px rgba(0,0,0,.8);
   }
   .hero .sub{
@@ -170,13 +161,6 @@
   .btn-ghost{background:rgba(255,255,255,.05);border:1px solid var(--edge-hi);color:var(--text)}
   .btn-ghost:hover{background:rgba(255,255,255,.11);transform:translateY(-2px)}
 
-  #hint{
-    position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:20;
-    font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--dim);
-    text-transform:uppercase;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.7);
-    transition:opacity .4s ease;
-  }
-
   /* ── 内容区 ── */
   section{position:relative;z-index:5;padding:clamp(64px,9vw,112px) 0}
   .sec-head{
@@ -186,7 +170,7 @@
   }
   .sec-lead{margin-top:18px;max-width:60ch;color:var(--dim);font-size:clamp(1rem,1.4vw,1.1rem)}
   .pad{padding:clamp(24px,3.4vw,40px)}
-  code{font-family:var(--mono);font-size:.92em;color:var(--amber)}
+  code{font-family:var(--mono);font-size:.92em;color:var(--text);opacity:.9}
 
   /* 终端面板：真实输出 */
   .term{
@@ -252,12 +236,12 @@
   }
   .lens-card:hover{transform:translateY(-3px);border-color:var(--edge-hi)}
   .lens-card[aria-pressed="true"]{
-    border-color:rgba(255,184,77,.6);
-    box-shadow:0 0 0 1px rgba(255,184,77,.25),0 24px 60px -20px rgba(255,184,77,.28);
+    border-color:rgba(216,52,76,.55);
+    box-shadow:0 0 0 1px rgba(216,52,76,.22),0 24px 60px -20px rgba(216,52,76,.3);
   }
   .lens-card .tag{
     font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--amber);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;
+    color:var(--dim);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;
   }
   .lens-card .tag .key{
     border:1px solid var(--edge);border-radius:6px;padding:1px 7px;color:var(--dim);letter-spacing:.04em;
@@ -304,30 +288,17 @@
   .rv.in{opacity:1;transform:none}
 
   @media(max-width:640px){
-    /* 窄屏：仪器面板收成一行数据条，把右上角让给导航 */
-    #panel{
-      left:12px;right:12px;top:auto;bottom:12px;min-width:0;
-      padding:10px 14px;display:flex;align-items:center;gap:14px;
-    }
-    #panel .title{margin:0;font-size:10px;letter-spacing:.14em}
-    #panel .title span:not(.dot){display:none}
-    #panel .stat-row{margin:0;gap:6px}
-    #panel .stat-row .k{display:none}
-    #panel .stat-row.opt{display:none}
-    #panel .stat-row .v{font-size:13px}
-    #panel .swatches{display:none}
-    #panel .btns{margin:0;gap:8px;margin-left:auto}
-    #panel .btns button{padding:7px 10px;font-size:11px}
+    /* 窄屏：切换条占满宽度，退到导航下方 */
+    #panel{left:12px;right:12px;bottom:12px;justify-content:space-between}
+    #panel .lens-now{display:none}
     nav{top:12px;right:12px;left:12px;justify-content:space-between;padding:8px 14px;gap:10px}
     .hero{padding-bottom:84px}
-    #hint{display:none}
     .line-item{grid-template-columns:1fr}
     .seal{width:44px;height:44px;font-size:1.2rem}
   }
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     .rv{opacity:1;transform:none;transition:none}
-    #hint{display:none}
   }
 </style>
 </head>
@@ -338,21 +309,18 @@
 <div id="grain" aria-hidden="true"></div>
 <div id="dim" aria-hidden="true"></div>
 
-<div id="panel">
-  <div class="title"><span class="dot"></span>e^(iθ) 流场</div>
-  <div class="stat-row"><span class="k">透镜</span><span class="v lens" id="lensVal">色相相位</span></div>
-  <div class="stat-row"><span class="k">Particles</span><span class="v count" id="countVal">—</span></div>
-  <div class="stat-row opt"><span class="k">FPS</span><span class="v fps" id="fpsVal">—</span></div>
-  <div class="stat-row opt"><span class="k">Seed</span><span class="v seed" id="seedVal">—</span></div>
-  <div class="swatches">
-    <i style="background:var(--coral)"></i>
-    <i style="background:var(--amber)"></i>
-    <i style="background:var(--magenta)"></i>
-    <i style="background:var(--indigo)"></i>
+<div id="panel" role="group" aria-label="五种流场切换">
+  <span class="lens-now" id="lensVal">色相相位</span>
+  <div class="dots" role="tablist" aria-label="切换透镜">
+    <button class="dot-btn" type="button" data-mode="palette" aria-pressed="true" aria-label="1 色相相位" title="1 色相相位"></button>
+    <button class="dot-btn" type="button" data-mode="spectrum" aria-pressed="false" aria-label="2 幅度谱" title="2 幅度谱"></button>
+    <button class="dot-btn" type="button" data-mode="pc" aria-pressed="false" aria-label="3 相位一致性" title="3 相位一致性"></button>
+    <button class="dot-btn" type="button" data-mode="spiral" aria-pressed="false" aria-label="4 黄金螺线" title="4 黄金螺线"></button>
+    <button class="dot-btn" type="button" data-mode="gabor" aria-pressed="false" aria-label="5 方向熵" title="5 方向熵"></button>
   </div>
-  <div class="btns">
-    <button id="regen" type="button">重新生成</button>
-    <button id="save" type="button">保存 PNG</button>
+  <div class="mini-btns">
+    <button id="regen" type="button" aria-label="重新生成" title="重新生成 (R)">⟲</button>
+    <button id="save" type="button" aria-label="保存 PNG" title="保存 PNG (S)">↓</button>
   </div>
 </div>
 
@@ -372,7 +340,7 @@
   <div class="hero-in">
     <h1>让审美成为 AI 的<br>直觉和自觉。</h1>
     <p class="tagline">一次就对，不用改！</p>
-    <p class="sub">审美操作系统把“什么算好、什么绝不能做、为什么”写进 AI 的常驻判断——标准定在生成之前，不是挑错在生成之后。</p>
+    <p class="sub">把“什么算好、什么绝不能做”写进 AI 的常驻判断——标准定在生成之前，不是挑错在生成之后。</p>
     <div class="cta-row">
       <a class="btn btn-primary" href="#install">安装 Skill</a>
       <a class="btn btn-ghost" href="https://github.com/Greatbeing/Aesthetics-OS">阅读文档</a>
@@ -380,13 +348,11 @@
   </div>
 </header>
 
-<div id="hint">R 重新生成 · S 保存 · 1–5 切换透镜</div>
-
 <section id="refuse">
   <div class="wrap">
     <div class="eyebrow"><span class="n">01</span><span>它真的会拒绝</span><span class="bar"></span></div>
     <h2 class="sec-head">它怎么做到一次就对。</h2>
-    <p class="sec-lead">生成的图先过三道门——没看过成品不许说好看，两次被拒不换皮重交，宽泛科技词不套模板。过不了，AI 自己改，改到过为止。这不是示意，是 <code>aos.py verdict</code> 的真实输出，缺任何一项证据，接口不产出“通过”这个词。</p>
+    <p class="sec-lead">生成的图先过三道门，过不了 AI 自己改，改到过为止。这不是示意，是 <code>aos.py verdict</code> 的真实输出——缺任何一项证据，接口不产出「通过」这个词。</p>
     <div class="term rv">
       <span class="cap">$ python scripts/aos.py verdict --aesthetic pass</span>
       <span class="no">⛔ 拒绝签发「审美通过」：</span>
@@ -404,7 +370,7 @@
   <div class="wrap">
     <div class="eyebrow"><span class="n">02</span><span>三道门</span><span class="bar"></span></div>
     <h2 class="sec-head">挡住所有「看起来行」。</h2>
-    <p class="sec-lead">没看过成品不许说好看——挡“假装完成”。两次被拒不换皮——挡“换汤不换药”。宽泛科技词不套模板——挡“AI 感”。过了三道门，图才是真的对。</p>
+    <p class="sec-lead">没看过成品不许说好看，两次被拒不换皮，宽泛科技词不套模板。过了三道门，图才是真的对。</p>
     <div class="lines">
       <div class="line-item glass rv">
         <div class="seal">壹</div>
@@ -435,7 +401,7 @@
   <div class="wrap">
     <div class="eyebrow"><span class="n">03</span><span>端到端闭环</span><span class="bar"></span></div>
     <h2 class="sec-head">给方向，出图。不用改。</h2>
-    <p class="sec-lead">真实案例「寒江独钓」：AI 生成 → 审美系统检查 → 不过，自己改 → 再过 → 放行。最终出来的图，就是对的。四轮迭代是训练过程，不是每次都要这样。</p>
+    <p class="sec-lead">真实案例「寒江独钓」：生成 → 检查 → 不过，自己改 → 再过 → 放行。四轮迭代是训练过程，不是每次都要这样。</p>
     <div class="flow rv">
       <span>立项</span><i>→</i><span>设计和谐</span><i>→</i><span>生成</span><i>→</i><span>测结构</span><i>→</i><span class="hot">判质量</span><i>→</i><span>revise 则改</span><i>→</i><span class="hot">pass 放行</span>
     </div>
@@ -448,9 +414,9 @@
 
 <section id="lenses">
   <div class="wrap">
-    <div class="eyebrow"><span class="n">04</span><span>欧拉五透镜 · 点卡片切换背景流场</span><span class="bar"></span></div>
+    <div class="eyebrow"><span class="n">04</span><span>欧拉五透镜 · 悬停预览，点击切换</span><span class="bar"></span></div>
     <h2 class="sec-head">欧拉公式，不是玄学。</h2>
-    <p class="sec-lead"><code>e^(iθ) = cosθ + i·sinθ</code> 有几条可严格验证的结构，迁移成可设计、可测量的美学信号。色相就是相位，结构藏在傅里叶相位里，材质自然度有方向熵。每条都标了诚实边界。</p>
+    <p class="sec-lead">把鼠标停在任意一张卡片上——背景流场立刻换成那一种算法。<code>e^(iθ)=cosθ+i·sinθ</code> 的五条结构，色相、频谱、相位、螺线、方向熵，在画布里各是一种活的运动。</p>
     <div class="lens-grid">
       <button class="lens-card rv" type="button" data-mode="palette" aria-pressed="true">
         <div class="tag"><span>palette / hue</span><span class="key">1</span></div>
@@ -493,7 +459,7 @@
   <div class="wrap">
     <div class="eyebrow"><span class="n">05</span><span>appreciate 解读</span><span class="bar"></span></div>
     <h2 class="sec-head">说不出为什么好看？它替你说。</h2>
-    <p class="sec-lead">前两道透镜管自己的成品够不够格。还有一件更常见的事：看到一个好东西，觉得好看，却说不出为什么。appreciate 做这件事——任何作品都行，包括别人的，不查红线，也不判 pass/fail。</p>
+    <p class="sec-lead">看到一个好东西，说不出为什么——appreciate 做这件事。任何作品都行，不查红线，也不判 pass/fail。</p>
     <div class="term rv">
       <span class="cap">怎么防止瞎说</span>
       <span class="no">实测优先：</span>
@@ -510,7 +476,7 @@
 <section class="manifesto">
   <div class="wrap">
     <blockquote class="rv">它抬高下限，<br><em>不创造美</em>。</blockquote>
-    <p class="note rv">审判是视觉模型的判断，不是客观真值。品味锚点是校准参照，不是美的定义。它保证不合格的不许冒充合格，并逼着迭代到合格。美的源头仍是模型能力与你的品味。把「欧拉赋能万物」当口号，恰恰是它要拦截的宽泛词套模板。</p>
+    <p class="note rv">它保证不合格的不许冒充合格，并逼着迭代到合格。美的源头仍是模型能力与你的品味。</p>
   </div>
 </section>
 
@@ -518,7 +484,7 @@
   <div class="wrap">
     <div class="eyebrow"><span class="n">06</span><span>安装</span><span class="bar"></span></div>
     <h2 class="sec-head">装进你的 Agent。</h2>
-    <p class="sec-lead">放进技能目录即可。状态存在被设计项目里，跨会话保留。安装后跑自检与回归。</p>
+    <p class="sec-lead">放进技能目录即可，状态跨会话保留。</p>
     <div class="term install rv">
       <span class="c"># 克隆到 Agent 技能目录</span>
       git clone https://github.com/Greatbeing/Aesthetics-OS.git &lt;skills-dir&gt;/Aesthetics-OS
@@ -561,19 +527,16 @@
 
   const canvas = document.getElementById("art");
   const ctx = canvas.getContext("2d", { alpha:false });
-  let cw=0, ch=0, dpr=1, mode="palette", M=MODES[mode];
+  let cw=0, ch=0, dpr=1, mode="palette", M=MODES[mode], activeKey=mode;
   let seed=0, perlin=null, field=null, coh=null, cols=0, rows=0, zOff=0;
   let N=0, px, py, plife, pcol;
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* UI 元素必须先于任何绘制函数声明：step() 会写 fpsEl，resize() 会调 step() */
+  /* UI 元素必须先于任何绘制函数声明 */
   const lensEl=document.getElementById("lensVal");
-  const fpsEl=document.getElementById("fpsVal");
-  const seedEl=document.getElementById("seedVal");
-  const countEl=document.getElementById("countVal");
   const cards=[...document.querySelectorAll(".lens-card")];
-  countEl.textContent = CFG.count.toLocaleString();
+  const dots=[...document.querySelectorAll(".dot-btn")];
 
   function mulberry32(a){
     return function(){
@@ -616,21 +579,21 @@
     zOff = ((seed>>>0) % 100000) * 0.0001;
     cols = Math.ceil(cw/CFG.cell)+1; rows = Math.ceil(ch/CFG.cell)+1;
     field = new Float32Array(cols*rows);
-    coh = (mode==="pc") ? new Float32Array(cols*rows) : null;
+    coh = (activeKey==="pc") ? new Float32Array(cols*rows) : null;
     const ns=M.scale, off=(seed>>>0)*0.00013, cx=cw/2, cy=ch/2;
     for (let j=0;j<rows;j++){
       for (let i=0;i<cols;i++){
         const X=i*CFG.cell, Y=j*CFG.cell, k=j*cols+i;
         const n = perlin(X*ns+off, Y*ns+off, zOff);
-        if (mode==="spiral"){
+        if (activeKey==="spiral"){
           // 对数螺线切向：r = a·e^(bθ)，切线角 = θ + atan(1/b)
           const th = Math.atan2(Y-cy, X-cx);
           field[k] = th + Math.atan(1/CFG.spiralB) + n*0.35;
-        } else if (mode==="gabor"){
+        } else if (activeKey==="gabor"){
           // 方向熵低 = 角度被量化到少数几个方向（塑料感）
           const a = n*Math.PI*2*M.turns, q = Math.PI/3;
           field[k] = Math.round(a/q)*q + n*0.12;
-        } else if (mode==="pc"){
+        } else if (activeKey==="pc"){
           const n2 = perlin(X*ns*1.9+off+7.3, Y*ns*1.9+off+7.3, zOff+0.37);
           coh[k] = 1 - Math.min(1, Math.abs(n-n2)*2.4);
           field[k] = n*Math.PI*2*M.turns;
@@ -669,7 +632,6 @@
     if (reduce) for (let i=0;i<140;i++) drawFrame();
   }
 
-  let frames=0, lastT=performance.now();
   function drawFrame(){
     ctx.globalAlpha = 1;
     ctx.fillStyle = "rgba(7,7,15,"+M.fade+")";
@@ -709,28 +671,43 @@
   /* rAF 回调会收到时间戳参数，绝不能直接当 step 传——用零参包装 */
   function step(){
     drawFrame();
-    frames++;
-    const now = performance.now();
-    if (now-lastT >= 500){
-      fpsEl.textContent = Math.round(frames*1000/(now-lastT));
-      frames=0; lastT=now;
-    }
     requestAnimationFrame(step);
   }
 
   /* ── UI ── */
   function regenerate(){
     seed = (Math.random()*0xffffffff)>>>0;
-    seedEl.textContent = seed.toString(16).toUpperCase().padStart(8,"0");
     buildField(); initParticles(); clearArt();
+  }
+
+  function syncPressed(m){
+    cards.forEach(c => c.setAttribute("aria-pressed", String(c.dataset.mode === m)));
+    dots.forEach(d => d.setAttribute("aria-pressed", String(d.dataset.mode === m)));
   }
 
   function setMode(m){
     if (!MODES[m] || m===mode) return;
-    mode = m; M = MODES[m];
+    mode = m; M = MODES[m]; activeKey = m;
     lensEl.textContent = M.name;
-    cards.forEach(c => c.setAttribute("aria-pressed", String(c.dataset.mode === m)));
+    syncPressed(m);
     buildField(); initParticles(); clearArt();
+  }
+
+  /* 悬停即预览：只换场的算法，不重置种子、不打粒子——流场在原地改变路线 */
+  let hovering = false;
+  function previewMode(m){
+    if (!MODES[m] || reduce) return;
+    hovering = true;
+    M = MODES[m]; activeKey = m;
+    lensEl.textContent = M.name;
+    buildField();
+  }
+  function endPreview(){
+    if (!hovering) return;
+    hovering = false;
+    M = MODES[mode]; activeKey = mode;
+    lensEl.textContent = M.name;
+    buildField();
   }
 
   function savePNG(){
@@ -750,7 +727,13 @@
 
   document.getElementById("regen").addEventListener("click", regenerate);
   document.getElementById("save").addEventListener("click", savePNG);
-  cards.forEach(c => c.addEventListener("click", () => setMode(c.dataset.mode)));
+  [...cards, ...dots].forEach(el => {
+    el.addEventListener("click", () => setMode(el.dataset.mode));
+    el.addEventListener("mouseenter", () => previewMode(el.dataset.mode));
+    el.addEventListener("mouseleave", endPreview);
+    el.addEventListener("focus", () => previewMode(el.dataset.mode));
+    el.addEventListener("blur", endPreview);
+  });
   window.addEventListener("keydown", e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
@@ -761,11 +744,10 @@
   window.addEventListener("resize", resize);
 
   /* 滚动越深，画布越暗：把注意力交还给内容 */
-  const dimEl=document.getElementById("dim"), hintEl=document.getElementById("hint");
+  const dimEl=document.getElementById("dim");
   function onScroll(){
     const y = window.scrollY, vh = window.innerHeight;
     dimEl.style.opacity = Math.min(0.62, (y/vh)*0.5);
-    hintEl.style.opacity = y > vh*0.4 ? 0 : 1;
   }
   window.addEventListener("scroll", onScroll, { passive:true });
 
