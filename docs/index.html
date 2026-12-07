@@ -153,18 +153,19 @@
 
   /* 五道透镜 = 五组参数体制（不是五张方向表） */
   const MODES = {
-    palette:  { name:"色相相位",   sAngle:0.62, sDist:9.0,  turn:0.34, speed:1.00, dep:0.90, decay:0.945, jitter:0.06, bias:null,     biasK:0 },
-    spectrum: { name:"幅度谱",     sAngle:0.34, sDist:4.0,  turn:0.56, speed:1.20, dep:0.70, decay:0.905, jitter:0.10, bias:null,     biasK:0 },
-    pc:       { name:"相位一致性", sAngle:0.88, sDist:14.0, turn:0.19, speed:1.40, dep:1.15, decay:0.962, jitter:0.03, bias:null,     biasK:0 },
-    spiral:   { name:"黄金螺线",   sAngle:0.46, sDist:8.0,  turn:0.30, speed:1.10, dep:0.90, decay:0.950, jitter:0.05, bias:"spiral", biasK:0.11 },
-    gabor:    { name:"方向熵",     sAngle:0.26, sDist:10.0, turn:0.58, speed:1.30, dep:1.00, decay:0.932, jitter:0.04, bias:"quant",  biasK:0.42 }
+    palette:  { name:"色相相位",   sAngle:0.70, sDist:9.0,  turn:0.45, speed:1.00, dep:0.34, decay:0.940, jitter:0.08, bias:null,     biasK:0 },
+    spectrum: { name:"幅度谱",     sAngle:0.32, sDist:4.0,  turn:0.60, speed:1.20, dep:0.26, decay:0.900, jitter:0.13, bias:null,     biasK:0 },
+    pc:       { name:"相位一致性", sAngle:0.95, sDist:16.0, turn:0.16, speed:1.40, dep:0.50, decay:0.965, jitter:0.03, bias:null,     biasK:0 },
+    spiral:   { name:"黄金螺线",   sAngle:0.50, sDist:8.0,  turn:0.36, speed:1.10, dep:0.34, decay:0.948, jitter:0.06, bias:"spiral", biasK:0.11 },
+    gabor:    { name:"方向熵",     sAngle:0.28, sDist:10.0, turn:0.58, speed:1.30, dep:0.40, decay:0.930, jitter:0.05, bias:"quant",  biasK:0.42 }
   };
   const ORDER = ["palette","spectrum","pc","spiral","gabor"];
 
   const CS = 4;                 // 信息素网格边长（CSS px）
-  const MAXV = 5.5;             // 信息素上限
-  const PREWARM = 150;          // 首帧前预演步数：打开即见结构，而不是一片空白
-  const HUE_SPEED = 8;          // 色相相位时钟：度/秒，约 45 秒一圈
+  const MAXV = 4.0;             // 信息素上限
+  const PREWARM = 180;          // 首帧前预演步数：打开即见结构，而不是一片空白
+  const HUE_SPEED = 14;         // 色相相位时钟：度/秒
+  const RESEED = 0.004;         // 每帧重新播种比例：持续探索，结构永不冻结
   const SPIRAL_B = 0.3063;      // 黄金螺线 r = a·e^(bθ)
   const BG = "rgb(7,7,15)";
 
@@ -278,6 +279,14 @@
 
       ax[i]=x; ay[i]=y; aa[i]=a;
     }
+
+    // 持续探索：每帧把极少数粒子重新播种到随机位置——
+    // 没有这一步，正反馈会把所有粒子吸进几条主干后彻底冻结
+    const k = Math.max(1, (N*RESEED)|0);
+    for (let j=0;j<k;j++){
+      const i = (Math.random()*N)|0;
+      ax[i] = Math.random()*GW; ay[i] = Math.random()*GH; aa[i] = Math.random()*Math.PI*2;
+    }
   }
 
   function simStep(){ diffuse(); agents(); }
@@ -286,24 +295,32 @@
     const rng = mulberry32(seed ^ 0x9e3779b9);
     const R = Math.min(GW, GH) * 0.46;
     for (let i=0;i<N;i++){
-      const th = rng()*Math.PI*2, rr = Math.pow(rng(), 0.62)*R;
-      ax[i] = (GW/2 + Math.cos(th)*rr + GW) % GW;
-      ay[i] = (GH/2 + Math.sin(th)*rr + GH) % GH;
+      if (i % 3 === 0){
+        // 三分之一从中心圆盘出发：结构由内向外生长
+        const th = rng()*Math.PI*2, rr = Math.pow(rng(), 0.62)*R;
+        ax[i] = (GW/2 + Math.cos(th)*rr + GW) % GW;
+        ay[i] = (GH/2 + Math.sin(th)*rr + GH) % GH;
+      } else {
+        // 其余铺满全场：网络能长到画布每个角落，不留大片死黑
+        ax[i] = rng()*GW; ay[i] = rng()*GH;
+      }
       aa[i] = rng()*Math.PI*2;
     }
   }
 
-  /* 信息素场 → 像素：色相随相位时钟连续旋转，并带空间梯度 */
+  /* 信息素场 → 像素：色相 = 相位时钟 + 空间梯度 + 浓度偏移，三者叠加 */
   function render(){
     const w=GW, h=GH, a=ph, d=px32, base=hueClock;
     for (let y=0;y<h;y++){
-      const row=y*w, hy=(y*0.22)|0;
+      const row=y*w, hy=(y*0.42)|0;
       for (let x=0;x<w;x++){
         const v=a[row+x];
         if (v <= 0.006){ d[row+x] = 0xff000000; continue; }
-        let t = v*0.30; if (t > 1) t = 1;
+        let t = v*0.42; if (t > 1) t = 1;
         const g = t*t*(3-2*t);
-        const o = (((base + x*0.30 + hy) % 360)|0)*3;
+        // 浓度越高色相越往后偏：脉络有内部色彩层次（暗边→亮芯），不只是单一颜色
+        const hh = (base + x*0.55 + hy + t*70) % 360;
+        const o = (hh|0)*3;
         d[row+x] = (0xff000000 | ((LUT[o+2]*g)|0)<<16 | ((LUT[o+1]*g)|0)<<8 | ((LUT[o]*g)|0))>>>0;
       }
     }
@@ -344,7 +361,7 @@
     px32 = new Uint32Array(img.data.buffer);
     bloom.width = Math.max(8, (GW/3)|0); bloom.height = Math.max(8, (GH/3)|0);
 
-    N = Math.max(2600, Math.min(13000, Math.round(cw*ch/105)));
+    N = Math.max(6000, Math.min(26000, Math.round(cw*ch/45)));
     ax = new Float32Array(N); ay = new Float32Array(N); aa = new Float32Array(N);
 
     ctx.setTransform(dpr,0,0,dpr,0,0);
