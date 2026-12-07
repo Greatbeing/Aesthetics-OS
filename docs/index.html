@@ -129,7 +129,8 @@
   .hero{
     position:relative;z-index:5;min-height:100vh;
     display:flex;align-items:flex-end;
-    padding:0 clamp(20px,5vw,48px) clamp(72px,10vh,120px);
+    /* 顶部留出仪器面板与导航的高度，命题不被遮挡 */
+    padding:clamp(300px,42vh,380px) clamp(20px,5vw,48px) clamp(72px,10vh,120px);
   }
   .hero-in{max-width:var(--maxw);margin:0 auto;width:100%}
   .hero h1{
@@ -544,6 +545,14 @@
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* UI 元素必须先于任何绘制函数声明：step() 会写 fpsEl，resize() 会调 step() */
+  const lensEl=document.getElementById("lensVal");
+  const fpsEl=document.getElementById("fpsVal");
+  const seedEl=document.getElementById("seedVal");
+  const countEl=document.getElementById("countVal");
+  const cards=[...document.querySelectorAll(".lens-card")];
+  countEl.textContent = CFG.count.toLocaleString();
+
   function mulberry32(a){
     return function(){
       a |= 0; a = (a + 0x6D2B79F5) | 0;
@@ -686,13 +695,6 @@
   }
 
   /* ── UI ── */
-  const lensEl=document.getElementById("lensVal");
-  const fpsEl=document.getElementById("fpsVal");
-  const seedEl=document.getElementById("seedVal");
-  const countEl=document.getElementById("countVal");
-  const cards=[...document.querySelectorAll(".lens-card")];
-  countEl.textContent = CFG.count.toLocaleString();
-
   function regenerate(){
     seed = (Math.random()*0xffffffff)>>>0;
     seedEl.textContent = seed.toString(16).toUpperCase().padStart(8,"0");
