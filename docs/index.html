@@ -414,10 +414,10 @@
 
     // 营养辉光：只在喂食时出现，让“手在这里起作用”在亮网区也一眼可见
     if (ptr.on){
-      const R = FEED_R*CS*1.7, gx = ptr.x*CS, gy = ptr.y*CS;
+      const R = FEED_R*CS*2.0, gx = ptr.x*CS, gy = ptr.y*CS;
       const o3 = (((hueClock + 180) % 360)|0)*3;
       const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, R);
-      gr.addColorStop(0, "rgba(" + LUT[o3] + "," + LUT[o3+1] + "," + LUT[o3+2] + ",0.24)");
+      gr.addColorStop(0, "rgba(" + LUT[o3] + "," + LUT[o3+1] + "," + LUT[o3+2] + ",0.34)");
       gr.addColorStop(1, "rgba(" + LUT[o3] + "," + LUT[o3+1] + "," + LUT[o3+2] + ",0)");
       ctx.globalCompositeOperation = "lighter";
       ctx.globalAlpha = 1;
