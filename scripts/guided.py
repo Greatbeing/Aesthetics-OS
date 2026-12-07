@@ -37,7 +37,14 @@ RANGES = {
     "decay":  (0.860, 0.960),
     "jitter": (0.010, 0.350),
     "biasK":  (0.00, 0.70),
+    # 机制维
+    "mTangential": (0.00, 0.40),
+    "mRadial":     (-0.50, 0.50),
+    "mRepel":      (0.00, 1.00),
+    "mAniso":      (0.00, 0.70),
+    "mMod":        (0.00, 0.90),
 }
+MECH_KEYS = ["mTangential", "mRadial", "mRepel", "mAniso", "mMod"]
 BIASES = ["none", "spiral", "quant"]
 QS = [3.141592653589793 / 6, 3.141592653589793 / 4, 3.141592653589793 / 3]
 ANCHORS = ["palette", "spectrum", "pc", "spiral", "gabor"]
@@ -49,28 +56,39 @@ def clamp(k, v):
 
 
 def sample(rng: random.Random) -> dict:
-    return {
-        **{k: rng.uniform(*RANGES[k]) for k in RANGES},
+    t = {
+        **{k: rng.uniform(*RANGES[k]) for k in RANGES if k not in MECH_KEYS},
         "bias": rng.choice(BIASES),
         "q": rng.choice(QS),
         "anchor": rng.choice(ANCHORS),
         "hueOffset": rng.uniform(-10, 10),
         "lowSat": False,
     }
+    # 机制稀疏：一半概率关掉，避免全开变一锅粥
+    for k in MECH_KEYS:
+        t[k] = 0.0 if rng.random() < 0.5 else rng.uniform(*RANGES[k])
+    return t
 
 
 # 每项失败 → (参数, 归一化步长) 的调整表；正负号表示加或减
 # 步长以"参数取值范围的比例"计，便于各维可比
 RULES = {
-    "pc_kurtosis": {"jitter": -0.10, "turn": -0.10, "sDist": +0.12},
-    "anisotropy":  {"sDist": +0.12, "turn": -0.08, "speed": +0.06},
-    "entropy":     {"jitter": +0.08, "turn": +0.08, "sDist": -0.06},
+    # 结构弥散、没焦点 → 加"造焦点"的力（切向让粒子聚成漩涡、径向让它们朝中心收）
+    "pc_kurtosis": {"jitter": -0.10, "turn": -0.10, "sDist": +0.12,
+                    "mTangential": +0.18, "mRadial": +0.12},
+    # 没方向性 → 各向异性扩散直接把晕染拉成笔触
+    "anisotropy":  {"sDist": +0.12, "turn": -0.08, "speed": +0.06, "mAniso": +0.16},
+    # 太规整（塑料） → 调制场和排斥都能打破规整
+    "entropy":     {"jitter": +0.08, "turn": +0.08, "sDist": -0.06,
+                    "mMod": +0.15, "mRepel": +0.12},
 }
 # 反向失败（超上界）要反向调
 REVERSE = {
-    "anisotropy":  {"jitter": +0.12, "turn": +0.10, "sDist": -0.10},
-    "entropy":     {"jitter": -0.12, "turn": -0.10, "sDist": +0.10},
-    "pc_kurtosis": {"jitter": +0.08, "turn": +0.06},
+    "anisotropy":  {"jitter": +0.12, "turn": +0.10, "sDist": -0.10, "mAniso": -0.20},
+    "entropy":     {"jitter": -0.12, "turn": -0.10, "sDist": +0.10,
+                    "mMod": -0.15, "mRepel": -0.15},
+    "pc_kurtosis": {"jitter": +0.08, "turn": +0.06,
+                    "mTangential": -0.12, "mRadial": -0.10},
 }
 
 # 窗口上下界，用于判断是"太低"还是"太高"

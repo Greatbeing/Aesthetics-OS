@@ -65,8 +65,16 @@ const RANGES = {
   dep:    [0.12, 0.50],
   decay:  [0.860, 0.960],
   jitter: [0.010, 0.350],
-  biasK:  [0.00, 0.70]
+  biasK:  [0.00, 0.70],
+  /* 机制维：调度实验证明 8 个连续参数只是在同一吸引子内挪动，
+     要新形态必须加"力"。实测 2 类 → 6 类（胞网/漩涡/辐条/爆发/地衣/晶格） */
+  mTangential: [0.00, 0.40],
+  mRadial:     [-0.50, 0.50],
+  mRepel:      [0.00, 1.00],
+  mAniso:      [0.00, 0.70],
+  mMod:        [0.00, 0.90]
 };
+const MECH_KEYS = ["mTangential", "mRadial", "mRepel", "mAniso", "mMod"];
 const BIASES = ["none", "spiral", "quant"];
 const QS = [Math.PI/6, Math.PI/4, Math.PI/3];
 const ANCHORS = Object.keys(BRAND);   // palette/spectrum/pc/spiral/gabor
@@ -74,7 +82,7 @@ const ANCHORS = Object.keys(BRAND);   // palette/spectrum/pc/spiral/gabor
 function sampleTheta(rng){
   const lerp = ([a,b]) => a + rng()*(b-a);
   const anchorName = ANCHORS[(rng()*ANCHORS.length)|0];
-  return {
+  const t = {
     sAngle: lerp(RANGES.sAngle),
     sDist:  lerp(RANGES.sDist),
     turn:   lerp(RANGES.turn),
@@ -90,6 +98,9 @@ function sampleTheta(rng){
     lowSat: anchorName === "gabor",
     agents: AGENTS
   };
+  /* 机制稀疏采样：一半概率关掉，避免所有机制同时半开变成一锅粥 */
+  for (const k of MECH_KEYS) t[k] = rng() < 0.5 ? 0 : lerp(RANGES[k]);
+  return t;
 }
 
 /* 变异：以精英为中心做高斯扰动（等价于潜空间里的局部游走） */
@@ -107,6 +118,11 @@ function mutate(theta, rng, sigma=0.28){
   if (rng() < 0.12) t.q = QS[(rng()*QS.length)|0];
   if (rng() < 0.14) t.anchor = ANCHORS[(rng()*ANCHORS.length)|0];
   if (rng() < 0.25) t.hueOffset = Math.min(10, Math.max(-10, t.hueOffset + g()*6));
+  // 机制开关也可以变异：从关到开、从开到关，才可能跨形态家族
+  for (const k of MECH_KEYS){
+    if (rng() < 0.15) t[k] = 0;
+    else if (rng() < 0.12) t[k] = RANGES[k][0] + rng()*(RANGES[k][1]-RANGES[k][0]);
+  }
   t.lowSat = t.anchor === "gabor";
   return t;
 }
