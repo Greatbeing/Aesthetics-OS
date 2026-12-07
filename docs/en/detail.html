@@ -273,21 +273,21 @@
       <div class="lens-card rv">
         <div class="tag">pc</div>
         <h3>Phase congruency</h3>
-        <div class="regime">home regime · coarse ridges · jade cyan</div>
+        <div class="regime">home regime · coarse ridges · indigo</div>
         <p>An illumination-invariant structural feature map. In Cold River, PC concentrates on the boat; in A Thousand Li, it spreads along the brushwork.</p>
         <img src="../assets/pc.jpg" alt="Phase congruency heatmaps: sparse strong features of the cold river versus dense texture of A Thousand Li" loading="lazy">
       </div>
       <div class="lens-card rv">
         <div class="tag">spiral</div>
         <h3>Golden spiral</h3>
-        <div class="regime">home regime · spiral arms · violet</div>
+        <div class="regime">home regime · spiral arms · magenta</div>
         <p>PC-weighted centroid vs. φ golden points. An off-center subject aligns; a centered one is still judged legal. A reference, not a verdict.</p>
         <img src="../assets/spiral.jpg" alt="Golden spiral over the Bada ink bird, centroid aligned to a golden-section point" loading="lazy">
       </div>
       <div class="lens-card wide rv">
         <div class="tag">gabor</div>
         <h3>Material plasticity</h3>
-        <div class="regime">home regime · woven lattice · desaturated steel</div>
+        <div class="regime">home regime · woven lattice · desaturated warm gray</div>
         <p>Low orientation entropy + high anisotropy = smooth-gradient plastic; high entropy = natural brushwork. A full-spectrum aurora sweep is exactly what this lens measures as plastic — which is why the home page refuses it.</p>
         <div class="bars">
           <div class="bar"><i style="width:69.6%"></i><span>aurora 0.696 · plastic</span></div>
@@ -415,13 +415,13 @@ python scripts/aos.py propose <span class="p">"for [audience] doing [task] conve
      not disturb it. */
   (() => {
     "use strict";
-    const CS=6, MAXV=4, HUE_ARC=48, HUE_DRIFT=3, ANCHOR=12;
+    const CS=6, MAXV=4, HUE_ARC=48, HUE_BREATH=14, HUE_PERIOD=50, HUE_COMP=-34, ANCHOR=14;
     const canvas=document.getElementById("art");
     const ctx=canvas.getContext("2d",{alpha:false});
     const off=document.createElement("canvas"), octx=off.getContext("2d");
     const bloom=document.createElement("canvas"), bctx=bloom.getContext("2d");
     const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let cw,ch,dpr,GW,GH,ph,tmp,img,px32,N,ax,ay,aa,hueDrift=0;
+    let cw,ch,dpr,GW,GH,ph,tmp,img,px32,N,ax,ay,aa,elapsed=0;
     const LUT=new Uint8Array(1080);
     for(let i=0;i<360;i++){
       const h=i/360,s=.78,l=.6,q=l+s-l*s,p=2*l-q;
@@ -469,7 +469,8 @@ python scripts/aos.py propose <span class="p">"for [audience] doing [task] conve
       }
     }
     function render(){
-      const w=GW,h=GH,a=ph,d=px32,base=(ANCHOR+hueDrift)%360;
+      const w=GW,h=GH,a=ph,d=px32;
+      const base=(ANCHOR + HUE_BREATH*Math.sin(elapsed*2*Math.PI/HUE_PERIOD) + HUE_COMP + 360)%360;
       for(let y=0;y<h;y++){
         const row=y*w,hy=(y/h-.5)*HUE_ARC*.35;
         for(let x=0;x<w;x++){
@@ -511,7 +512,7 @@ python scripts/aos.py propose <span class="p">"for [audience] doing [task] conve
     let lastT=performance.now();
     function tick(){
       const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000);lastT=now;
-      hueDrift=(hueDrift+HUE_DRIFT*dt)%360;
+      elapsed += dt;
       step();render();
       requestAnimationFrame(tick);
     }

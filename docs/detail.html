@@ -275,21 +275,21 @@
       <div class="lens-card rv">
         <div class="tag">pc</div>
         <h3>相位一致性</h3>
-        <div class="regime">首页体制 · 粗脊动脉 · 玉青</div>
+        <div class="regime">首页体制 · 粗脊动脉 · 靛</div>
         <p>光照不变的结构特征图。寒江 PC 集中在孤舟，千里江山沿皴笔弥散。</p>
         <img src="assets/pc.jpg" alt="相位一致性热图，寒江稀疏强特征对比千里江山密集纹理" loading="lazy">
       </div>
       <div class="lens-card rv">
         <div class="tag">spiral</div>
         <h3>黄金螺线</h3>
-        <div class="regime">首页体制 · 螺线臂 · 紫</div>
+        <div class="regime">首页体制 · 螺线臂 · 洋红</div>
         <p>PC 权重重心 vs φ 黄金点。偏心主体贴合，居中判合法。参照非裁决。</p>
         <img src="assets/spiral.jpg" alt="黄金螺线叠加八大孤鸟，重心贴合黄金分割点" loading="lazy">
       </div>
       <div class="lens-card wide rv">
         <div class="tag">gabor</div>
         <h3>材质塑料感</h3>
-        <div class="regime">首页体制 · 编织格 · 低饱和钢蓝</div>
+        <div class="regime">首页体制 · 编织格 · 低饱和暖灰</div>
         <p>方向熵低 + 各向异性高 = 平滑渐变塑料感；方向熵高 = 自然笔意。全色环横铺的 aurora 渐变，正是被这一档量出塑料感的东西——所以首页不用它。</p>
         <div class="bars">
           <div class="bar"><i style="width:69.6%"></i><span>aurora 0.696 · 塑料</span></div>
@@ -416,13 +416,13 @@
      无指针干预——阅读时，手不该打扰它。 */
   (() => {
     "use strict";
-    const CS=6, MAXV=4, HUE_ARC=48, HUE_DRIFT=3, ANCHOR=12;
+    const CS=6, MAXV=4, HUE_ARC=48, HUE_BREATH=14, HUE_PERIOD=50, HUE_COMP=-34, ANCHOR=14;
     const canvas=document.getElementById("art");
     const ctx=canvas.getContext("2d",{alpha:false});
     const off=document.createElement("canvas"), octx=off.getContext("2d");
     const bloom=document.createElement("canvas"), bctx=bloom.getContext("2d");
     const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let cw,ch,dpr,GW,GH,ph,tmp,img,px32,N,ax,ay,aa,hueDrift=0;
+    let cw,ch,dpr,GW,GH,ph,tmp,img,px32,N,ax,ay,aa,elapsed=0;
     const LUT=new Uint8Array(1080);
     for(let i=0;i<360;i++){
       const h=i/360,s=.78,l=.6,q=l+s-l*s,p=2*l-q;
@@ -470,7 +470,8 @@
       }
     }
     function render(){
-      const w=GW,h=GH,a=ph,d=px32,base=(ANCHOR+hueDrift)%360;
+      const w=GW,h=GH,a=ph,d=px32;
+      const base=(ANCHOR + HUE_BREATH*Math.sin(elapsed*2*Math.PI/HUE_PERIOD) + HUE_COMP + 360)%360;
       for(let y=0;y<h;y++){
         const row=y*w,hy=(y/h-.5)*HUE_ARC*.35;
         for(let x=0;x<w;x++){
@@ -512,7 +513,7 @@
     let lastT=performance.now();
     function tick(){
       const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000);lastT=now;
-      hueDrift=(hueDrift+HUE_DRIFT*dt)%360;
+      elapsed += dt;
       step();render();
       requestAnimationFrame(tick);
     }

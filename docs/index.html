@@ -169,11 +169,15 @@
   const MAXV = 4.0;             // 信息素上限
   const PREWARM = 180;          // 首帧前预演步数：打开即见结构，而不是一片空白
   /* 配色教义：全色环横铺 = 本项目自己拒绝的 aurora 塑料感（见方向熵一节）。
-     改为窄谐波色带（色相环上的相邻弧）+ 慢漂移：任一时刻和谐克制，
-     长时间看仍千变万化。每道透镜有签名色族；开场落在朱砂-余烬族，与印章红同源。 */
+     但慢速绕色环也不行——它会轮流经过青绿区，正是 AI 套路的主色。
+     所以色带只在本族内呼吸（±14 度、50 秒一个来回），五透镜各占品牌色系：
+     朱砂余烬 / 金 / 靛 / 洋红 / 低饱和暖灰。多样性交给结构、密度与交互，
+     不靠走遍色环。HUE_COMP 回补 bloom 叠加造成的色相抬高。 */
   const HUE_ARC = 48;           // 任一时刻的色带宽（度）
-  const HUE_DRIFT = 3;          // 色带中心漂移：度/秒，120 秒一圈
-  const ANCHOR = { palette:12, spectrum:46, pc:168, spiral:288, gabor:214 };
+  const HUE_BREATH = 14;        // 色带中心呼吸幅度（度）
+  const HUE_PERIOD = 50;        // 呼吸周期（秒）
+  const HUE_COMP = -34;         // bloom 叠加把色相推高约 34 度，此处回补
+  const ANCHOR = { palette:14, spectrum:42, pc:258, spiral:328, gabor:40 };
   const RESEED = 0.004;         // 每帧重新播种比例：持续探索，结构永不冻结
   const SPIRAL_B = 0.3063;      // 黄金螺线 r = a·e^(bθ)
   const BG = "rgb(7,7,15)";
@@ -208,7 +212,7 @@
   let ph=null, tmp=null, img=null, px32=null;
   let N=0, activeN=0, ax=null, ay=null, aa=null;
   let mode="palette", activeKey=mode, M=MODES[mode];
-  let seed=0, hueCenter=ANCHOR.palette, hueDrift=0, hovering=false;
+  let seed=0, hueCenter=(ANCHOR.palette+HUE_COMP+360)%360, elapsed=0, hovering=false;
   /* 指针状态与点击涟漪：必须在任何会用到它们的函数之前声明 */
   const ptr = { x:0, y:0, on:false, coolUntil:0, sx:0, sy:0 };
   const ripples = [];
@@ -533,9 +537,9 @@
     const now = performance.now();
     const dt = Math.min(0.05, (now - lastT)/1000);
     lastT = now;
-    hueDrift = (hueDrift + HUE_DRIFT*dt) % 360;
-    // 色带中心缓动追向「本透镜签名色 + 全局漂移」：切换时色彩戏剧但和谐地过渡
-    const target = (ANCHOR[activeKey] + hueDrift) % 360;
+    elapsed += dt;
+    // 色带中心只在本族内呼吸，永不走进青绿区
+    const target = (ANCHOR[activeKey] + HUE_BREATH*Math.sin(elapsed*2*Math.PI/HUE_PERIOD) + HUE_COMP + 360) % 360;
     const dh = ((target - hueCenter + 540) % 360) - 180;
     hueCenter = (hueCenter + dh*Math.min(1, dt*2.0) + 360) % 360;
     const c0 = performance.now();

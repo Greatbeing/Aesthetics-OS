@@ -159,13 +159,18 @@
   const PREWARM = 180;
   /* Color doctrine: a full-spectrum sweep is exactly the "aurora plastic"
      look this project itself rejects (see the orientation-entropy lens).
-     Instead: a narrow harmonic band (an adjacent arc of the hue circle)
-     whose center drifts slowly — harmonious at every instant, still
-     endlessly varied over minutes. Each lens owns a signature hue family;
-     the opening sits in the vermilion-ember family, kin to the seal red. */
+     But a slow trip around the hue circle fails too — it visits the cyan-green
+     zone, the signature color of AI cliché. So the band only breathes inside
+     its own family (±14°, one cycle per 50 s), and the five lenses sit on the
+     brand families: vermilion ember / gold / indigo / magenta / desaturated
+     warm gray. Variety comes from structure, density and interaction — not
+     from touring the hue circle. HUE_COMP compensates the hue lift that the
+     additive bloom pass introduces. */
   const HUE_ARC = 48;
-  const HUE_DRIFT = 3;
-  const ANCHOR = { palette:12, spectrum:46, pc:168, spiral:288, gabor:214 };
+  const HUE_BREATH = 14;
+  const HUE_PERIOD = 50;
+  const HUE_COMP = -34;
+  const ANCHOR = { palette:14, spectrum:42, pc:258, spiral:328, gabor:40 };
   const RESEED = 0.004;
   const SPIRAL_B = 0.3063;
   const BG = "rgb(7,7,15)";
@@ -203,7 +208,7 @@
   let ph=null, tmp=null, img=null, px32=null;
   let N=0, activeN=0, ax=null, ay=null, aa=null;
   let mode="palette", activeKey=mode, M=MODES[mode];
-  let seed=0, hueCenter=ANCHOR.palette, hueDrift=0, hovering=false;
+  let seed=0, hueCenter=(ANCHOR.palette+HUE_COMP+360)%360, elapsed=0, hovering=false;
   const ptr = { x:0, y:0, on:false, coolUntil:0, sx:0, sy:0 };
   const ripples = [];
   const pendingSows = [];
@@ -474,8 +479,8 @@
     const now = performance.now();
     const dt = Math.min(0.05, (now - lastT)/1000);
     lastT = now;
-    hueDrift = (hueDrift + HUE_DRIFT*dt) % 360;
-    const target = (ANCHOR[activeKey] + hueDrift) % 360;
+    elapsed += dt;
+    const target = (ANCHOR[activeKey] + HUE_BREATH*Math.sin(elapsed*2*Math.PI/HUE_PERIOD) + HUE_COMP + 360) % 360;
     const dh = ((target - hueCenter + 540) % 360) - 180;
     hueCenter = (hueCenter + dh*Math.min(1, dt*2.0) + 360) % 360;
     const c0 = performance.now();
