@@ -130,13 +130,22 @@
     position:relative;z-index:5;min-height:100vh;
     display:flex;align-items:flex-end;
     /* 顶部让出仪器面板，底部让出提示行，命题与 CTA 完整落在首屏内 */
-    padding:clamp(260px,34vh,300px) clamp(20px,5vw,48px) clamp(56px,8vh,72px);
+    padding:clamp(280px,36vh,320px) clamp(20px,5vw,48px) clamp(56px,8vh,72px);
   }
-  .hero-in{max-width:var(--maxw);margin:0 auto;width:100%}
+  /* 文字区底部暗化：让流场在文字背后退下去，不与命题争视线 */
+  .hero::before{
+    content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:linear-gradient(180deg,
+      rgba(7,7,15,0) 0%,
+      rgba(7,7,15,.42) 34%,
+      rgba(7,7,15,.80) 68%,
+      rgba(7,7,15,.90) 100%);
+  }
+  .hero-in{position:relative;max-width:var(--maxw);margin:0 auto;width:100%}
   .hero h1{
     font-family:var(--serif);font-weight:700;
     font-size:clamp(2.6rem,6.4vw,5.2rem);line-height:1.14;letter-spacing:.01em;
-    text-shadow:0 2px 40px rgba(0,0,0,.75);
+    text-shadow:0 2px 30px rgba(0,0,0,.9),0 0 80px rgba(0,0,0,.7);
   }
   .hero .tagline{
     margin-top:26px;font-family:var(--serif);font-weight:600;
@@ -527,15 +536,15 @@
 
   /* ── 五道透镜 = 五种流场。背景不是装饰，是项目的数学在跑 ── */
   const MODES = {
-    palette:  { name:"色相相位",   scale:0.0021, turns:2.2, speed:1.7, lw:1.35, fade:0.0045, colors:["rgb(255,113,97)","rgb(255,184,77)","rgb(233,76,140)","rgb(126,99,255)"] },
-    spectrum: { name:"幅度谱",     scale:0.0060, turns:1.5, speed:1.5, lw:1.00, fade:0.0060, colors:["rgb(255,184,77)","rgb(255,113,97)"] },
-    pc:       { name:"相位一致性", scale:0.0030, turns:2.6, speed:1.4, lw:1.50, fade:0.0040, colors:["rgb(233,76,140)","rgb(126,99,255)"] },
-    spiral:   { name:"黄金螺线",   scale:0.0012, turns:0.5, speed:1.8, lw:1.30, fade:0.0035, colors:["rgb(255,184,77)","rgb(216,52,76)"] },
-    gabor:    { name:"方向熵",     scale:0.0016, turns:1.2, speed:2.0, lw:1.20, fade:0.0050, colors:["rgb(255,113,97)"] }
+    palette:  { name:"色相相位",   scale:0.0021, turns:2.2, speed:1.7, lw:1.35, fade:0.0105, colors:["rgb(255,113,97)","rgb(255,184,77)","rgb(233,76,140)","rgb(126,99,255)"] },
+    spectrum: { name:"幅度谱",     scale:0.0060, turns:1.5, speed:1.5, lw:1.00, fade:0.0130, colors:["rgb(255,184,77)","rgb(255,113,97)"] },
+    pc:       { name:"相位一致性", scale:0.0030, turns:2.6, speed:1.4, lw:1.50, fade:0.0100, colors:["rgb(233,76,140)","rgb(126,99,255)"] },
+    spiral:   { name:"黄金螺线",   scale:0.0012, turns:0.5, speed:1.8, lw:1.30, fade:0.0090, colors:["rgb(255,184,77)","rgb(216,52,76)"] },
+    gabor:    { name:"方向熵",     scale:0.0016, turns:1.2, speed:2.0, lw:1.20, fade:0.0115, colors:["rgb(255,113,97)"] }
   };
   const ORDER = ["palette","spectrum","pc","spiral","gabor"];
   const BG = "rgb(7,7,15)";
-  const CFG = { count:6000, cell:18, dprMax:2, lifeMin:90, lifeMax:280, trail:0.30, spiralB:0.3063 };
+  const CFG = { count:6000, cell:18, dprMax:2, lifeMin:90, lifeMax:280, trail:0.19, spiralB:0.3063 };
 
   const canvas = document.getElementById("art");
   const ctx = canvas.getContext("2d", { alpha:false });
