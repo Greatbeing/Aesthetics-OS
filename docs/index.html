@@ -199,7 +199,7 @@
   let mode="palette", activeKey=mode, M=MODES[mode];
   let seed=0, hueClock=0, hovering=false;
   /* 指针状态与点击涟漪：必须在任何会用到它们的函数之前声明 */
-  const ptr = { x:0, y:0, on:false };
+  const ptr = { x:0, y:0, on:false, coolUntil:0, sx:0, sy:0 };
   const ripples = [];
 
   /* 色相 → RGB 查表：颜色由相位时钟决定，与结构解耦 */
@@ -306,6 +306,8 @@
      枝杈朝手生长——访客成为这场自组织里的一个“因” */
   function feed(){
     if (!ptr.on) return;
+    // 冲击冷却：刚炸出的洞不能被自己的悬停立刻填回去，否则看不到自愈
+    if (performance.now() < ptr.coolUntil) return;
     const cx=ptr.x, cy=ptr.y, r=FEED_R, r2=r*r;
     const x0=Math.max(0,(cx-r)|0), x1=Math.min(GW-1,(cx+r)|0);
     const y0=Math.max(0,(cy-r)|0), y1=Math.min(GH-1,(cy+r)|0);
@@ -413,7 +415,7 @@
     for (let i=0;i<activeN;i++) ctx.fillRect(ax[i]*CS, ay[i]*CS, 1.4, 1.4);
 
     // 营养辉光：只在喂食时出现，让“手在这里起作用”在亮网区也一眼可见
-    if (ptr.on){
+    if (ptr.on && performance.now() >= ptr.coolUntil){
       const R = FEED_R*CS*2.0, gx = ptr.x*CS, gy = ptr.y*CS;
       const o3 = (((hueClock + 180) % 360)|0)*3;
       const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, R);
@@ -566,12 +568,15 @@
      而不是某个控件。悬停喂食，点击冲击；触屏没有悬停，按下即冲击、拖动即喂食 */
   window.addEventListener("pointermove", e => {
     ptr.x = e.clientX/CS; ptr.y = e.clientY/CS; ptr.on = true;
+    // 指针离开冲击点足够远就提前结束冷却，不必干等
+    if (ptr.coolUntil && Math.hypot(ptr.x - ptr.sx, ptr.y - ptr.sy) > 18) ptr.coolUntil = 0;
     nudge(24);
   }, { passive:true });
   window.addEventListener("pointerdown", e => {
     if (e.target && e.target.closest && e.target.closest("#dots, a, button")) return;
     ptr.x = e.clientX/CS; ptr.y = e.clientY/CS; ptr.on = true;
     shock(ptr.x, ptr.y);
+    ptr.sx = ptr.x; ptr.sy = ptr.y; ptr.coolUntil = performance.now() + 1200;
     nudge(120);
   });
   const ptrOff = () => { ptr.on = false; };
