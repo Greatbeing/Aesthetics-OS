@@ -15,7 +15,7 @@ generate.py — 端到端生成器（涌现 + 机制库 + 欧拉硬筛 + 视觉�
   python scripts/generate.py --model google/models/gemini-3.5-flash --rounds 2 --pop 8
 """
 from __future__ import annotations
-import argparse, json, random, shutil, subprocess, sys
+import argparse, json, math, random, shutil, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -23,6 +23,40 @@ sys.path.insert(0, str(HERE))
 import euler_prior as EP
 import vision_judge as VJ
 import guided as G
+
+# ── 候选集选择：按形态多样性，而不是按分数取前 K ──────────────────
+# 上一版按先验分取前 K 送进视觉淘汰赛，但那 K 张本来就长得像，
+# 视觉模型退化成"选位置 A"（第 2 轮 4/5 组双向不一致）。
+# 改成在「结构指标 + 机制配置」空间里做最远点采样，保证送进去的
+# 候选真的彼此不同，视觉裁判才有信息可用。
+FEAT_W = {"anisotropy": 1.0, "entropy": 1.0, "feature_frac": 1.0, "hue_R": 0.3}
+MECH_W = {"mTangential": 3.75, "mRadial": 3.0, "mRepel": 1.5, "mAniso": 2.14, "mMod": 1.67}
+
+
+def feature_vec(x) -> list[float]:
+    v = [x["raw"].get(k, 0.0) * w for k, w in FEAT_W.items()]
+    v += [x["theta"].get(k, 0.0) * w for k, w in MECH_W.items()]
+    return v
+
+
+def select_diverse(scored: list[dict], k: int) -> list[dict]:
+    """最远点采样：先取先验最高的，之后每次取"离已选集最远"的那张。"""
+    if len(scored) <= k:
+        return list(scored)
+    vecs = [feature_vec(x) for x in scored]
+    chosen = [0]
+    while len(chosen) < k:
+        best_i, best_d = None, -1.0
+        for i in range(len(scored)):
+            if i in chosen:
+                continue
+            d = min(math.dist(vecs[i], vecs[j]) for j in chosen)
+            if d > best_d:
+                best_d, best_i = d, i
+        if best_i is None:
+            break
+        chosen.append(best_i)
+    return [scored[i] for i in chosen]
 
 
 def render(jobs: list[dict], outdir: Path):
@@ -107,7 +141,15 @@ def main() -> int:
                   f"各向={x['raw']['anisotropy']:.2f} 熵={x['raw']['entropy']:.3f}"
                   + (f"  失败:{x['failing']}" if x["failing"] else ""))
 
-        candidates = [x["file"] for x in scored[:keep]]
+        # 只从通过硬筛的里面选；不够就用全部
+        passed = [x for x in scored if x["prior"] >= 0.999]
+        pool_for_select = passed if len(passed) >= min(keep, 4) else scored
+        picked = select_diverse(pool_for_select, keep)
+        candidates = [x["file"] for x in picked]
+        print(f"  多样性选择 {len(candidates)} 张：")
+        for x in picked:
+            m = {k: round(x["theta"].get(k, 0), 2) for k in MECH_W if x["theta"].get(k, 0)}
+            print(f"    {x['file'].name} 先验={x['prior']:.3f} 机制={m or '无'}")
         if len(candidates) < 2:
             print("  候选不足，补入未通过项")
             candidates = [x["file"] for x in scored[:2]]
@@ -120,21 +162,42 @@ def main() -> int:
             print(f"  视觉精排 {len(candidates)} 张：")
             tlog = []
             win_file = bracket(candidates, args.model, tlog)
-            print(f"  冠军：{win_file.name}")
-            history.append({"round": rnd, "tournament": tlog, "champion": win_file.name})
+            n_agree = sum(1 for r in tlog if r["agree"])
+            print(f"  冠军：{win_file.name}   "
+                  f"双向一致 {n_agree}/{len(tlog)}"
+                  + ("（一致率低 = 候选仍太像，视觉裁判退化）" if n_agree < len(tlog) * 0.6 else ""))
+            history.append({"round": rnd, "tournament": tlog, "champion": win_file.name,
+                            "agreement": f"{n_agree}/{len(tlog)}", "diverse_picks": len(candidates)})
 
         champion = next(x for x in scored if x["file"] == win_file)
         print(f"  本轮冠军：{win_file.name}  先验={champion['prior']:.3f}")
 
-        # ── 第五环：以冠军为中心进入下一轮 ──
-        nxt = [{"theta": dict(champion["theta"]), "seed": champion["seed"]}]      # 冠军原样保留
-        for x in scored[:max(2, keep // 2)]:
+        # ── 第五环：以冠军 + 多样性代表为中心进入下一轮 ──
+        # 只按分数取父代会让种群收敛到一态；保留多样性代表能让变异跨形态族
+        nxt = [{"theta": dict(champion["theta"]), "seed": champion["seed"]}]
+        for x in picked:
             if x is not champion:
-                nxt.append({"theta": dict(x["theta"]), "seed": x["seed"]})        # 其他通过者
+                nxt.append({"theta": dict(x["theta"]), "seed": x["seed"]})
         while len(nxt) < args.pop:
-            nxt.append({"theta": G.adjust(dict(champion["theta"]),
-                                          champion["failing"], champion["raw"], rng),
+            parent = champion if rng.random() < 0.6 else rng.choice(picked)
+            nxt.append({"theta": G.adjust(dict(parent["theta"]), parent["failing"], parent["raw"], rng),
                         "seed": rng.randrange(2**32)})
+
+        # 强制注入机制开启的新样本。
+        # 实测不注入时种群会被"温和各向异性 + 胞网"这一族占满（变异很少打开机制，
+        # 而机制稀疏采样一半归零），搜索就困在最安全的那一格里，冠军退回归为平庸。
+        # 每种机制族每轮至少注入一个，保证形态多样性不会在种群层面被驯化掉。
+        injections = 0
+        for mk in ("mTangential", "mRadial", "mRepel", "mMod"):
+            if injections >= max(2, args.pop // 4):
+                break
+            t = G.sample(rng)
+            for k in ("mTangential", "mRadial", "mRepel", "mAniso", "mMod"):
+                t[k] = 0.0
+            lo, hi = G.RANGES[mk]
+            t[mk] = rng.uniform(lo + (hi - lo) * 0.4, hi)          # 只开一个，且开到中高段
+            nxt[-(injections + 1)] = {"theta": t, "seed": rng.randrange(2**32)}
+            injections += 1
         pool = nxt
 
     # ── 收尾：把冠军和记录存好 ──
