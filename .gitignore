@@ -22,8 +22,13 @@ Thumbs.db
 # npm pack artifacts
 *.tgz
 
+# pytest 缓存（跑测试会在仓库里生成，且 lint_skill 会因它的 CRLF 报错）
+.pytest_cache/
+
+# 本地验证与生成产物（都是可复现的：确定性种子，同参数必出同图）
+# 用模式而非枚举——之前只写了 generate-out/，结果 generate-out2..9 全漏了
 .verify/
-generate-out/
+explore-out/
+generate-out*/
 guided-out/
 video-out/
-explore-out/

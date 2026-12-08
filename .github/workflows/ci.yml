@@ -24,7 +24,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install pillow
           if [ "${{ matrix.python-version }}" != "3.9" ]; then
-            pip install numpy mcp
+            pip install numpy
+            # mcp 钉在 1.x：2.x 会把 MCPServer 挪到 mcp.server.mcpserver，
+            # 而 PyPI 当前只发布 1.x（mcp.server 只导出 FastMCP/Server/lowlevel）。
+            # mcp_server.py 已做双路兼容，这里钉版本是为了让 CI 失败时能立刻
+            # 分清「我们的代码坏了」还是「SDK 又改布局了」。
+            pip install "mcp>=1.0,<2.0"
           fi
       - name: Structure and encoding checks
         run: |
@@ -54,7 +59,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install dependencies
-        run: pip install pillow numpy mcp
+        run: pip install pillow numpy "mcp>=1.0,<2.0"
       - name: lint_skill
         run: python scripts/lint_skill.py .
       - name: verify_utf8

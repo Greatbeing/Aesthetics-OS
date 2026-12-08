@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Aesthetics-OS MCP server（mcp 2.x / MCPServer）。
+"""Aesthetics-OS MCP server。
 
 把已验证的审美状态机（aos.py）与欧拉五透镜（euler_lens.py）暴露为 MCP 工具，
 让任何 MCP 客户端（Hermes / Claude Desktop / Cursor / Cline）都能规范调用。
@@ -13,6 +13,13 @@
 
 运行：python mcp_server.py        # stdio 传输（默认）
 注册：见 references/mcp-server.md
+
+SDK 兼容（2026-12-08 修）：本文件原先写死 `from mcp.server.mcpserver import MCPServer`
+（mcp 2.x 的模块），但 PyPI 当前发布的是 1.x，`mcp.server` 只导出 FastMCP/Server/
+lowlevel，没有 mcpserver 模块 → import 直接失败，CI 三个 job 变红。
+现在按可用性择优：优先 2.x 的 MCPServer，退回 1.x 的 FastMCP。
+两者在本文件用到的 API（tool/resource/prompt/run）签名一致，唯一差别是
+FastMCP 的构造器不接受 description=，所以描述折进 instructions。
 """
 from __future__ import annotations
 
@@ -28,13 +35,17 @@ sys.path.insert(0, str(SCRIPTS))
 import aos                       # noqa: E402
 import euler_lens as el          # noqa: E402
 import delivery_gate             # noqa: E402
-from mcp.server.mcpserver import MCPServer  # noqa: E402
 
-mcp = MCPServer(
-    "aesthetics-os",
-    description="会拒绝的审美操作系统：命题→证据→拒绝空过→迭代。裁决/状态/测量工具 + 欧拉五透镜。",
-    instructions=(SKILL / "KERNEL.md").read_text(encoding="utf-8"),
-)
+_SERVER_DESCRIPTION = "会拒绝的审美操作系统：命题→证据→拒绝空过→迭代。裁决/状态/测量工具 + 欧拉五透镜。"
+_KERNEL = (SKILL / "KERNEL.md").read_text(encoding="utf-8")
+
+try:  # mcp 2.x
+    from mcp.server.mcpserver import MCPServer as _Server  # noqa: E402
+    mcp = _Server("aesthetics-os", description=_SERVER_DESCRIPTION, instructions=_KERNEL)
+except ImportError:  # mcp 1.x（PyPI 当前版本）
+    from mcp.server.fastmcp import FastMCP as _Server  # noqa: E402
+    # FastMCP 没有 description 参数：折进 instructions，客户端仍能在 initialize 看到
+    mcp = _Server("aesthetics-os", instructions=_KERNEL + "\n\n---\n\n" + _SERVER_DESCRIPTION)
 
 
 # ────────────────────────── AOS：复用 CLI 解析 + cmd 函数 ──────────────────────────
