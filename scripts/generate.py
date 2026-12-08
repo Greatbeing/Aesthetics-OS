@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""
+generate.py — 端到端生成器（涌现 + 机制库 + 欧拉硬筛 + 视觉精排）
+
+一条完整的生成链，每一环只做它擅长的事：
+
+  1. 采样      在「8 个连续参数 + 5 个机制开关」上采样
+  2. 涌现      Physarum 局部规则跑 400 步，结构自己长出来
+  3. 硬筛      欧拉先验合取——排除塑料/混沌/密网/空荡（快、可解释）
+  4. 精排      视觉模型成对比较构图（慢，但手写指标做不到这件事）
+  5. 收敛      以冠军为中心变异，进入下一轮
+
+用法：
+  python scripts/generate.py --rounds 3 --pop 12 --keep 6
+  python scripts/generate.py --model google/models/gemini-3.5-flash --rounds 2 --pop 8
+"""
+from __future__ import annotations
+import argparse, json, random, shutil, subprocess, sys
+from pathlib import Path
+
+HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE))
+import euler_prior as EP
+import vision_judge as VJ
+import guided as G
+
+
+def render(jobs: list[dict], outdir: Path):
+    outdir.mkdir(parents=True, exist_ok=True)
+    jf = outdir / "jobs.json"
+    jf.write_text(json.dumps(jobs), encoding="utf-8")
+    subprocess.run(["node", str(HERE / "render_batch.mjs"), str(jf), str(outdir)],
+                   check=True, stdout=subprocess.DEVNULL)
+
+
+def bracket(files: list[Path], model: str, log: list):
+    """单败淘汰 + 双向成对判定（消除位置偏好）"""
+    cur = list(files)
+    while len(cur) > 1:
+        nxt = []
+        for i in range(0, len(cur) - 1, 2):
+            a, b = cur[i], cur[i + 1]
+            try:
+                r1 = VJ.judge_pair(a, b, model, swap=False)
+                r2 = VJ.judge_pair(a, b, model, swap=True)
+                agree = r1["winner"] == r2["winner"]
+                win = a if r1["winner"] == a.name else b
+                log.append({"a": a.name, "b": b.name, "winner": win.name,
+                            "margin": [r1["margin"], r2["margin"]], "agree": agree,
+                            "reason": r1["reason"]})
+                print(f"      {a.name} vs {b.name} → {win.name}  "
+                      f"(margin {r1['margin']}/{r2['margin']}{'' if agree else ' 不一致'})")
+                nxt.append(win)
+            except Exception as e:
+                print(f"      比较失败 {a.name} vs {b.name}: {e}", file=sys.stderr)
+                nxt.append(a)
+        if len(cur) % 2 == 1:
+            nxt.append(cur[-1])
+        cur = nxt
+    return cur[0]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="generate-out")
+    ap.add_argument("--rounds", type=int, default=3)
+    ap.add_argument("--pop", type=int, default=12)
+    ap.add_argument("--keep", type=int, default=6, help="进入视觉精排的张数（偶数）")
+    ap.add_argument("--seed", type=int, default=20261209)
+    ap.add_argument("--steps", type=int, default=400)
+    ap.add_argument("--model", default=VJ.DEFAULT_MODEL)
+    ap.add_argument("--no-vision", action="store_true", help="只跑欧拉硬筛，不调视觉模型")
+    args = ap.parse_args()
+
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    rng = random.Random(args.seed)
+    keep = args.keep if args.keep % 2 == 0 else args.keep - 1
+
+    pool = [{"theta": G.sample(rng), "seed": rng.randrange(2**32)} for _ in range(args.pop)]
+    history, champion = [], None
+
+    for rnd in range(args.rounds):
+        rdir = out / f"round{rnd}"
+        print(f"\n=== 第 {rnd} 轮：渲染 {len(pool)} 张 ===")
+        jobs = [{"id": f"c{i}", "seed": it["seed"], "steps": args.steps, "params": it["theta"]}
+                for i, it in enumerate(pool)]
+        render(jobs, rdir)
+
+        # ── 第三环：欧拉硬筛 ──
+        scored = []
+        for i, it in enumerate(pool):
+            p = rdir / f"c{i}.png"
+            try:
+                r = EP.prior_of(p)
+            except Exception as e:
+                print(f"  跳过 {p.name}: {e}", file=sys.stderr)
+                continue
+            scored.append({"file": p, "prior": r["prior"], "raw": r["raw"],
+                           "terms": r["terms"], "failing": EP.failing_terms(r),
+                           "theta": it["theta"], "seed": it["seed"]})
+        scored.sort(key=lambda x: -x["prior"])
+        npass = sum(1 for x in scored if x["prior"] >= 0.999)
+        print(f"  硬筛通过 {npass}/{len(scored)}")
+        for x in scored[:keep]:
+            print(f"    {x['prior']:.3f} {x['file'].name} "
+                  f"各向={x['raw']['anisotropy']:.2f} 熵={x['raw']['entropy']:.3f}"
+                  + (f"  失败:{x['failing']}" if x["failing"] else ""))
+
+        candidates = [x["file"] for x in scored[:keep]]
+        if len(candidates) < 2:
+            print("  候选不足，补入未通过项")
+            candidates = [x["file"] for x in scored[:2]]
+
+        # ── 第四环：视觉精排 ──
+        if args.no_vision or len(candidates) < 2:
+            win_file = candidates[0]
+            print(f"  跳过视觉精排，取先验第一：{win_file.name}")
+        else:
+            print(f"  视觉精排 {len(candidates)} 张：")
+            tlog = []
+            win_file = bracket(candidates, args.model, tlog)
+            print(f"  冠军：{win_file.name}")
+            history.append({"round": rnd, "tournament": tlog, "champion": win_file.name})
+
+        champion = next(x for x in scored if x["file"] == win_file)
+        print(f"  本轮冠军：{win_file.name}  先验={champion['prior']:.3f}")
+
+        # ── 第五环：以冠军为中心进入下一轮 ──
+        nxt = [{"theta": dict(champion["theta"]), "seed": champion["seed"]}]      # 冠军原样保留
+        for x in scored[:max(2, keep // 2)]:
+            if x is not champion:
+                nxt.append({"theta": dict(x["theta"]), "seed": x["seed"]})        # 其他通过者
+        while len(nxt) < args.pop:
+            nxt.append({"theta": G.adjust(dict(champion["theta"]),
+                                          champion["failing"], champion["raw"], rng),
+                        "seed": rng.randrange(2**32)})
+        pool = nxt
+
+    # ── 收尾：把冠军和记录存好 ──
+    final = out / "champion.png"
+    shutil.copy(champion["file"], final)
+    (out / "champion.json").write_text(json.dumps({
+        "file": str(final),
+        "prior": champion["prior"],
+        "raw": champion["raw"],
+        "theta": champion["theta"],
+        "seed": champion["seed"],
+        "history": history,
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print(f"\n=== 完成 ===")
+    print(f"冠军图：{final}")
+    print(f"先验：{champion['prior']:.3f}")
+    print(f"记录：{out/'champion.json'}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

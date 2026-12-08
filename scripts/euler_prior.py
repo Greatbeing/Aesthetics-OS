@@ -130,8 +130,11 @@ def prior_of(path: Path) -> dict:
     except Exception:
         loc = {"alpha_local": None}
 
+    # 硬筛只用"测得住"的量。pc_kurtosis 被拿掉：它被当成"焦点"代理，
+    # 但环形焦点会把相位一致性摊在一个圆上，峰度天然低——实测把最好看的
+    # 那张金色螺旋（峰度 4.7）判成第 7 名，而密网（峰度 4.0）也没被它拦住。
+    # 焦点/构图交给视觉模型成对比较，见 scripts/vision_judge.py。
     checks = {
-        "pc_kurtosis": (window(pc["kurtosis"], *W_PC_KURT), pc["kurtosis"]),
         "anisotropy":  (window(gb["anisotropy"], *W_ANISO),  gb["anisotropy"]),
         "entropy":     (window(gb["orient_entropy"], *W_ENTROPY), gb["orient_entropy"]),
         "hue_R":       (window(hu["R"], *W_HUE_R), hu["R"]),
@@ -148,8 +151,8 @@ def prior_of(path: Path) -> dict:
         "prior": round(score, 4),
         "terms": {k: round(v[0], 3) for k, v in checks.items()},
         "raw": {k: v[1] for k, v in checks.items()},
-        "diag": {"alpha_local": loc.get("alpha_local"), "pc_mean": pc["pc_mean"],
-                 "feature_frac": pc["feature_frac"]},
+        "diag": {"pc_kurtosis": pc["kurtosis"], "pc_mean": pc["pc_mean"],
+                 "alpha_local": loc.get("alpha_local")},
     }
 
 
