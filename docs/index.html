@@ -434,9 +434,7 @@
       ax[i]=x; ay[i]=y;
     }
     if (!reduce){
-      // s = 随机种子：火花位置由它决定，同一颗火花在多帧里位置稳定，
-      // 否则每帧重算会让火花满屏乱跳
-      trail.push({ x:cx, y:cy, t:performance.now(), s:Math.random()*1000 });
+      trail.push({ x:cx, y:cy, t:performance.now() });
       if (trail.length > 48) trail.shift();
     }
   }
@@ -775,10 +773,14 @@
       }
     }
 
-    // 拖动轨迹：彩虹彗尾。
-    // 颜色取自该位置的极角谱（与 render() 同一套），所以丝带本身就是彩虹；
-    // 四遍叠加做辉光（越宽越淡）+ 过曝白芯；头部是彗星状径向辉光；
-    // 沿路撒闪烁火花。全部走 lighter 叠加，在黑底上才够亮。
+    // 拖动轨迹：克制的彩虹丝带。
+    // 上一版做成了"炫"：120px 光晕 + 过曝白芯 + 火花 + 彗星头，
+    // 结果盖住了结构、像激光笔。炫是强度，美是克制——
+    // 丝带只做三件事：细、柔、与场同色系，结构始终透得出来。
+    //   · 颜色取自该位置的极角谱（与 render() 同一套），丝带本身就是彩虹
+    //   · 三遍叠加做柔光，最内层也不加白芯——过曝会抢戏
+    //   · 头部只有两层染色辉光，没有白芯
+    //   · 不撒火花：火花是噪声，不是细节
     if (trail.length){
       const now = performance.now();
       for (let k=trail.length-1;k>=0;k--){
@@ -795,37 +797,19 @@
           const age = (now - p1.t)/TRAIL_MS;
           if (age >= 1) continue;
           const life = 1-age;
-          const wv = 0.35 + 0.65*life;      // 宽度保留 35% 基础值，否则尾部整段消失
+          const wv = 0.20 + 0.80*life;      // 尾部保留 20% 基础宽度，再淡就断掉了
           const dx=p1.x-cxT, dy=p1.y-cyT;
           const hh = (hueCenter
             + (Math.atan2(dy,dx)/TAU + 0.5)*HUE_POLAR
             + (Math.sqrt(dx*dx+dy*dy)/maxRT)*HUE_RADIAL + 720) % 360;
           const o = (hh|0)*3;
-          const X0=p0.x*CS, Y0=p0.y*CS, X1=p1.x*CS, Y1=p1.y*CS;
           ctx.strokeStyle = "rgb(" + LUT[o] + "," + LUT[o+1] + "," + LUT[o+2] + ")";
-          ctx.beginPath(); ctx.moveTo(X0,Y0); ctx.lineTo(X1,Y1);
-          ctx.globalAlpha = 0.26*life; ctx.lineWidth = 120*wv; ctx.stroke();
-          ctx.globalAlpha = 0.42*life; ctx.lineWidth =  60*wv; ctx.stroke();
-          ctx.globalAlpha = 0.80*life; ctx.lineWidth =  24*wv; ctx.stroke();
-          ctx.strokeStyle = "rgb(255,255,255)";
-          ctx.globalAlpha = life;      ctx.lineWidth = 8*(0.3+0.7*life); ctx.stroke();
-          // 火花：位置由点的随机种子决定（同一颗火花在多帧里位置稳定），
-          // 闪烁由时间决定
-          for (let sp=0; sp<3; sp++){
-            const h1=Math.sin(p1.s*12.9898+sp*78.233)*43758.5453, u1=h1-Math.floor(h1);
-            const h2=Math.sin(p1.s*39.3468+sp*11.135)*24634.6345, u2=h2-Math.floor(h2);
-            const tw = 0.5 + 0.5*Math.sin(now*0.012 + p1.s*3.1 + sp*2.1);
-            const sx = X0 + (X1-X0)*u1 + (u2-0.5)*46*wv;
-            const sy = Y0 + (Y1-Y0)*u1 + (u1-0.5)*46*wv;
-            ctx.fillStyle = "rgb(" + LUT[o] + "," + LUT[o+1] + "," + LUT[o+2] + ")";
-            ctx.globalAlpha = 0.22*life*tw;
-            ctx.beginPath(); ctx.arc(sx, sy, 3.5+3*tw, 0, TAU); ctx.fill();
-            ctx.fillStyle = "rgb(255,255,255)";
-            ctx.globalAlpha = 0.75*life*tw;
-            ctx.beginPath(); ctx.arc(sx, sy, 1.1+1.2*tw, 0, TAU); ctx.fill();
-          }
+          ctx.beginPath(); ctx.moveTo(p0.x*CS, p0.y*CS); ctx.lineTo(p1.x*CS, p1.y*CS);
+          ctx.globalAlpha = 0.10*life; ctx.lineWidth = 44*wv;  ctx.stroke();
+          ctx.globalAlpha = 0.20*life; ctx.lineWidth = 16*wv;  ctx.stroke();
+          ctx.globalAlpha = 0.50*life; ctx.lineWidth = 3.2*wv; ctx.stroke();
         }
-        // 彗星头：三层径向辉光（外层染色、中层提亮、内层过曝）
+        // 头部：两层染色辉光，柔而不亮
         const hp = trail[trail.length-1];
         const ageH = (now - hp.t)/TRAIL_MS;
         if (ageH < 1){
@@ -835,16 +819,15 @@
             + (Math.sqrt(dx*dx+dy*dy)/maxRT)*HUE_RADIAL + 720) % 360;
           const o = (hh|0)*3, gx=hp.x*CS, gy=hp.y*CS, k = 1-ageH;
           const col = LUT[o] + "," + LUT[o+1] + "," + LUT[o+2];
-          const glow = (R, a, c) => {
+          const glow = (R, a) => {
             const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, R);
-            gr.addColorStop(0, "rgba(" + c + "," + a + ")");
-            gr.addColorStop(1, "rgba(" + c + ",0)");
+            gr.addColorStop(0, "rgba(" + col + "," + (a*k) + ")");
+            gr.addColorStop(1, "rgba(" + col + ",0)");
             ctx.globalAlpha = 1; ctx.fillStyle = gr;
             ctx.beginPath(); ctx.arc(gx, gy, R, 0, TAU); ctx.fill();
           };
-          glow(170, 0.38*k, col);
-          glow( 78, 0.70*k, col);
-          glow( 30, 1.00*k, "255,255,255");
+          glow(52, 0.26);
+          glow(16, 0.42);
         }
       }
     }
