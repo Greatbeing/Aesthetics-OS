@@ -168,19 +168,17 @@
   const CS = 4;                 // 信息素网格边长（CSS px）
   const MAXV = 4.0;             // 信息素上限
   const PREWARM = 180;          // 首帧前预演步数：打开即见结构，而不是一片空白
-  /* 配色教义：全色环横铺 = 本项目自己拒绝的 aurora 塑料感（见方向熵一节）。
-     但慢速绕色环也不行——它会轮流经过青绿区，正是 AI 套路的主色。
-     所以色带只在本族内呼吸（±14 度、50 秒一个来回），五透镜各占品牌色系：
-     朱砂余烬 / 金 / 靛 / 洋红 / 低饱和暖灰。多样性交给结构、密度与交互，
-     不靠走遍色环。HCOMP 逐档回补 bloom 叠加造成的色相偏移。 */
-  const HUE_ARC = 48;           // 任一时刻的色带宽（度）
-  const HUE_BREATH = 14;        // 色带中心呼吸幅度（度）
-  const HUE_PERIOD = 50;        // 呼吸周期（秒）
-  /* bloom 叠加的色相偏移随画面亮度与色相而变（密集亮网约 +28 度、
-     稀疏细雾约 +7 度、冷色反而被下压），单一回补值修不了所有档，
-     所以按透镜逐档标定——实测标定值，见下方 HCOMP */
-  const ANCHOR = { palette:14, spectrum:42, pc:258, spiral:328, gabor:40 };
-  const HCOMP  = { palette:-28, spectrum:-15, pc:-23, spiral:2, gabor:-7 };
+  /* 配色教义（2026-12-08 修订）：
+     旧版用五个固定锚点 + ±14° 呼吸，色彩被锁死在五个点上，
+     违背了"基于复杂性系统原理的流变初衷"。
+
+     新版：色彩从场状态涌现。色相中心不再插值到固定锚点，
+     而是由场的统计特征驱动——浓度梯度、方向一致性、空间分布
+     共同决定色相如何流变。多样性来自系统的自发组织，
+     而不是预设的色环遍历。 */
+  const HUE_ARC = 72;           // 色带宽（度）：从 48 扩到 72，允许更宽的谐波范围
+  const HUE_DRIFT = 0.15;       // 色相漂移速率（度/秒）：由场状态驱动的慢速流变
+  const HUE_RESPONSE = 0.8;     // 场状态对色相的影响权重
   const RESEED = 0.004;         // 每帧重新播种比例：持续探索，结构永不冻结
   const SPIRAL_B = 0.3063;      // 黄金螺线 r = a·e^(bθ)
   const BG = "rgb(7,7,15)";
@@ -215,7 +213,9 @@
   let ph=null, tmp=null, img=null, px32=null;
   let N=0, activeN=0, ax=null, ay=null, aa=null;
   let mode="palette", activeKey=mode, M=MODES[mode];
-  let seed=0, hueCenter=(ANCHOR.palette+HCOMP.palette+360)%360, elapsed=0, hovering=false;
+  let seed=0, hueCenter=(14+360)%360, elapsed=0, hovering=false;
+  /* 场状态驱动的色相流变：不再插值到固定锚点，而是由场的统计特征决定 */
+  let hueVelocity=0, fieldGradient=0, fieldCoherence=0;
   /* 指针状态与点击涟漪：必须在任何会用到它们的函数之前声明 */
   const ptr = { x:0, y:0, on:false, coolUntil:0, sx:0, sy:0 };
   const ripples = [];
@@ -434,6 +434,45 @@
     }
   }
 
+  /* 场状态统计：驱动色相流变的核心函数。
+     从信息素场计算两个关键指标：
+     - fieldGradient: 浓度梯度（空间变化率）→ 影响色相漂移速度
+     - fieldCoherence: 方向一致性 → 影响色相稳定性
+     这两个量从场的自发组织中涌现，而不是预设的。 */
+  function computeFieldStats(){
+    const w=GW, h=GH, a=ph;
+    let gradSum=0, gradCount=0;
+    let dirX=0, dirY=0, dirCount=0;
+    
+    // 采样间隔：避免每像素都算，用 4x4 网格采样
+    const step = 4;
+    for (let y=step; y<h-step; y+=step){
+      for (let x=step; x<w-step; x+=step){
+        const idx = y*w + x;
+        const v = a[idx];
+        if (v <= 0.01) continue;
+        
+        // 浓度梯度：用中心差分近似
+        const vx = a[idx+1] - a[idx-1];
+        const vy = a[idx+w] - a[idx-w];
+        const mag = Math.sqrt(vx*vx + vy*vy);
+        gradSum += mag;
+        gradCount++;
+        
+        // 方向一致性：累积梯度方向向量
+        if (mag > 0.001){
+          dirX += vx/mag;
+          dirY += vy/mag;
+          dirCount++;
+        }
+      }
+    }
+    
+    // 归一化
+    fieldGradient = gradCount > 0 ? gradSum/gradCount : 0;
+    fieldCoherence = dirCount > 0 ? Math.sqrt(dirX*dirX + dirY*dirY)/dirCount : 0;
+  }
+
   /* 信息素场 → 像素：色相 = 色带中心 + 窄空间弧 + 浓度微偏。
      空间弧只占 HUE_ARC 度：任一时刻是一条谐波色带，不是全谱彩虹 */
   function render(){
@@ -541,10 +580,17 @@
     const dt = Math.min(0.05, (now - lastT)/1000);
     lastT = now;
     elapsed += dt;
-    // 色带中心只在本族内呼吸，永不走进青绿区
-    const target = (ANCHOR[activeKey] + HUE_BREATH*Math.sin(elapsed*2*Math.PI/HUE_PERIOD) + HCOMP[activeKey] + 360) % 360;
-    const dh = ((target - hueCenter + 540) % 360) - 180;
-    hueCenter = (hueCenter + dh*Math.min(1, dt*2.0) + 360) % 360;
+    
+    /* 场状态驱动的色相流变：
+       不再插值到固定锚点，而是由场的统计特征决定色相如何变化。
+       - fieldGradient: 浓度梯度（空间变化率）→ 影响色相漂移速度
+       - fieldCoherence: 方向一致性 → 影响色相稳定性
+       色彩从系统自发组织中涌现，而不是预设的色环遍历。 */
+    computeFieldStats();
+    hueVelocity += (fieldGradient * HUE_DRIFT - hueVelocity * 0.92) * dt;
+    const stability = 1 - fieldCoherence * 0.3;  // 高相干性 → 色相更稳定
+    hueCenter = (hueCenter + hueVelocity * dt * stability + 360) % 360;
+    
     const c0 = performance.now();
     simStep();
     render();
