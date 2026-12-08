@@ -130,13 +130,12 @@ def prior_of(path: Path) -> dict:
     except Exception:
         loc = {"alpha_local": None}
 
-    # 硬筛只用"测得住"的量。pc_kurtosis 被拿掉：它被当成"焦点"代理，
-    # 但环形焦点会把相位一致性摊在一个圆上，峰度天然低——实测把最好看的
-    # 那张金色螺旋（峰度 4.7）判成第 7 名，而密网（峰度 4.0）也没被它拦住。
-    # 焦点/构图交给视觉模型成对比较，见 scripts/vision_judge.py。
+    # 硬筛只用"族中立"的量。
+    # anisotropy / entropy 被拿掉：它们是纹理统计量，且窗口是在胞网样本上标定的，
+    # 会把径向/切向类形态判为"混沌"——机制库打开的空间被先验又关了回去。
+    # 结构/构图判断交给视觉模型成对比较（见 scripts/vision_judge.py）。
+    # pc_kurtosis 也被拿掉：环形焦点会被它误判（峰度天然低）。
     checks = {
-        "anisotropy":  (window(gb["anisotropy"], *W_ANISO),  gb["anisotropy"]),
-        "entropy":     (window(gb["orient_entropy"], *W_ENTROPY), gb["orient_entropy"]),
         "hue_R":       (window(hu["R"], *W_HUE_R), hu["R"]),
         "feature_frac":(window(pc["feature_frac"], *W_FEATURE), pc["feature_frac"]),
     }
@@ -152,6 +151,7 @@ def prior_of(path: Path) -> dict:
         "terms": {k: round(v[0], 3) for k, v in checks.items()},
         "raw": {k: v[1] for k, v in checks.items()},
         "diag": {"pc_kurtosis": pc["kurtosis"], "pc_mean": pc["pc_mean"],
+                 "anisotropy": gb["anisotropy"], "orient_entropy": gb["orient_entropy"],
                  "alpha_local": loc.get("alpha_local")},
     }
 

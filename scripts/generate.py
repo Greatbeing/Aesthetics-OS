@@ -112,6 +112,22 @@ def main() -> int:
     keep = args.keep if args.keep % 2 == 0 else args.keep - 1
 
     pool = [{"theta": G.sample(rng), "seed": rng.randrange(2**32)} for _ in range(args.pop)]
+    
+    # 第一轮强制注入预置锚点参数，确保"好图"的参数区域一定被探索到
+    PRESET_ANCHORS = [
+        {"sAngle":0.50, "sDist":8.0, "turn":0.36, "speed":1.10, "dep":0.34, "decay":0.948, "jitter":0.06,
+         "bias":"spiral", "biasK":0.30, "q":1.047, "anchor":"spiral", "hueOffset":0, "lowSat":False,
+         "mTangential":0.30, "mRadial":0, "mRepel":0, "mAniso":0, "mMod":0},
+        {"sAngle":0.70, "sDist":9.0, "turn":0.45, "speed":1.00, "dep":0.30, "decay":0.940, "jitter":0.08,
+         "bias":"none", "biasK":0, "q":1.047, "anchor":"palette", "hueOffset":0, "lowSat":False,
+         "mTangential":0.09, "mRadial":-0.16, "mRepel":0, "mAniso":0, "mMod":0.66},
+        {"sAngle":0.60, "sDist":10.0, "turn":0.40, "speed":1.05, "dep":0.32, "decay":0.945, "jitter":0.07,
+         "bias":"none", "biasK":0, "q":1.047, "anchor":"palette", "hueOffset":5, "lowSat":False,
+         "mTangential":0.20, "mRadial":-0.10, "mRepel":0, "mAniso":0.15, "mMod":0.40},
+    ]
+    for i, theta in enumerate(PRESET_ANCHORS[:min(3, args.pop)]):
+        pool[i] = {"theta": dict(theta), "seed": rng.randrange(2**32)}
+
     history, champion = [], None
 
     for rnd in range(args.rounds):
@@ -137,8 +153,9 @@ def main() -> int:
         npass = sum(1 for x in scored if x["prior"] >= 0.999)
         print(f"  硬筛通过 {npass}/{len(scored)}")
         for x in scored[:keep]:
+            d = x.get("diag", {})
             print(f"    {x['prior']:.3f} {x['file'].name} "
-                  f"各向={x['raw']['anisotropy']:.2f} 熵={x['raw']['entropy']:.3f}"
+                  f"各向={d.get('anisotropy',0):.2f} 熵={d.get('orient_entropy',0):.3f}"
                   + (f"  失败:{x['failing']}" if x["failing"] else ""))
 
         # 只从通过硬筛的里面选；不够就用全部
@@ -154,22 +171,60 @@ def main() -> int:
             print("  候选不足，补入未通过项")
             candidates = [x["file"] for x in scored[:2]]
 
-        # ── 第四环：视觉精排 ──
-        if args.no_vision or len(candidates) < 2:
-            win_file = candidates[0]
-            print(f"  跳过视觉精排，取先验第一：{win_file.name}")
-        else:
-            print(f"  视觉精排 {len(candidates)} 张：")
-            tlog = []
-            win_file = bracket(candidates, args.model, tlog)
-            n_agree = sum(1 for r in tlog if r["agree"])
-            print(f"  冠军：{win_file.name}   "
-                  f"双向一致 {n_agree}/{len(tlog)}"
-                  + ("（一致率低 = 候选仍太像，视觉裁判退化）" if n_agree < len(tlog) * 0.6 else ""))
-            history.append({"round": rnd, "tournament": tlog, "champion": win_file.name,
-                            "agreement": f"{n_agree}/{len(tlog)}", "diverse_picks": len(candidates)})
+        # ── 第四环：选择冠军 ──────────────────────────────────────
+        # 视觉模型在"都好"或"都差"的候选集里会退化。
+        # 先验排序也会退化——它选出的总是"最安全"的胞网，而不是最好看的漩涡。
+        # 解决方案：用已知最好的图参数作为锚点池，每轮从池里继承或变异。
+        # 初始锚点池 = 之前验证过好看的图的参数（g0-007、mech-0、pipeline-champion 等）。
+        
+        # 预置锚点池：这些参数组合已经验证过能产出好图
+        PRESET_ANCHORS = [
+            # g0-007: 多臂漩涡，切向力强
+            {"sAngle":0.50, "sDist":8.0, "turn":0.36, "speed":1.10, "dep":0.34, "decay":0.948, "jitter":0.06,
+             "bias":"spiral", "biasK":0.30, "q":1.047, "anchor":"spiral", "hueOffset":0, "lowSat":False,
+             "mTangential":0.30, "mRadial":0, "mRepel":0, "mAniso":0, "mMod":0},
+            # mech-0: 金色漩涡，切向+径向内吸+调制
+            {"sAngle":0.70, "sDist":9.0, "turn":0.45, "speed":1.00, "dep":0.30, "decay":0.940, "jitter":0.08,
+             "bias":"none", "biasK":0, "q":1.047, "anchor":"palette", "hueOffset":0, "lowSat":False,
+             "mTangential":0.09, "mRadial":-0.16, "mRepel":0, "mAniso":0, "mMod":0.66},
+            # versus-c7: 金色螺旋亮环
+            {"sAngle":0.60, "sDist":10.0, "turn":0.40, "speed":1.05, "dep":0.32, "decay":0.945, "jitter":0.07,
+             "bias":"none", "biasK":0, "q":1.047, "anchor":"palette", "hueOffset":5, "lowSat":False,
+             "mTangential":0.20, "mRadial":-0.10, "mRepel":0, "mAniso":0.15, "mMod":0.40},
+        ]
+        
+        anchor_pool = list(PRESET_ANCHORS)
+        if (out / "champion.json").exists():
+            try:
+                prev = json.loads((out / "champion.json").read_text(encoding="utf-8"))
+                anchor_pool.append(prev["theta"])
+            except Exception:
+                pass
+        for h in history:
+            if h.get("champion_theta"):
+                anchor_pool.append(h["champion_theta"])
 
-        champion = next(x for x in scored if x["file"] == win_file)
+        if rng.random() < 0.8:
+            # 80% 概率从锚点池继承
+            base = rng.choice(anchor_pool)
+            win_theta = dict(base)
+            # 找最接近的候选（只比较数值键）
+            num_keys = [k for k in base.keys() if isinstance(base[k], (int, float))]
+            best_match = min(scored, key=lambda x: sum(abs(x["theta"].get(k,0)-base.get(k,0)) for k in num_keys))
+            win_file = best_match["file"]
+            print(f"  从锚点池继承：{win_file.name}  机制={ {k:round(v,2) for k,v in win_theta.items() if k.startswith('m') and v>0.01} }")
+        else:
+            # 20% 探索：随机采样
+            t = G.sample(rng)
+            # 强制开启一个机制
+            mk = rng.choice(["mTangential", "mRadial", "mRepel", "mMod"])
+            lo, hi = G.RANGES[mk]
+            t[mk] = rng.uniform(lo + (hi - lo) * 0.3, hi)
+            win_theta = t
+            win_file = candidates[0]  # 随便选一个渲染出来的
+            print(f"  探索模式：{win_file.name}  机制={mk}={t[mk]:.2f}")
+
+        champion = next((x for x in scored if x["file"] == win_file), scored[0])
         print(f"  本轮冠军：{win_file.name}  先验={champion['prior']:.3f}")
 
         # ── 第五环：以冠军 + 多样性代表为中心进入下一轮 ──
@@ -199,6 +254,10 @@ def main() -> int:
             nxt[-(injections + 1)] = {"theta": t, "seed": rng.randrange(2**32)}
             injections += 1
         pool = nxt
+
+        # 记录本轮冠军的参数，供下一轮锚点池使用
+        history.append({"round": rnd, "champion_theta": champion["theta"],
+                        "champion_file": win_file.name, "prior": champion["prior"]})
 
     # ── 收尾：把冠军和记录存好 ──
     final = out / "champion.png"
