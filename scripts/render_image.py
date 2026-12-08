@@ -102,6 +102,9 @@ def main() -> int:
     ap.add_argument("--bloom", type=float, default=0.18,
                     help="辉光强度。内容重绘必须低：辉光会把亮部渗进暗部，"
                          "纯黑背景被抬成灰蓝。自由生长时用 0.45 营造氛围")
+    ap.add_argument("--blend", type=float, default=0.0,
+                    help="混合模式：0=纯场重绘（默认），1=纯原图。"
+                         "0.3-0.5 适合人像/柔和光影：保留原图质感，场作为叠加层")
     ap.add_argument("--sdist", type=float, default=None,
                     help="传感器距离（网格单位）。这是内容重绘最关键的参数："
                          "场是结构放大器，sDist 决定它放大的尺度。"
@@ -139,6 +142,7 @@ def main() -> int:
             "anchor": args.anchor, "gain": args.gain,
             "sdist": sdist,
             "turn": args.turn if args.turn is not None else 0.45,
+            "blend": args.blend,
             "img": str(raw), "rgb": str(tmp / "rgb.f32"),
             "style": style, "out": str(Path(args.out).resolve()),
         }

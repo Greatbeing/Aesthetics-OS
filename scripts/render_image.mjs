@@ -10,6 +10,10 @@ const { gw, gh, seed, steps, scale, hue, anchor, gain, style, out } = job;
    自由生长时辉光营造氛围；重绘时它是**污染**——把亮部渗进暗部，
    纯黑背景被抬成灰蓝（实测第一版就是这个问题）。默认 0.18。 */
 const bloom = job.bloom !== undefined ? job.bloom : 0.18;
+/* 混合模式：0=纯场重绘，1=纯原图。
+   人像/柔和光影用 0.3-0.5：保留原图质感，场作为叠加层。
+   高对比字体/插画用 0：完全让场发挥。 */
+const blend = job.blend !== undefined ? job.blend : 0.0;
 
 const imgBuf = fs.readFileSync(job.img);
 const IMG = new Float32Array(imgBuf.buffer, imgBuf.byteOffset, gw*gh);
@@ -66,9 +70,9 @@ const sHF=(x,y)=>{const fx=(x/gw)*(HF_W-1),fy=(y/gh)*(HF_H-1);
   const a=hueF[j0*HF_W+i0],b=hueF[j0*HF_W+i1],c=hueF[j1*HF_W+i0],e=hueF[j1*HF_W+i1];
   return (a*(1-tx)+b*tx)*(1-ty)+(c*(1-tx)+e*tx)*ty;};
 
-/* 原图配色（--hue source）*/
+/* 原图配色（--hue source 或 --blend > 0 时都需要）*/
 let SRC=null;
-if (hue === "source" && fs.existsSync(job.rgb)){
+if ((hue === "source" || blend > 0) && fs.existsSync(job.rgb)){
   const b = fs.readFileSync(job.rgb);
   SRC = new Float32Array(b.buffer, b.byteOffset, gw*gh*3);
 }
@@ -81,27 +85,38 @@ for (let y=0;y<gh;y++){
     if (v <= 0.006){ rgba[o4]=7; rgba[o4+1]=7; rgba[o4+2]=15; rgba[o4+3]=255; continue; }
     let t = v*0.42; if (t>1) t=1;
     const g = Math.pow(t,1.8);              // 陡峭曲线：亮芯收窄、边缘变陡
-    let r,gg,b;
+    
+    // 场着色（彩虹或原色）
+    let fr, fg, fb;
     if (SRC){
-      // 原图配色：色相与彩度取自原图，亮度取自场
       const sr=SRC[i*3], sg=SRC[i*3+1], sb=SRC[i*3+2];
       const mx=Math.max(sr,sg,sb), mn=Math.min(sr,sg,sb);
       const sat = mx>0 ? (mx-mn)/mx : 0;
-      // 用原图的归一化色向 × 场的亮度
       const k = mx>0 ? 1/mx : 0;
-      r=sr*k; gg=sg*k; b=sb*k;
-      // 彩度低（原图偏灰）时补一点场色，避免变成纯灰
+      fr=sr*k; fg=sg*k; fb=sb*k;
       const o=((polA[i]*HUE_POLAR)|0)%360*3;
       const mix = 0.25*(1-sat);
-      r=r*(1-mix)+LUT[o]/255*mix; gg=gg*(1-mix)+LUT[o+1]/255*mix; b=b*(1-mix)+LUT[o+2]/255*mix;
+      fr=fr*(1-mix)+LUT[o]/255*mix; fg=fg*(1-mix)+LUT[o+1]/255*mix; fb=fb*(1-mix)+LUT[o+2]/255*mix;
     } else {
       const hh=(polA[i]*HUE_POLAR + polR[i]*HUE_RADIAL + t*HUE_CONC + sHF(x,y)*HUE_FIELD + 720)%360;
       const o=(hh|0)*3;
-      r=LUT[o]/255; gg=LUT[o+1]/255; b=LUT[o+2]/255;
+      fr=LUT[o]/255; fg=LUT[o+1]/255; fb=LUT[o+2]/255;
     }
-    rgba[o4]  =(r*g*255)|0;
-    rgba[o4+1]=(gg*g*255)|0;
-    rgba[o4+2]=(b*g*255)|0;
+    
+    // 混合：blend=0 纯场，blend=1 纯原图
+    let r, gg, b;
+    if (blend > 0 && SRC){
+      const sr=SRC[i*3], sg=SRC[i*3+1], sb=SRC[i*3+2];
+      r = sr*(1-blend) + fr*g*blend;
+      gg = sg*(1-blend) + fg*g*blend;
+      b = sb*(1-blend) + fb*g*blend;
+    } else {
+      r = fr*g; gg = fg*g; b = fb*g;
+    }
+    
+    rgba[o4]  =(r*255)|0;
+    rgba[o4+1]=(gg*255)|0;
+    rgba[o4+2]=(b*255)|0;
     rgba[o4+3]=255;
   }
 }
