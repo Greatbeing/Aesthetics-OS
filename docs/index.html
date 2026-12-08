@@ -716,12 +716,17 @@
     ctx.globalAlpha = 0.34;
     const lut2 = activeKey==="gabor" ? LUT_LOW : LUT;
     const SECT = 12, cxP=GW/2, cyP=GH/2;
+    // pCnt 每帧必须清零。不清零的话计数会逐帧累加、前缀和指数膨胀，
+    // 绘制循环从 1.8 万次涨到 2 亿次（实测第 8 帧），页面直接卡死。
+    // 这是上一版引入的 bug——分桶本身没错，漏了清零。
+    pCnt.fill(0);
     for (let i=0;i<activeN;i++){
       let s = ((Math.atan2(ay[i]-cyP, ax[i]-cxP)/TAU + 0.5)*SECT)|0;
       if (s<0) s=0; else if (s>=SECT) s=SECT-1;
       pSec[i]=s; pCnt[s+1]++;
     }
-    for (let s=0;s<SECT;s++) pCnt[s+1]+=pCnt[s];
+    // 前缀和得到每个扇区的起始下标，同时把 pFill 复位到起点
+    for (let s=0;s<SECT;s++){ pCnt[s+1]+=pCnt[s]; pFill[s]=pCnt[s]; }
     for (let i=0;i<activeN;i++) pOrder[pFill[pSec[i]]++] = i;
     for (let s=0;s<SECT;s++){
       const o2 = (((hueCenter + (s+0.5)/SECT*HUE_POLAR) % 360)|0)*3;
@@ -733,8 +738,6 @@
       }
       ctx.fill();
     }
-    // pFill 被上面的填充推进过，下一帧要复位
-    for (let s=0;s<SECT;s++) pFill[s]=pCnt[s];
 
     // 营养辉光：只在喂食时出现，让“手在这里起作用”在亮网区也一眼可见
     if (ptr.on && performance.now() >= ptr.coolUntil){
