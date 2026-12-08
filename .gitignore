@@ -21,3 +21,9 @@ Thumbs.db
 *.bak-*
 # npm pack artifacts
 *.tgz
+
+.verify/
+generate-out/
+guided-out/
+video-out/
+explore-out/

@@ -168,20 +168,26 @@
   const CS = 4;                 // 信息素网格边长（CSS px）
   const MAXV = 4.0;             // 信息素上限
   const PREWARM = 180;          // 首帧前预演步数：打开即见结构，而不是一片空白
-  /* 配色教义（2026-12-08 修订）：
-     旧版用五个固定锚点 + ±14° 呼吸，色彩被锁死在五个点上，
-     违背了"基于复杂性系统原理的流变初衷"。
+  /* 配色教义（2026-12-08 重写）：彩虹般的多彩，但由场结构组织。
+     旧版把色彩锁死在五个固定锚点（±14° 呼吸）；后来改成场状态驱动漂移，
+     但色带仍只有 72° 宽，彩虹感出不来。
 
-     新版：色彩从场状态涌现。色相中心不再插值到固定锚点，
-     而是由场的统计特征驱动——浓度梯度、方向一致性、空间分布
-     共同决定色相如何流变。多样性来自系统的自发组织，
-     而不是预设的色环遍历。 */
-  const HUE_ARC = 72;           // 色带宽（度）：从 48 扩到 72，允许更宽的谐波范围
-  const HUE_DRIFT = 0.15;       // 色相漂移速率（度/秒）：由场状态驱动的慢速流变
-  const HUE_RESPONSE = 0.8;     // 场状态对色相的影响权重
+     现在：全谱彩虹，色相由**场的结构**决定——
+       · 极角谱：绕画布中心一圈走完整色环（整圈正好 360°，首尾相接无接缝）
+       · 径向谱：从中心向外继续推移色相
+       · 浓度虹彩：暗边→亮芯色相不同（薄膜干涉感）
+       · 低频场调制：结构密处与疏处落在不同色相上
+     颜色用 OKLCH 生成：HSL 的彩虹会忽明忽暗（黄亮蓝暗），
+     OKLCH 保证整条彩虹的感知亮度一致。 */
+  const HUE_POLAR = 360;         // 绕中心一圈的色相跨度（度）——必须是 360 整数倍才无缝
+  const HUE_RADIAL = 96;         // 从中心到边缘额外推移的色相（度）
+  const HUE_CONC = 44;           // 浓度虹彩：暗边→亮芯的色相偏移（度）
+  const HUE_FIELD = 72;          // 低频场调制的色相幅度（度）
+  const HUE_DRIFT = 5;           // 全局慢速漂移（度/秒）
   const RESEED = 0.004;         // 每帧重新播种比例：持续探索，结构永不冻结
   const SPIRAL_B = 0.3063;      // 黄金螺线 r = a·e^(bθ)
   const BG = "rgb(7,7,15)";
+  const TAU = Math.PI*2;
 
   /* 鼠标 = 外部干预：悬停是营养源，点击是冲击 */
   /* 设计原则（勿删）：营养辉光（451行附近）与点击涟漪（464行附近）不是装饰层，
@@ -222,28 +228,49 @@
   const pendingSows = [];
   const shocks = [];
 
-  /* 色相 → RGB 查表：颜色由相位色带决定，与结构解耦。
-     LUT_LOW 供 gabor 档：低饱和钢蓝 = “塑料”的色彩气质 */
+  /* 色相 → RGB 查表，用 OKLCH 生成。
+     为什么不是 HSL：HSL 的彩虹感知亮度极不均匀（黄约 L*=90、蓝约 L*=32），
+     铺成彩虹后黄色会刺眼、蓝色会发闷。OKLCH 的 L 是感知亮度，
+     整条彩虹的亮度一致，彩度也一致，才像真正的光谱而不是色块拼接。
+     LUT_LOW 供 gabor 档：同一条彩虹但彩度减半（保留该档的低饱和气质）。 */
   const LUT = new Uint8Array(360*3), LUT_LOW = new Uint8Array(360*3);
   (function buildLUT(){
-    const fill = (tab, s, l) => {
+    // OKLCH → 线性 sRGB
+    const toLinear = (L, C, hDeg) => {
+      const h = hDeg*Math.PI/180;
+      const a = C*Math.cos(h), b = C*Math.sin(h);
+      const l_ = L + 0.3963377774*a + 0.2158037573*b;
+      const m_ = L - 0.1055613458*a - 0.0638541728*b;
+      const s_ = L - 0.0894841775*a - 1.2914855480*b;
+      const l = l_*l_*l_, m = m_*m_*m_, s = s_*s_*s_;
+      return [
+         4.0767416621*l - 3.3077115913*m + 0.2309699292*s,
+        -1.2684380046*l + 2.6097574011*m - 0.3413193965*s,
+        -0.0041960863*l - 0.7034186147*m + 1.7076147010*s
+      ];
+    };
+    const inGamut = (L, C, hDeg) => {
+      const c = toLinear(L, C, hDeg);
+      return c[0] >= 0 && c[0] <= 1 && c[1] >= 0 && c[1] <= 1 && c[2] >= 0 && c[2] <= 1;
+    };
+    // 彩度二分收敛到 sRGB 色域内：超出色域的色相（主要是蓝）不硬裁，
+    // 否则会被裁成发灰的蓝紫色
+    const gamutClip = (L, C, hDeg) => {
+      let lo = 0, hi = C;
+      for (let k=0;k<14;k++){ const mid=(lo+hi)/2; if (inGamut(L,mid,hDeg)) lo=mid; else hi=mid; }
+      return toLinear(L, lo, hDeg);
+    };
+    const gamma = x => x <= 0.0031308 ? 12.92*x : 1.055*Math.pow(x, 1/2.4) - 0.055;
+    const to8 = x => Math.max(0, Math.min(255, Math.round(gamma(Math.max(0,Math.min(1,x)))*255)));
+    const fill = (tab, L, C) => {
       for (let i=0;i<360;i++){
-        const h=i/360;
-        const q = l < 0.5 ? l*(1+s) : l+s-l*s, p = 2*l-q;
-        const f = t => {
-          t = (t+1)%1;
-          if (t < 1/6) return p + (q-p)*6*t;
-          if (t < 1/2) return q;
-          if (t < 2/3) return p + (q-p)*(2/3-t)*6;
-          return p;
-        };
-        tab[i*3]   = Math.round(f(h+1/3)*255);
-        tab[i*3+1] = Math.round(f(h)*255);
-        tab[i*3+2] = Math.round(f(h-1/3)*255);
+        const c = gamutClip(L, C, i);
+        tab[i*3] = to8(c[0]); tab[i*3+1] = to8(c[1]); tab[i*3+2] = to8(c[2]);
       }
     };
-    fill(LUT, 0.78, 0.60);
-    fill(LUT_LOW, 0.30, 0.62);
+    fill(LUT, 0.68, 0.20);      // 高彩度彩虹。L 不能高：实测 L=0.80 时辉光叠加会把
+                                 // 亮网区冲成纯白（L=0.72 仍偏粉），0.68 是饱和与不冲白的平衡点
+    fill(LUT_LOW, 0.66, 0.10);  // gabor 档：彩度减半
   })();
 
   function mulberry32(a){
@@ -473,22 +500,74 @@
     fieldCoherence = dirCount > 0 ? Math.sqrt(dirX*dirX + dirY*dirY)/dirCount : 0;
   }
 
-  /* 信息素场 → 像素：色相 = 色带中心 + 窄空间弧 + 浓度微偏。
-     空间弧只占 HUE_ARC 度：任一时刻是一条谐波色带，不是全谱彩虹 */
+  /* 极坐标表：绕中心一圈走完整色环所需的 (极角, 半径)。
+     预计算而不是每帧 atan2——5 万像素 × 60fps 的 atan2 白白烧掉帧预算。 */
+  let polA=null, polR=null;
+  function buildPolar(){
+    const w=GW, h=GH;
+    polA = new Float32Array(w*h); polR = new Float32Array(w*h);
+    const cx=w/2, cy=h/2, maxR=Math.sqrt(cx*cx+cy*cy);
+    for (let y=0;y<h;y++){
+      const dy=y-cy;
+      for (let x=0;x<w;x++){
+        const dx=x-cx;
+        const i=y*w+x;
+        polA[i] = Math.atan2(dy,dx)/TAU + 0.5;      // 0..1，一圈正好 1 → 乘 360 后首尾相接无接缝
+        polR[i] = Math.sqrt(dx*dx+dy*dy)/maxR;      // 0..1
+      }
+    }
+  }
+
+  /* 低频场调制：把信息素场降到 16×9 的粗网格再归一化，
+     渲染时双线性取样。作用是让"结构密的地方"和"结构疏的地方"
+     落在不同色相上——彩虹跟着结构走，而不是死板的极坐标渐变。 */
+  const HF_W=16, HF_H=9;
+  const hueF = new Float32Array(HF_W*HF_H);
+  function computeHueField(){
+    const bw=GW/HF_W, bh=GH/HF_H;
+    let mx=0;
+    for (let j=0;j<HF_H;j++){
+      for (let i=0;i<HF_W;i++){
+        let s=0, n=0;
+        const x0=(i*bw)|0, x1=((i+1)*bw)|0, y0=(j*bh)|0, y1=((j+1)*bh)|0;
+        for (let y=y0;y<y1;y+=2) for (let x=x0;x<x1;x+=2){ s+=ph[y*GW+x]; n++; }
+        const v = n ? s/n : 0;
+        hueF[j*HF_W+i]=v; if (v>mx) mx=v;
+      }
+    }
+    if (mx>0) for (let k=0;k<hueF.length;k++) hueF[k]/=mx;
+  }
+  function sampleHueField(x,y){
+    const fx=(x/GW)*(HF_W-1), fy=(y/GH)*(HF_H-1);
+    const i0=fx|0, j0=fy|0;
+    const i1=Math.min(HF_W-1,i0+1), j1=Math.min(HF_H-1,j0+1);
+    const tx=fx-i0, ty=fy-j0;
+    const a=hueF[j0*HF_W+i0], b=hueF[j0*HF_W+i1], c=hueF[j1*HF_W+i0], e=hueF[j1*HF_W+i1];
+    return (a*(1-tx)+b*tx)*(1-ty) + (c*(1-tx)+e*tx)*ty;
+  }
+
+  /* 信息素场 → 像素：色相 = 极角谱 + 径向谱 + 浓度虹彩 + 低频场调制。
+     四个来源都是**场结构的函数**，所以彩虹是长出来的，不是画上去的 */
   function render(){
     const w=GW, h=GH, a=ph, d=px32, base=hueCenter;
     const lut = activeKey==="gabor" ? LUT_LOW : LUT;
+    computeHueField();
     for (let y=0;y<h;y++){
-      const row=y*w, hy=(y/h - 0.5)*HUE_ARC*0.35;
+      const row=y*w;
       for (let x=0;x<w;x++){
-        const v=a[row+x];
-        if (v <= 0.006){ d[row+x] = 0xff000000; continue; }
+        const i=row+x;
+        const v=a[i];
+        if (v <= 0.006){ d[i] = 0xff000000; continue; }
         let t = v*0.42; if (t > 1) t = 1;
         const g = t*t*(3-2*t);
-        // 浓度微偏 18°：脉络有内部层次（暗边→亮芯），仍留在同族内
-        const hh = (base + (x/w - 0.5)*HUE_ARC + hy + t*18 + 720) % 360;
+        const hh = (base
+          + polA[i]*HUE_POLAR                      // 绕中心一圈 = 完整色环
+          + polR[i]*HUE_RADIAL                     // 向外继续推移
+          + t*HUE_CONC                             // 暗边→亮芯的虹彩
+          + sampleHueField(x,y)*HUE_FIELD          // 结构密处与疏处异色
+          + 720) % 360;
         const o = (hh|0)*3;
-        d[row+x] = (0xff000000 | ((lut[o+2]*g)|0)<<16 | ((lut[o+1]*g)|0)<<8 | ((lut[o]*g)|0))>>>0;
+        d[i] = (0xff000000 | ((lut[o+2]*g)|0)<<16 | ((lut[o+1]*g)|0)<<8 | ((lut[o]*g)|0))>>>0;
       }
     }
     octx.putImageData(img, 0, 0);
@@ -500,18 +579,26 @@
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(off, 0, 0, cw, ch);
 
-    // 辉光：把场缩小再放大，天然模糊，叠加提亮
+    // 辉光：把场缩小再放大，天然模糊，叠加提亮。
+    // alpha 从 0.62 降到 0.45：彩虹是全谱高彩度，辉光叠得太多会把亮网区冲成纯白
     bctx.drawImage(off, 0, 0, bloom.width, bloom.height);
     ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha = 0.62;
+    ctx.globalAlpha = 0.45;
     ctx.drawImage(bloom, 0, 0, cw, ch);
 
-    // 粒子本身：让运动可见
-    ctx.globalAlpha = 0.30;
+    // 粒子本身：让运动可见。按极角分 12 个扇区上色，粒子也是彩虹的一部分，
+    // 而不是全场一个颜色（全场一色会破坏彩虹的整体感）
+    ctx.globalAlpha = 0.34;
     const lut2 = activeKey==="gabor" ? LUT_LOW : LUT;
-    const o2 = (((hueCenter + 30) % 360)|0)*3;
-    ctx.fillStyle = "rgb(" + lut2[o2] + "," + lut2[o2+1] + "," + lut2[o2+2] + ")";
-    for (let i=0;i<activeN;i++) ctx.fillRect(ax[i]*CS, ay[i]*CS, 1.4, 1.4);
+    const SECT = 12, cxP=GW/2, cyP=GH/2;
+    for (let s=0;s<SECT;s++){
+      const o2 = (((hueCenter + (s+0.5)/SECT*HUE_POLAR) % 360)|0)*3;
+      ctx.fillStyle = "rgb(" + lut2[o2] + "," + lut2[o2+1] + "," + lut2[o2+2] + ")";
+      for (let i=s;i<activeN;i+=SECT){
+        const pa = (Math.atan2(ay[i]-cyP, ax[i]-cxP)/TAU + 0.5)*SECT;
+        if ((pa|0) === s) ctx.fillRect(ax[i]*CS, ay[i]*CS, 1.4, 1.4);
+      }
+    }
 
     // 营养辉光：只在喂食时出现，让“手在这里起作用”在亮网区也一眼可见
     if (ptr.on && performance.now() >= ptr.coolUntil){
@@ -559,6 +646,7 @@
     img = octx.createImageData(GW, GH);
     px32 = new Uint32Array(img.data.buffer);
     bloom.width = Math.max(8, (GW/3)|0); bloom.height = Math.max(8, (GH/3)|0);
+    buildPolar();
 
     N = Math.max(6000, Math.min(26000, Math.round(cw*ch/45)));
     activeN = N;
@@ -581,15 +669,14 @@
     lastT = now;
     elapsed += dt;
     
-    /* 场状态驱动的色相流变：
-       不再插值到固定锚点，而是由场的统计特征决定色相如何变化。
-       - fieldGradient: 浓度梯度（空间变化率）→ 影响色相漂移速度
-       - fieldCoherence: 方向一致性 → 影响色相稳定性
-       色彩从系统自发组织中涌现，而不是预设的色环遍历。 */
+    /* 色相时钟：整体色环缓慢旋转，旋转速度由场状态调制。
+       - fieldGradient（浓度梯度）大 → 结构在剧烈重组 → 色环转得快
+       - fieldCoherence（方向一致性）高 → 结构稳定 → 色环转得慢
+       这样"流变"的速度本身就是系统状态的读数，而不是匀速动画。 */
     computeFieldStats();
-    hueVelocity += (fieldGradient * HUE_DRIFT - hueVelocity * 0.92) * dt;
-    const stability = 1 - fieldCoherence * 0.3;  // 高相干性 → 色相更稳定
-    hueCenter = (hueCenter + hueVelocity * dt * stability + 360) % 360;
+    const speed = HUE_DRIFT * (1 + Math.min(3, fieldGradient*60));
+    hueVelocity += (speed - hueVelocity) * Math.min(1, dt*1.5);
+    hueCenter = (hueCenter + hueVelocity*dt + 360) % 360;
     
     const c0 = performance.now();
     simStep();
