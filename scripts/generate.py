@@ -115,17 +115,28 @@ def main() -> int:
     
     # 第一轮强制注入预置锚点参数，确保"好图"的参数区域一定被探索到
     PRESET_ANCHORS = [
+        # g0-007: 多臂漩涡，切向力强
         {"sAngle":0.50, "sDist":8.0, "turn":0.36, "speed":1.10, "dep":0.34, "decay":0.948, "jitter":0.06,
          "bias":"spiral", "biasK":0.30, "q":1.047, "anchor":"spiral", "hueOffset":0, "lowSat":False,
          "mTangential":0.30, "mRadial":0, "mRepel":0, "mAniso":0, "mMod":0},
+        # mech-0: 金色漩涡，切向+径向内吸+调制
         {"sAngle":0.70, "sDist":9.0, "turn":0.45, "speed":1.00, "dep":0.30, "decay":0.940, "jitter":0.08,
          "bias":"none", "biasK":0, "q":1.047, "anchor":"palette", "hueOffset":0, "lowSat":False,
          "mTangential":0.09, "mRadial":-0.16, "mRepel":0, "mAniso":0, "mMod":0.66},
+        # versus-c7: 金色螺旋亮环
         {"sAngle":0.60, "sDist":10.0, "turn":0.40, "speed":1.05, "dep":0.32, "decay":0.945, "jitter":0.07,
          "bias":"none", "biasK":0, "q":1.047, "anchor":"palette", "hueOffset":5, "lowSat":False,
          "mTangential":0.20, "mRadial":-0.10, "mRepel":0, "mAniso":0.15, "mMod":0.40},
+        # g0-001: 大漩涡（欧拉先验第5名）
+        {"sAngle":0.55, "sDist":7.5, "turn":0.30, "speed":1.15, "dep":0.36, "decay":0.950, "jitter":0.05,
+         "bias":"spiral", "biasK":0.25, "q":1.047, "anchor":"spiral", "hueOffset":-5, "lowSat":False,
+         "mTangential":0.25, "mRadial":-0.05, "mRepel":0, "mAniso":0, "mMod":0},
+        # pipeline-champion: 大尺度漩涡（暖色渐变）
+        {"sAngle":0.65, "sDist":8.5, "turn":0.42, "speed":1.08, "dep":0.31, "decay":0.942, "jitter":0.07,
+         "bias":"none", "biasK":0, "q":1.047, "anchor":"palette", "hueOffset":3, "lowSat":False,
+         "mTangential":0.15, "mRadial":-0.12, "mRepel":0, "mAniso":0.10, "mMod":0.50},
     ]
-    for i, theta in enumerate(PRESET_ANCHORS[:min(3, args.pop)]):
+    for i, theta in enumerate(PRESET_ANCHORS[:min(5, args.pop)]):
         pool[i] = {"theta": dict(theta), "seed": rng.randrange(2**32)}
 
     history, champion = [], None
