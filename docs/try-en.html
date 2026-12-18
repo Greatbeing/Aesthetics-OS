@@ -13,7 +13,7 @@
 <style>
   :root{
     --bg:#F8F8F5; --surface:#ffffff; --ink:#1c1b1a; --muted:#6b6862;
-    --line:#e4e1db; --accent:#C41E3A; --accent-ink:#ffffff;
+    --line:#e4e1db; --accent:#d8344c; --accent-ink:#ffffff;
     --code-bg:#1c1b1a; --code-ink:#ece8e1; --code-muted:#9a958c;
     --serif:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;
     --sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,-apple-system,sans-serif;
@@ -49,17 +49,24 @@
 
   /* hero */
   .hero{padding:clamp(48px,8vw,96px) 0 clamp(40px,6vw,72px);scroll-margin-top:80px}
-  .hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.2;letter-spacing:.01em}
+  .hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(2.6rem,5.6vw,4.4rem);line-height:1.18;letter-spacing:.04em}
   .hero h1 .red{color:var(--accent)}
-  .hero .sub{margin-top:18px;font-size:clamp(1rem,1.6vw,1.18rem);color:var(--muted);max-width:42ch}
+  .hero .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-bottom:18px;display:flex;align-items:center;gap:12px}
+  .hero .eyebrow::after{content:"";flex:1;height:1px;background:var(--line)}
+  .hero .sub{margin-top:18px;font-size:clamp(1rem,1.6vw,1.18rem);color:var(--muted);max-width:50ch}
   .hero .tagline{margin-top:14px;font-family:var(--serif);font-size:clamp(1.1rem,2vw,1.5rem);color:var(--ink);letter-spacing:.02em}
 
   /* upload zone */
-  .upload-zone{margin-top:40px;border:2px dashed var(--line);border-radius:8px;padding:clamp(40px,8vw,80px) 24px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+  .upload-zone{margin-top:40px;border:1px dashed var(--line);border-radius:2px;padding:clamp(40px,7vw,72px) 24px;text-align:center;cursor:pointer;background:var(--surface);transition:border-color .25s ease,background .25s ease}
   .upload-zone:hover,.upload-zone.dragover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 4%,transparent)}
   .upload-zone p{color:var(--muted);font-size:15px;margin-top:12px}
-  .upload-zone .icon{font-size:48px;color:var(--accent);opacity:.6}
+  .upload-zone .icon{font-size:32px;line-height:1;font-weight:300;color:var(--accent);opacity:.9}
   .upload-zone input{display:none}
+  .upload-zone .hint-row{margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted);opacity:.75}
+  .upload-zone .hint-row span{border:1px solid var(--line);border-radius:2px;padding:3px 9px}
+  .upload-zone.dragover{border-style:solid}
+  .upload-zone.dragover .icon{transform:translateY(-4px)}
+  .upload-zone .icon{transition:transform .25s ease}
 
   /* results */
   .results{margin-top:48px;display:none}
@@ -128,21 +135,22 @@
 
 <nav>
   <div class="nav-in">
-    <a class="brand" href="./">Aesthetics<b>-OS</b></a>
+    <a class="brand" href="en/">Aesthetics<b>-OS</b></a>
     <div class="nav-links">
-      <a href="./#redlines">Red lines</a>
-      <a href="./#loop">Loop</a>
-      <a href="./#lenses">Lenses</a>
-      <a href="./#appreciate">Appreciate</a>
-      <a href="./">Try it</a>
-      <a href="./#install">Install</a>
+      <a href="en/detail.html#alive">Alive</a>
+      <a href="en/detail.html#lenses">Lenses</a>
+      <a href="en/detail.html#refuse">Refusal</a>
+      <a href="en/detail.html#loop">Loop</a>
+      <a href="en/detail.html#appreciate">Appreciate</a>
+      <a href="en/detail.html#install">Install</a>
       <a class="gh" href="https://github.com/Greatbeing/Aesthetics-OS">GitHub</a>
-      <a class="lang" href="../">中文</a>
+      <a class="lang" href="try.html">中文</a>
     </div>
   </div>
 </nav>
 
 <header class="hero wrap" id="top">
+  <p class="eyebrow">AESTHETICS-OS · Try it</p>
   <h1>Check your generated image against <span class="red">the aesthetic gate</span>.</h1>
   <p class="tagline">No installation required.</p>
   <p class="sub">Drop an image you generated, compute its formal fingerprint on the spot, and see if it passes the "right the first time" threshold. Running in your browser is the same algorithm as <code>measure.py</code>: flat area, edge density, contrast, entropy, centroid, quadrant energy. The numbers are measured, not estimated.</p>
@@ -150,9 +158,10 @@
 
 <main class="wrap">
   <div class="upload-zone" id="uploadZone">
-    <div class="icon">⬆</div>
+    <div class="icon">↑</div>
     <p><strong>Click or drag an image here</strong></p>
     <p>JPG / PNG / WebP, max 10MB</p>
+    <div class="hint-row"><span>flat_area</span><span>edge</span><span>contrast</span><span>entropy</span><span>centroid</span><span>quadrant</span></div>
     <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp">
   </div>
 
@@ -237,7 +246,7 @@
 
   <section class="cta">
     <p>This is only the formal fingerprint. The full <code>appreciate</code> also lets a vision model say "why it's good," and prevents fabrication: every measured point must hit the real fingerprint and fall within tolerance.</p>
-    <a class="btn btn-primary" href="./#install">Install the full Skill</a>
+    <a class="btn btn-primary" href="en/detail.html#install">Install the full Skill</a>
     <a class="btn btn-ghost" href="https://github.com/Greatbeing/Aesthetics-OS">Read the docs</a>
   </section>
 </main>
@@ -245,7 +254,7 @@
 <footer>
   <div class="wrap foot-in">
     <div>Aesthetics-OS · Make aesthetics a judgment, not a decoration.</div>
-    <div><a href="https://github.com/Greatbeing/Aesthetics-OS">GitHub</a> · <a href="../">中文</a> · MIT © 2026 Greatbeing</div>
+    <div><a href="https://github.com/Greatbeing/Aesthetics-OS">GitHub</a> · <a href="try.html">中文</a> · MIT © 2026 Greatbeing</div>
   </div>
 </footer>
 
