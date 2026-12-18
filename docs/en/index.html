@@ -39,8 +39,10 @@
   #art{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
   #vignette{
     position:fixed;inset:0;z-index:1;pointer-events:none;
-    background:radial-gradient(ellipse 82% 82% at 50% 50%,
-      rgba(0,0,0,0) 42%,rgba(0,0,0,.28) 76%,rgba(0,0,0,.62) 100%);
+    background:
+      radial-gradient(ellipse 76% 76% at 50% 50%,
+        rgba(0,0,0,0) 30%,rgba(0,0,0,.30) 68%,rgba(0,0,0,.80) 100%),
+      linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 76%,rgba(0,0,0,.55) 100%);
     mix-blend-mode:multiply;
   }
   #grain{
@@ -48,42 +50,96 @@
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   }
 
+  /* First screen: one sentence in three tiers (eyebrow / proposition / tagline) */
   .hero{
     position:relative;z-index:5;min-height:100vh;
     display:grid;place-items:center;
     padding:0 clamp(24px,8vw,120px);
   }
+  /* A soft dark pool behind the words: it exists only while the text exists and
+     recedes with it. This is the hero's negative space — the sentence sits in a
+     quiet place instead of on top of bright lines. */
   .hero::before{
     content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-    background:radial-gradient(ellipse 64% 44% at 50% 50%,
-      rgba(7,7,15,.66),rgba(7,7,15,.34) 55%,rgba(7,7,15,0) 76%);
-    transition:opacity 1.8s ease;
+    background:radial-gradient(ellipse 72% 52% at 50% 48%,
+      rgba(3,5,11,.84),rgba(3,5,11,.62) 46%,rgba(3,5,11,.18) 74%,rgba(3,5,11,0) 88%);
+    transition:opacity 2s ease;
   }
   .hero-in{
     text-align:center;
     transition:opacity 1.8s cubic-bezier(.4,0,.2,1),transform 1.8s cubic-bezier(.4,0,.2,1);
   }
+  .hero .eyebrow{
+    font-family:var(--mono);
+    font-size:clamp(10px,.82vw,12px);letter-spacing:.5em;text-indent:.5em;
+    text-transform:uppercase;color:rgba(240,240,246,.46);
+    margin:0 0 clamp(16px,2.2vw,28px);
+  }
+  .hero .eyebrow::after{
+    content:"";display:block;width:36px;height:1px;margin:16px auto 0;
+    background:linear-gradient(90deg,transparent,rgba(240,240,246,.5),transparent);
+  }
   .hero h1{
     font-weight:700;
-    font-size:clamp(2.0rem,5.2vw,4.2rem);line-height:1.28;letter-spacing:.005em;
-    text-shadow:0 2px 34px rgba(0,0,0,.92),0 0 90px rgba(0,0,0,.75);
+    font-size:clamp(2.05rem,5.4vw,4.4rem);line-height:1.2;letter-spacing:.02em;text-indent:.02em;
+    text-shadow:0 2px 30px rgba(0,0,0,.95),0 0 80px rgba(0,0,0,.8),0 0 150px rgba(0,0,0,.6);
+  }
+  .hero .tagline{
+    margin-top:clamp(18px,2.4vw,30px);
+    font-size:clamp(.78rem,.95vw,.95rem);letter-spacing:.3em;text-indent:.3em;
+    color:rgba(240,240,246,.42);
   }
   .hero.faded::before{opacity:0}
   .hero-in.faded{opacity:0;transform:translateY(-14px);pointer-events:none}
 
+  /* Entrance: the words rise in tiers, once on load */
+  @keyframes rise{
+    from{opacity:0;transform:translateY(18px)}
+    to{opacity:1;transform:none}
+  }
+  .hero-in > *{animation:rise 1.6s cubic-bezier(.22,.61,.36,1) both}
+  .hero-in > *:nth-child(1){animation-delay:.15s}
+  .hero-in > *:nth-child(2){animation-delay:.32s}
+  .hero-in > *:nth-child(3){animation-delay:.85s}
+
+  /* The five lenses: the first screen's only controls, shown after the proposition recedes */
   #dots{
-    position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:20;
-    display:flex;gap:12px;padding:8px 12px;
-    opacity:0;pointer-events:none;transition:opacity 1.2s ease .6s;
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;
+    display:flex;align-items:center;gap:clamp(8px,2.2vw,28px);
+    padding:10px 18px;white-space:nowrap;
+    opacity:0;pointer-events:none;transition:opacity 1.4s ease .5s;
   }
   #dots.show{opacity:1;pointer-events:auto}
   .dot{
-    width:9px;height:9px;border-radius:50%;cursor:pointer;
-    background:rgba(255,255,255,.34);border:0;padding:0;
-    transition:background .25s ease,transform .25s ease,box-shadow .25s ease;
+    display:inline-flex;align-items:center;gap:8px;
+    background:none;border:0;padding:4px 2px;cursor:pointer;
+    font-family:var(--serif);font-size:12.5px;letter-spacing:.12em;
+    color:rgba(240,240,246,.40);
+    transition:color .3s ease;
   }
-  .dot:hover{background:rgba(255,255,255,.72);transform:scale(1.3)}
-  .dot[aria-pressed="true"]{background:var(--seal);box-shadow:0 0 12px rgba(216,52,76,.75)}
+  .dot i{
+    width:5px;height:5px;border-radius:50%;flex:none;font-style:normal;
+    background:rgba(240,240,246,.30);
+    transition:background .3s ease,box-shadow .3s ease,transform .3s ease;
+  }
+  .dot:hover{color:rgba(240,240,246,.82)}
+  .dot:hover i{background:rgba(240,240,246,.78)}
+  .dot[aria-pressed="true"]{color:rgba(240,240,246,.96)}
+  .dot[aria-pressed="true"] i{background:var(--seal);box-shadow:0 0 10px rgba(216,52,76,.85);transform:scale(1.25)}
+  @media(max-width:900px){
+    .dot span{display:none}
+    #dots{gap:18px}
+  }
+
+  /* A faint usage hint: tells the visitor "you can touch it" */
+  #hint{
+    position:fixed;left:28px;bottom:32px;z-index:20;
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;
+    color:rgba(240,240,246,.26);opacity:0;pointer-events:none;
+    transition:opacity 1.8s ease 1.1s;
+  }
+  #hint.show{opacity:1}
+  @media(max-width:820px){ #hint{display:none} }
 
   .more{
     position:relative;z-index:5;min-height:100vh;
@@ -108,7 +164,8 @@
 
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .hero-in,.hero::before,#dots{transition:none}
+    .hero-in,.hero::before,#dots,#hint{transition:none}
+    .hero-in > *{animation:none}
   }
 </style>
 </head>
@@ -120,17 +177,21 @@
 
 <header class="hero" id="top">
   <div class="hero-in" id="heroIn">
+    <p class="eyebrow">Aesthetics-OS</p>
     <h1>Make aesthetics an AI's<br>instinct and self-awareness</h1>
+    <p class="tagline">An aesthetic operating system that refuses</p>
   </div>
 </header>
 
 <div id="dots" role="tablist" aria-label="Switch lens">
-  <button class="dot" type="button" data-mode="palette" aria-pressed="true" aria-label="Hue phase" title="Hue phase"></button>
-  <button class="dot" type="button" data-mode="spectrum" aria-pressed="false" aria-label="Amplitude spectrum" title="Amplitude spectrum"></button>
-  <button class="dot" type="button" data-mode="pc" aria-pressed="false" aria-label="Phase congruency" title="Phase congruency"></button>
-  <button class="dot" type="button" data-mode="spiral" aria-pressed="false" aria-label="Golden spiral" title="Golden spiral"></button>
-  <button class="dot" type="button" data-mode="gabor" aria-pressed="false" aria-label="Orientation entropy" title="Orientation entropy"></button>
+  <button class="dot" type="button" data-mode="palette" aria-pressed="true"><i></i><span>Hue phase</span></button>
+  <button class="dot" type="button" data-mode="spectrum" aria-pressed="false"><i></i><span>Amplitude spectrum</span></button>
+  <button class="dot" type="button" data-mode="pc" aria-pressed="false"><i></i><span>Phase congruency</span></button>
+  <button class="dot" type="button" data-mode="spiral" aria-pressed="false"><i></i><span>Golden spiral</span></button>
+  <button class="dot" type="button" data-mode="gabor" aria-pressed="false"><i></i><span>Orientation entropy</span></button>
 </div>
+
+<p id="hint" aria-hidden="true">Hover to feed · Click to shock · Drag to stir</p>
 
 <section class="more">
   <a href="detail.html">How it works →</a>
@@ -166,28 +227,31 @@
   const CS = 4;                 // pheromone grid cell size (CSS px)
   const MAXV = 4.0;             // pheromone ceiling
   const PREWARM = 180;          // steps run before the first frame: structure on arrival, not a blank canvas
-  /* Colour doctrine (rewritten 2026-12-08): a full-spectrum rainbow, but
-     organised by the structure of the field.
-     Earlier versions pinned colour to five fixed anchors (breathing ±14°);
-     that became a field-driven drift, but the band was still only 72° wide,
-     so no rainbow ever appeared.
+  /* Colour doctrine (rewritten 2026-12-18): one dominant hue arc — unity in variety.
+     The previous version was a full-spectrum rainbow: polar angle swept the whole
+     360° hue circle. The problem was not that it was ugly — every part shouted
+     equally: no dominant hue, nowhere for the eye to rest. First principle:
+     unity in variety.
 
-     Now: a full-spectrum sweep whose hue comes from **the field** —
-       · polar angle: one full trip around the canvas centre = one full hue
-         circle (exactly 360°, so the seam closes on itself)
-       · radial: hue keeps shifting from centre outward
+     Now: hue = a cosine phase that completes one full cycle around the field —
+       · hue phase: warm (gold) on one side, cool (cyan) on the other, a
+         continuous transition everywhere (cos, not linear atan2: atan2 jumps at
+         the negative x axis, and that seam shows once the arc is narrowed)
+       · radial: hue shifts a little from centre outward
        · concentration iridescence: dark rim and bright core differ in hue
          (thin-film feel)
        · low-frequency field modulation: dense and sparse regions land on
          different hues
+     The whole arc drifts with hueCenter — the full spectrum still passes through
+     over time, but at any moment only one hue family is on stage.
      Colour is generated in OKLCH: an HSL rainbow is unevenly bright (yellow
-     glaring, blue muddy), while OKLCH keeps perceived lightness constant
-     across the whole sweep. */
-  const HUE_POLAR = 360;         // hue span for one trip around the centre (deg) — a multiple of 360 keeps it seamless
-  const HUE_RADIAL = 96;         // extra hue shift from centre to edge (deg)
-  const HUE_CONC = 44;           // concentration iridescence: hue shift from dark rim to bright core (deg)
-  const HUE_FIELD = 72;          // hue amplitude of the low-frequency field modulation (deg)
-  const HUE_DRIFT = 5;           // global slow drift (deg/s)
+     glaring, blue muddy), while OKLCH keeps perceived lightness constant. */
+  const HUE_POLAR = 150;         // hue span of the cosine phase around the field (deg): 0..150, one dominant arc
+  const HUE_RADIAL = 34;         // extra hue shift from centre to edge (deg)
+  const HUE_CONC = 26;           // concentration iridescence: hue shift from dark rim to bright core (deg)
+  const HUE_FIELD = 34;          // hue amplitude of the low-frequency field modulation (deg)
+  const HUE_DRIFT = 5;           // global slow drift (deg/s) — the whole arc travels round the hue circle
+  const CORE_WHITE = 0.30;       // white-hot core: only the densest core whitens slightly (0 = pure hue, 1 = white)
   const RESEED = 0.004;         // per-frame reseed fraction: keep exploring, never freeze the structure
   /* Parameter wander (2026-12-08): the parameters themselves wander, so the
      system never converges to a fixed form.
@@ -271,15 +335,23 @@
   const octx = off.getContext("2d");
   const bloom = document.createElement("canvas");
   const bctx = bloom.getContext("2d");
+  /* Atmosphere: shrink the field to 1/9 then grow it back — naturally a haze.
+     Division of labour: bloom is the soft light hugging the structure, haze is
+     the air that holds the whole picture. Without this air, lines on a dark
+     ground are just flat neon; with it there is depth. */
+  const haze = document.createElement("canvas");
+  const hctx = haze.getContext("2d");
   const dotsEl = document.getElementById("dots");
   const dots = [...document.querySelectorAll(".dot")];
   const heroEl = document.querySelector(".hero");
   const heroIn = document.getElementById("heroIn");
+  const hintEl = document.getElementById("hint");
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let cw=0, ch=0, dpr=1, GW=0, GH=0;
   let ph=null, tmp=null, tmp2=null, stirTmp=null, img=null, px32=null;
+  let bgPix=null;                 // the deep-sea glow gradient behind the field (not dead black)
   let modBase=null;
   let N=0, activeN=0, ax=null, ay=null, aa=null;
   let pSec=null, pOrder=null, pCnt=null, pFill=null;
@@ -379,10 +451,10 @@
         tab[i*3] = to8(c[0]); tab[i*3+1] = to8(c[1]); tab[i*3+2] = to8(c[2]);
       }
     };
-    fill(LUT, 0.68, 0.20);      // high-chroma rainbow. L cannot be high: at L=0.80 the
-                                // bloom pass washes
-                                // bright net regions to pure white (0.72 still reads pink);
-                                // 0.68 balances saturation against blow-out
+    fill(LUT, 0.70, 0.155);     // dominant hue arc: L 0.70 / C 0.155 — a touch less chroma than the
+                                // full rainbow (0.68/0.20), so it reads as mineral / aurora rather
+                                // than neon; L cannot be high: at L=0.80 the bloom washes bright
+                                // net regions to pure white
     fill(LUT_LOW, 0.66, 0.10);  // gabor preset: half chroma
   })();
 
@@ -829,7 +901,10 @@
       for (let x=0;x<w;x++){
         const dx=x-cx;
         const i=y*w+x;
-        polA[i] = Math.atan2(dy,dx)/TAU + 0.5;      // 0..1, one lap = exactly 1 → ×360 closes the seam
+        // Hue phase: one full cosine phase cycle around the field (0..1).
+        // cos rather than linear atan2: atan2 jumps at the negative x axis and
+        // only a 360° sweep hid the seam by closing on itself; narrowed, it shows.
+        polA[i] = 0.5 + 0.5*Math.cos(Math.atan2(dy,dx));
         polR[i] = Math.sqrt(dx*dx+dy*dy)/maxR;      // 0..1
       }
     }
@@ -935,7 +1010,7 @@
       for (let x=0;x<w;x++){
         const i=row+x;
         const v=a[i];
-        if (v <= 0.006){ d[i] = 0xff000000; continue; }
+        if (v <= 0.006){ d[i] = bgPix[i]; continue; }
         let t = v*0.42; if (t > 1) t = 1;
         // power curve 1.8 (was smoothstep): narrower bright core, steeper edges.
         // measured +9% sharpness; with the unsharp mask and bicubic upscale,
@@ -948,7 +1023,16 @@
           + sampleHueField(x,y)*HUE_FIELD          // dense and sparse regions differ in hue
           + 720) % 360;
         const o = (hh|0)*3;
-        d[i] = (0xff000000 | ((lut[o+2]*g)|0)<<16 | ((lut[o+1]*g)|0)<<8 | ((lut[o]*g)|0))>>>0;
+        // White-hot core: real light is white-hot; colour stays at the edges.
+        // Hue-only colour looks like a neon tube; the denser the pheromone, the
+        // closer to warm white — that is what makes it read as *light*.
+        let cr = lut[o], cg = lut[o+1], cb = lut[o+2];
+        if (t > 0.74){
+          const u = (t - 0.74) / 0.26;
+          const k = u*u * CORE_WHITE;
+          cr += (255-cr)*k; cg += (250-cg)*k; cb += (240-cb)*k;
+        }
+        d[i] = (0xff000000 | ((cb*g)|0)<<16 | ((cg*g)|0)<<8 | ((cr*g)|0))>>>0;
       }
     }
     unsharp();
@@ -967,8 +1051,12 @@
     // much bloom washes bright net regions to pure white
     bctx.drawImage(off, 0, 0, bloom.width, bloom.height);
     ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha = 0.45;
+    ctx.globalAlpha = 0.42;
     ctx.drawImage(bloom, 0, 0, cw, ch);
+    // Atmosphere: softer and wider than bloom — the air that holds the picture
+    hctx.drawImage(off, 0, 0, haze.width, haze.height);
+    ctx.globalAlpha = 0.30;
+    ctx.drawImage(haze, 0, 0, cw, ch);
 
     // The particles themselves, to make the motion visible. Coloured by 12 polar
     // sectors so they are part of the rainbow,
@@ -1004,7 +1092,9 @@
     for (let s=0;s<SECT;s++){ pCnt[s+1]+=pCnt[s]; pFill[s]=pCnt[s]; }
     for (let i=0;i<activeN;i++) pOrder[pFill[pSec[i]]++] = i;
     for (let s=0;s<SECT;s++){
-      const o2 = (((hueCenter + (s+0.5)/SECT*HUE_POLAR) % 360)|0)*3;
+      // the same cosine phase mapping as the pixels, so particles do not jump hue at the seam
+      const a2 = (s+0.5)/SECT*TAU;
+      const o2 = (((hueCenter + (0.5+0.5*Math.cos(a2))*HUE_POLAR) % 360)|0)*3;
       ctx.fillStyle = "rgb(" + lut2[o2] + "," + lut2[o2+1] + "," + lut2[o2+2] + ")";
       ctx.beginPath();
       for (let k=pCnt[s];k<pCnt[s+1];k++){
@@ -1081,7 +1171,7 @@
           const wv = 0.20 + 0.80*life;      // keep 20% base width at the tail; any fainter and it breaks
           const dx=p1.x-cxT, dy=p1.y-cyT;
           const hh = (hueCenter
-            + (Math.atan2(dy,dx)/TAU + 0.5)*HUE_POLAR
+            + (0.5 + 0.5*Math.cos(Math.atan2(dy,dx)))*HUE_POLAR
             + (Math.sqrt(dx*dx+dy*dy)/maxRT)*HUE_RADIAL + 720) % 360;
           const o = (hh|0)*3;
           ctx.strokeStyle = "rgb(" + LUT[o] + "," + LUT[o+1] + "," + LUT[o+2] + ")";
@@ -1096,7 +1186,7 @@
         if (ageH < 1){
           const dx=hp.x-cxT, dy=hp.y-cyT;
           const hh = (hueCenter
-            + (Math.atan2(dy,dx)/TAU + 0.5)*HUE_POLAR
+            + (0.5 + 0.5*Math.cos(Math.atan2(dy,dx)))*HUE_POLAR
             + (Math.sqrt(dx*dx+dy*dy)/maxRT)*HUE_RADIAL + 720) % 360;
           const o = (hh|0)*3, gx=hp.x*CS, gy=hp.y*CS, k = 1-ageH;
           const col = LUT[o] + "," + LUT[o+1] + "," + LUT[o+2];
@@ -1137,6 +1227,18 @@
     img = octx.createImageData(GW, GH);
     px32 = new Uint32Array(img.data.buffer);
     bloom.width = Math.max(8, (GW/3)|0); bloom.height = Math.max(8, (GH/3)|0);
+    haze.width = Math.max(6, (GW/10)|0); haze.height = Math.max(6, (GH/10)|0);
+    // Background: a deep-sea glow. Slightly lit at the centre, sinking to ink at
+    // the edges — not dead black, but *dark*.
+    bgPix = new Uint32Array(GW*GH);
+    { const gx0 = GW*0.5, gy0 = GH*0.52, sx = GW*0.58, sy = GH*0.58;
+      for (let y=0;y<GH;y++) for (let x=0;x<GW;x++){
+        const dx=(x-gx0)/sx, dy=(y-gy0)/sy;
+        const e = Math.exp(-(dx*dx+dy*dy)*1.7);
+        const r=(3+e*7)|0, g=(4+e*11)|0, b=(6+e*22)|0;
+        bgPix[y*GW+x] = (0xff000000 | (b<<16) | (g<<8) | r) >>> 0;
+      }
+    }
     buildPolar();
 
     N = Math.max(6000, Math.min(26000, Math.round(cw*ch/45)));
@@ -1326,12 +1428,14 @@
      the field; the five dots appear only afterwards */
   if (reduce){
     dotsEl.classList.add("show");
+    hintEl.classList.add("show");
   } else {
     setTimeout(() => {
       heroEl.classList.add("faded");
       heroIn.classList.add("faded");
       dotsEl.classList.add("show");
-    }, 4200);
+      hintEl.classList.add("show");
+    }, 5200);
   }
 })();
 </script>
